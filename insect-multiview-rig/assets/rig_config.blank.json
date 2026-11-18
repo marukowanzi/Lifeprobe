@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "source_sha256": "",
+  "reference_views": [],
+  "anatomy": {"leg_chains": 6, "antenna_chains": 2},
+  "origin": [0, 0, 0],
+  "scale": 1,
+  "joints": [],
+  "chains": [],
+  "body_regions": [],
+  "max_unassigned_distance_ratio": 0.16,
+  "review_notes": []
+}

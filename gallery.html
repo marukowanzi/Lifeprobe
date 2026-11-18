@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#070a08" />
+<meta name="description" content="生命图谱：被保存下来的数字标本，漂浮在同一片生态空间里。" />
+<title>生命图谱 · LIFE PROBE</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23070a08'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%238ceab4' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23e8ab54'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="./css/app.css" />
+<link rel="stylesheet" href="./css/gallery.css" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "./lib-external/three/three.module.js",
+    "three/addons/": "./lib-external/three/addons/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app" data-screen="garden">
+
+  <!-- 背景层 -->
+  <div class="bg-glow"></div>
+  <div class="bg-grid"></div>
+  <div class="bg-vignette"></div>
+
+  <!-- 全局 HUD -->
+  <header class="hud">
+    <div class="hud-left">
+      <span class="mark">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="8" cy="8" r="2.1" fill="currentColor"/></svg>
+      </span>
+      <span class="mark-text">LIFE PROBE<i>/ 生命图谱</i></span>
+    </div>
+    <div class="hud-right">
+      <span class="hud-step" id="hud-count">—</span>
+      <span class="hud-title">只读</span>
+    </div>
+  </header>
+
+  <main id="stage">
+    <section class="screen is-active" data-screen="garden">
+      <div class="garden-fallback"></div>
+      <div class="garden-video-slot" id="garden-video-slot"></div>
+      <canvas class="stage-canvas" id="cv-garden"></canvas>
+      <div class="labels" id="garden-labels"></div>
+
+      <div class="pad overlay-top">
+        <div class="step-tag">数字生态空间</div>
+        <div class="garden-head">
+          <h2 class="headline xs">昆虫图谱</h2>
+          <div class="me-me">
+            <span class="me-name">只读浏览</span>
+            <span class="me-sub">静态站点</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pad overlay-bottom">
+        <div class="garden-bar">
+          <div><i>标本</i><b id="g-all">0</b></div>
+          <div><i>更新</i><b id="g-updated">—</b></div>
+          <button class="btn btn-mini" id="btn-random" disabled>随便看一只</button>
+        </div>
+        <p class="hint-line tiny">点光点看档案 · 在手机上左右晃动不行，这里只有呼吸</p>
+      </div>
+
+      <!-- 空态 -->
+      <div class="pad gallery-empty" id="gallery-empty" hidden>
+        <div class="step-tag">还没有标本</div>
+        <h2 class="headline sm">图谱是空的</h2>
+        <p class="hint-line">
+          生成端发布一只标本后，这里会出现它的光点。<br/>
+          如果是刚部署，先确认 <code>catalog.json</code> 已在站点根目录。
+        </p>
+        <p class="hint-line tiny" id="empty-detail"></p>
+      </div>
+
+      <!-- 档案卡 -->
+      <div class="sheet" id="sheet">
+        <div class="sheet-grip"></div>
+        <div class="sheet-body">
+          <h3 id="sheet-name">—</h3>
+          <div class="sheet-meta">
+            <div><i>物种</i><b id="sheet-species">—</b></div>
+            <div><i>收藏于</i><b id="sheet-date">—</b></div>
+            <div><i>收藏者</i><b id="sheet-owner">—</b></div>
+          </div>
+          <div class="sheet-meta sheet-meta-2">
+            <div><i>翼展</i><b id="sheet-span">—</b></div>
+            <div><i>体长</i><b id="sheet-len">—</b></div>
+            <div><i>点云</i><b id="sheet-points">—</b></div>
+          </div>
+          <button class="btn btn-primary sheet-cta" id="btn-detail">查看标本</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 标本详情层 -->
+  <div class="modal detail-layer" id="detail-layer" role="dialog" aria-modal="true" aria-label="标本详情">
+    <canvas class="detail-canvas" id="cv-detail"></canvas>
+    <div class="detail-top">
+      <div class="step-tag">标本档案</div>
+      <h2 class="headline xs" id="detail-name">—</h2>
+      <p class="detail-meta" id="detail-meta">—</p>
+    </div>
+    <div class="detail-bottom">
+      <p class="hint-line tiny" id="detail-note">拖动可以转动标本</p>
+      <button class="btn btn-ghost" id="btn-close-detail">返回图谱</button>
+    </div>
+    <div class="detail-loading" id="detail-loading">载入中</div>
+  </div>
+
+</div>
+
+<script type="module" src="./js/gallery.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "candidates": [
+    {"axis": "X", "path": "", "assessment": {"valid": null}},
+    {"axis": "Y", "path": "", "assessment": {"valid": null}},
+    {"axis": "Z", "path": "", "assessment": {"valid": null}}
+  ],
+  "selected_axis": null
+}

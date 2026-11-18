@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>标本预览 · LIFE PROBE</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: #070a08; color: #dfe9e2;
+    font: 13px/1.6 -apple-system, "PingFang SC", "Helvetica Neue", sans-serif; }
+  #cv { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .panel { position: fixed; left: 24px; top: 22px; max-width: 320px; z-index: 2; }
+  .kicker { font-size: 11px; letter-spacing: .18em; color: #6f8579; text-transform: uppercase; }
+  h1 { margin: 6px 0 2px; font-size: 22px; font-weight: 500; letter-spacing: .02em; }
+  .latin { color: #8ceab4; font-size: 12px; font-style: italic; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; margin: 14px 0 0;
+    font-variant-numeric: tabular-nums; }
+  dt { color: #6f8579; }
+  dd { margin: 0; color: #dfe9e2; }
+  .row { position: fixed; left: 24px; bottom: 26px; display: flex; gap: 10px; z-index: 2; }
+  button { appearance: none; cursor: pointer; padding: 9px 18px; border-radius: 999px;
+    border: 1px solid rgba(140,234,180,.35); background: rgba(140,234,180,.07);
+    color: #cdeadb; font: inherit; letter-spacing: .06em; }
+  button:hover { background: rgba(140,234,180,.16); }
+  button:disabled { opacity: .4; cursor: default; }
+  .status { margin-top: 12px; min-height: 18px; color: #e8ab54; font-size: 12px; }
+  .err { color: #ff8a7a; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./lib-external/three/three.module.js",
+    "three/addons/": "./lib-external/three/addons/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div class="panel">
+  <div class="kicker">specimen preview</div>
+  <h1 id="name">—</h1>
+  <div class="latin" id="latin">&nbsp;</div>
+  <dl>
+    <dt>关节</dt><dd id="joints">—</dd>
+    <dt>附肢链</dt><dd id="chains">—</dd>
+    <dt>点云</dt><dd id="points">—</dd>
+    <dt>翼展 / 体长</dt><dd id="size">—</dd>
+    <dt>动画</dt><dd id="anim">—</dd>
+    <dt>任务</dt><dd id="job">—</dd>
+  </dl>
+  <div class="status" id="status">加载中…</div>
+</div>
+
+<div class="row">
+  <button id="btn-fly" disabled>放 飞</button>
+  <button id="btn-reset" disabled>复 位</button>
+</div>
+
+<script type="module">
+import { SpecimenViewer } from './js/specimen.js';
+
+const $ = (id) => document.getElementById(id);
+const job = new URLSearchParams(location.search).get('job') || '20261115-161413-34aec1';
+const base = `work/${job}/deliver/`;
+const set = (id, text) => { $(id).textContent = text; };
+
+let viewer = null;
+let report = null;
+
+async function boot() {
+  set('job', job);
+  // report.json 是流水线交付时写的，拿它填元数据；缺了也不影响看图
+  try {
+    report = await (await fetch(`work/${job}/report.json`, { cache: 'no-store' })).json();
+    const obs = report.observation ? await (await fetch(`work/${job}/observation.json`, { cache: 'no-store' })).json() : null;
+    const taxon = (obs && obs.taxon) || {};
+    set('name', taxon.name_zh || report.species || '未命名');
+    set('latin', taxon.scientific || report.latin || '');
+    set('joints', String(report.joints ?? '—'));
+    set('chains', String(report.chains ?? '—'));
+    set('points', report.points ? Number(report.points).toLocaleString() : '—');
+    set('size', `${report.leg_span_model_units?.toFixed(2) ?? '—'} u / ${report.body_length_model_units?.toFixed(2) ?? '—'} u`);
+    const scope = (report.animation && report.animation.scope) || 'static';
+    set('anim', { full: '全部附肢', partial: '部分附肢', static: '静态展示' }[scope] || scope);
+  } catch (e) {
+    set('status', '读不到 report.json（只影响元数据）');
+  }
+
+  viewer = new SpecimenViewer($('cv'), { autoRotate: true });
+  window.__viewer = viewer;   // 调试用：控制台可查 idle 驱动了哪些骨骼
+  try {
+    // 把 report 里的 animation 块交给 viewer：步频/触角频率用它，scope=static 就别动
+    await viewer.loadGLB(`${base}specimen_rigged.glb`, { animation: report && report.animation });
+    $('status').textContent = '模型就绪 · 拖拽旋转';
+    if (!document.title.includes('static')) $('btn-fly').disabled = false;
+    viewer.prepareCloud(`${base}specimen_pointcloud.ply`)
+      .then(() => { $('btn-reset').disabled = false; })
+      .catch((e) => { console.warn(e); set('status', '点云缺失：放飞动画不可用'); });
+  } catch (e) {
+    console.error(e);
+    $('status').textContent = '模型加载失败：' + e.message;
+    $('status').className = 'status err';
+  }
+
+  // ?selftest=1：采样 1.2 秒，把「待机动画到底有没有在动骨骼」写进 DOM，便于无头浏览器核对
+  if (new URLSearchParams(location.search).has('selftest')) {
+    const bone = viewer.model && viewer.model.getObjectByName('leg_R1_coxa');
+    if (!bone) {
+      document.body.dataset.idle = 'no-bone';
+      return;
+    }
+    const ws = [];
+    const started = performance.now();
+    const tick = () => {
+      ws.push(bone.quaternion.w);
+      if (performance.now() - started < 1200) { requestAnimationFrame(tick); return; }
+      const items = (viewer.idle || []).length;
+      document.body.dataset.idle =
+        `items=${items};wMin=${Math.min(...ws).toFixed(5)};wMax=${Math.max(...ws).toFixed(5)}`;
+      $('status').textContent = `自检 · 驱动骨骼 ${items} 根`;
+    };
+    requestAnimationFrame(tick);
+  }
+}
+
+$('btn-fly').addEventListener('click', async () => {
+  $('btn-fly').disabled = true;
+  set('status', '溶解中…');
+  await viewer.dissolve(2600);
+  set('status', '已放飞 · 点「复位」再看一次');
+  $('btn-reset').disabled = false;
+});
+
+$('btn-reset').addEventListener('click', () => {
+  viewer.reset();
+  $('btn-fly').disabled = false;
+  set('status', '复位 · 拖拽旋转');
+});
+
+boot();
+</script>
+</body>
+</html>

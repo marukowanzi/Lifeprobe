@@ -1,0 +1,558 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""LIFE PROBE 工作流桥接服务。
+
+一个进程同时做两件事：
+  1. 托管静态页面（替代 python3 -m http.server）；
+  2. 把前端「拍照 → 生成」接到 insect-multiview-rig 技能流水线上。
+
+接口
+----
+POST /api/forge      { mock?: bool, frames?: [{axis, dataUrl}] }  → { job }
+POST /api/publish    { job?, name?, owner?, species?, latin? }    → 发布进 dist/gallery/
+GET  /api/jobs/<id>/events   SSE：stage / log / progress / artifact / done / error
+GET  /api/jobs/<id>          当前状态快照（断线重连用）
+GET  /api/health             { ready, mode, skill }
+
+生成与发布只在跑着本服务的这台机器上；公网图谱页读的是 dist/gallery/ 的静态产物。
+
+运行
+----
+    python3 tools/bridge.py --port 8848                     # auto：有凭证就真实生成
+    python3 tools/bridge.py --mode live                     # 缺凭证直接退出，不回放
+    LIFE_MODE=replay python3 tools/bridge.py                # 强制回放演示
+    TENCENTCLOUD_SECRET_ID=… TENCENTCLOUD_SECRET_KEY=… python3 tools/bridge.py   # 真实生成
+
+凭证只留在本进程内存和子进程环境里，不写任何文件。
+"""
+import argparse
+import base64
+import gzip
+import hmac
+import json
+import mimetypes
+import os
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import traceback
+import uuid
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT / "tools") not in sys.path:
+    sys.path.insert(0, str(ROOT / "tools"))
+import cloud_gen  # noqa: E402
+
+WORK = ROOT / "work"
+# Windows 的 venv 解释器在 Scripts\ 下，macOS/Linux 在 bin/ 下
+if os.name == "nt":
+    VENV_PYTHON = ROOT / ".venv" / "Scripts" / "python.exe"
+else:
+    VENV_PYTHON = ROOT / ".venv" / "bin" / "python"
+PIPELINE = ROOT / "tools" / "skill_pipeline.py"
+PUBLISH = ROOT / "tools" / "publish.py"
+SAFE_JOB = re.compile(r"^[0-9A-Za-z][0-9A-Za-z._-]*$")
+REPLAY = ROOT / "assets" / "jobs" / "replay.json"
+MOCK = ROOT / "assets" / "mock" / "beetle_capture.png"
+AXES = ("X", "Y", "Z")
+# 这些后缀走 gzip 静态压缩：44 MB 的模型压到 7 MB，2 Mbps 带宽下差别很大
+GZIP_EXT = (".glb", ".ply", ".js", ".css", ".json")
+
+
+def gzip_static(path):
+    """首次访问时生成 <file>.gz 缓存，源文件更新后自动重建。"""
+    target = Path(str(path) + ".gz")
+    try:
+        if target.is_file() and target.stat().st_mtime >= path.stat().st_mtime:
+            return target
+        with gzip.open(target, "wb", compresslevel=6) as handle:
+            handle.write(path.read_bytes())
+        stamp = path.stat().st_mtime
+        os.utime(target, (stamp, stamp))
+    except OSError:
+        return None
+    return target
+
+mimetypes.add_type("model/gltf-binary", ".glb")
+mimetypes.add_type("application/octet-stream", ".ply")
+mimetypes.add_type("text/javascript", ".js")
+
+
+# ---------------------------------------------------------------- 作业
+class Job:
+    def __init__(self, job_id, work):
+        self.id = job_id
+        self.work = work
+        self.events = []          # 历史事件（重连用）
+        self.subscribers = []
+        self.state = "running"
+        self.result = None
+        self.error = None
+        self.progress = 0
+        self.lock = threading.Lock()
+
+    def push(self, payload):
+        with self.lock:
+            self.events.append(payload)
+            for queue in list(self.subscribers):
+                queue.put(payload)
+
+    def subscribe(self):
+        import queue
+
+        q = queue.Queue()
+        with self.lock:
+            for payload in self.events:
+                q.put(payload)
+            self.subscribers.append(q)
+        return q
+
+    def unsubscribe(self, q):
+        with self.lock:
+            if q in self.subscribers:
+                self.subscribers.remove(q)
+
+    def snapshot(self):
+        return {"job": self.id, "state": self.state, "progress": self.progress,
+                "result": self.result, "error": self.error}
+
+
+JOBS = {}
+ACCESS_KEY = ""
+MODE = "auto"          # auto | live | replay，--mode 或 LIFE_MODE 指定
+
+
+def live_mode():
+    """auto 看凭证；live 强制真实生成；replay 强制回放。"""
+    if MODE == "replay":
+        return False
+    if MODE == "live":
+        return True
+    return cloud_gen.has_credentials()
+
+
+def _emit(job, data):
+    if data.get("ev") == "progress":
+        job.progress = int(data.get("p", job.progress))
+    if data.get("ev") == "done":
+        work_url = f"work/{job.work.name}"
+        glb, ply = data["glb"], data["ply"]
+        if not data.get("replay"):
+            glb = glb if glb.startswith("work/") else f"{work_url}/{Path(glb).name}"
+            ply = ply if ply.startswith("work/") else f"{work_url}/{Path(ply).name}"
+        job.result = {**data, "glb": glb, "ply": ply}
+        job.state = "done"
+        data = job.result
+    if data.get("ev") == "error":
+        job.state = "error"
+        job.error = data.get("msg")
+    job.push(data)
+
+
+def _decode_frames(job, frames):
+    incoming = job.work / "incoming"
+    incoming.mkdir(parents=True, exist_ok=True)
+    out = []
+    for item in frames:
+        axis = str(item.get("axis", "")).upper()
+        if axis not in AXES:
+            continue
+        url = item.get("dataUrl") or ""
+        match = re.match(r"data:image/[a-zA-Z+]+;base64,(.*)$", url, re.S)
+        if not match:
+            continue
+        blob = base64.b64decode(match.group(1))
+        target = incoming / f"{axis}.png"
+        target.write_bytes(blob)
+        out.append({"axis": axis, "path": str(target)})
+    return out
+
+
+def run_pipeline(job, frames=None, resume_job=None, pending_retries=4):
+    """把流水线跑到底；中途 pending（云端还没好）时自动续查同一任务。"""
+    env = dict(os.environ)
+    attempt = 0
+    while True:
+        cmd = [str(VENV_PYTHON), str(PIPELINE), "--work", str(job.work),
+               "--captured-at", time.strftime("%Y-%m-%dT%H:%M:%SZ")]
+        if frames and attempt == 0:
+            cmd += ["--frames", json.dumps(frames, ensure_ascii=False)]
+        else:
+            cmd += ["--mock"]
+        if resume_job:
+            cmd += ["--from", "generate", "--resume-job", resume_job]
+        proc = subprocess.Popen(cmd, cwd=str(ROOT), env=env, stdin=subprocess.DEVNULL,
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1)
+
+        pending = {}
+
+        def pump(stream):
+            for line in stream:
+                line = line.strip()
+                if not line:
+                    continue
+                if line.startswith("{"):
+                    try:
+                        data = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    if data.get("ev") == "pending":
+                        pending.update(data)
+                    _emit(job, data)
+                else:
+                    _emit(job, {"ev": "log", "msg": line, "kind": ""})
+
+        threads = [threading.Thread(target=pump, args=(proc.stdout,), daemon=True),
+                   threading.Thread(target=pump, args=(proc.stderr,), daemon=True)]
+        for thread in threads:
+            thread.start()
+        code = proc.wait()
+        for thread in threads:
+            thread.join(timeout=2)
+
+        if code == 0:
+            if job.state != "done":
+                _emit(job, {"ev": "error", "msg": "流水线结束但没有交付产物"})
+            return
+        if code == 3 and pending.get("job_id") and attempt < pending_retries:
+            attempt += 1
+            resume_job = pending["job_id"]
+            frames = None
+            _emit(job, {"ev": "log", "msg": f"{20 * attempt}s 后自动续查任务 {resume_job}"})
+            for _ in range(20 * attempt):
+                time.sleep(1)
+                if job.state != "running":
+                    return
+            continue
+        if code == 3:
+            _emit(job, {"ev": "error", "msg": "云端任务长时间未完成；稍后可用同一任务 ID 续查"})
+            return
+        if job.state != "error":
+            _emit(job, {"ev": "error", "msg": f"流水线退出码 {code}"})
+        return
+
+
+def _number(value):
+    """把 done.info 里的 "100,000" / "0.99 u" 拆回数字，发布时要用。"""
+    try:
+        return float(str(value).replace(",", "").split()[0])
+    except (AttributeError, TypeError, ValueError):
+        return 0.0
+
+
+def _stage_deliver(job, glb, ply):
+    """回放产物也落一份到 work/<job>/deliver/，让「发布」和真实生成走同一条路。"""
+    out = {}
+    deliver = job.work / "deliver"
+    pairs = ((glb, "specimen_rigged.glb", "glb"),
+             (ply, "specimen_pointcloud.ply", "ply"))
+    for rel, name, key in pairs:
+        if not rel:
+            continue
+        src = Path(rel)
+        if not src.is_absolute():
+            src = ROOT / rel
+        if not src.is_file():
+            continue
+        try:
+            deliver.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, deliver / name)
+        except OSError:
+            continue
+        out[key] = f"work/{job.work.name}/deliver/{name}"
+    return out
+
+
+def _replay_report(job, info, staged):
+    """回放没有 report.json，用 done 里的 info 补一份，发布时尺寸字段才不会是「—」。"""
+    path = job.work / "report.json"
+    if path.is_file():
+        return
+    report = {
+        "glb": staged.get("glb", ""),
+        "ply": staged.get("ply", ""),
+        "joints": int(_number(info.get("joints"))),
+        "points": int(_number(info.get("points"))),
+        "selected_axis": info.get("selected_axis", "X"),
+        "chains": int(_number(info.get("chains"))),
+        "body_length_model_units": _number(info.get("bodyLength")),
+        "leg_span_model_units": _number(info.get("wingspan")),
+        "stages": ["replay"],
+        "notes": ["回放产物：数值来自上一次真实运行的 done 事件"],
+    }
+    try:
+        path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    except OSError:
+        pass
+
+
+def run_replay(job):
+    if not REPLAY.is_file():
+        _emit(job, {"ev": "error", "msg": "既没有云端凭证，也没有可回放的运行记录"})
+        return
+    data = json.loads(REPLAY.read_text(encoding="utf-8"))
+    reason = "指定了 LIFE_MODE=replay" if MODE == "replay" else "未检测到云端凭证"
+    _emit(job, {"ev": "log", "msg": f"{reason}，回放上一次真实运行（同一技能、同一份产物）", "kind": "hi"})
+    previous = 0
+    for item in data.get("events", []):
+        payload = item.get("data", {})
+        # 回放档里也录了 done，但产物路径要重写成 work/<job>/deliver/ 之后才发，
+        # 所以这里跳过，统一放到末尾（否则前端会拿着旧路径去发布，文件还没就位）
+        if payload.get("ev") in ("done", "error"):
+            continue
+        delay = min(1.5, max(0.0, (item.get("t", 0) - previous) / 1000.0 * 0.5))
+        previous = item.get("t", previous)
+        time.sleep(delay)
+        _emit(job, payload)
+    done = data.get("done", {})
+    info = done.get("info", {})
+    staged = _stage_deliver(job, done.get("glb"), done.get("ply"))
+    _replay_report(job, info, staged)
+    _emit(job, {"ev": "done",
+                "glb": staged.get("glb") or done.get("glb"),
+                "ply": staged.get("ply") or done.get("ply"),
+                "info": info, "replay": True})
+
+
+def run_publish(body):
+    """把一次已完成的产物发布进 dist/gallery/（瘦身 + 登记 catalog）。同步执行。"""
+    job_id = str(body.get("job") or "").strip()
+    if job_id and not SAFE_JOB.match(job_id):
+        raise ValueError("job 名不合法")
+    cmd = [str(VENV_PYTHON), str(PUBLISH)]
+    cmd += ["--work", str(WORK / job_id)] if job_id else ["--latest"]
+    if body.get("upload"):
+        cmd.append("--upload")     # 模型传 COS，catalog 里写完整 URL
+    for key, flag in (("name", "--name"), ("owner", "--owner"),
+                      ("species", "--species"), ("latin", "--latin")):
+        value = str(body.get(key) or "").strip()
+        if value:
+            cmd += [flag, value]
+    proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True, timeout=600)
+    if proc.returncode != 0:
+        detail = (proc.stderr or proc.stdout or "").strip()[-400:]
+        raise RuntimeError(detail or "发布失败")
+    try:
+        return json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        raise RuntimeError("发布脚本没有返回可解析的结果") from None
+
+
+# ---------------------------------------------------------------- HTTP
+class Handler(SimpleHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(ROOT), **kwargs)
+
+    def log_message(self, fmt, *args):  # 静音访问日志
+        return
+
+    def _json(self, code, payload):
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _authorized(self):
+        """配了口令就校验；静态资源不拦，只拦 /api。"""
+        if not ACCESS_KEY:
+            return True
+        given = self.headers.get("X-Access-Key") or ""
+        if not given:
+            given = (parse_qs(urlparse(self.path).query).get("key") or [""])[0]
+        return hmac.compare_digest(given, ACCESS_KEY)
+
+    def _send_gzip(self, path):
+        """客户端支持 gzip 且是模型/脚本类文件时，直接回压缩版。"""
+        if "gzip" not in (self.headers.get("Accept-Encoding") or ""):
+            return False
+        clean = path.split("?")[0]
+        if not clean.endswith(GZIP_EXT):
+            return False
+        source = Path(self.translate_path(clean))
+        if not source.is_file():
+            return False
+        packed = gzip_static(source)
+        if not packed:
+            return False
+        data = packed.read_bytes()
+        try:
+            self.send_response(200)
+            self.send_header("Content-Type", mimetypes.guess_type(str(source))[0] or "application/octet-stream")
+            self.send_header("Content-Encoding", "gzip")
+            self.send_header("Content-Length", str(len(data)))
+            # 模型/点云动辄十几 MB，2M 带宽下每次重下太贵；给长缓存，
+            # 页面自身的 html/js 仍然 no-cache，改代码能立刻生效。
+            if clean.endswith((".glb", ".ply")):
+                self.send_header("Cache-Control", "public, max-age=604800")
+                try:
+                    stamp = int(source.stat().st_mtime)
+                    self.send_header("ETag", f'"{stamp}-{source.stat().st_size}"')
+                except OSError:
+                    pass
+            else:
+                self.send_header("Cache-Control", "no-cache")
+            self.end_headers()
+            self.wfile.write(data)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        return True
+
+    def do_GET(self):
+        path = urlparse(self.path).path
+        if path.startswith("/api/") and path != "/api/health" and not self._authorized():
+            return self._json(401, {"error": "需要访问口令"})
+        if path == "/api/health":
+            return self._json(200, {"ready": True, "mode": "live" if live_mode() else "replay",
+                                    "requested": MODE, "credentials": cloud_gen.credential_source(),
+                                    "provider": cloud_gen.effective_provider(),
+                                    "tier": cloud_gen.gen_tier(),
+                                    "skill": "insect-multiview-rig", "mock": MOCK.is_file()})
+        match = re.fullmatch(r"/api/jobs/([0-9a-zA-Z\-]+)", path)
+        if match:
+            job = JOBS.get(match.group(1))
+            if not job:
+                return self._json(404, {"error": "unknown job"})
+            return self._json(200, job.snapshot())
+        match = re.fullmatch(r"/api/jobs/([0-9a-zA-Z\-]+)/events", path)
+        if match:
+            job = JOBS.get(match.group(1))
+            if not job:
+                return self._json(404, {"error": "unknown job"})
+            return self._stream(job)
+        if self._send_gzip(path):
+            return
+        return super().do_GET()
+
+    def _stream(self, job):
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-cache, no-transform")
+        self.send_header("Connection", "keep-alive")
+        self.send_header("X-Accel-Buffering", "no")
+        self.end_headers()
+        queue = job.subscribe()
+        try:
+            while True:
+                try:
+                    payload = queue.get(timeout=15)
+                except Exception:  # noqa: BLE001
+                    self.wfile.write(b": keep-alive\n\n")
+                    self.wfile.flush()
+                    if job.state != "running":
+                        break
+                    continue
+                self.wfile.write(("data: " + json.dumps(payload, ensure_ascii=False) + "\n\n").encode("utf-8"))
+                self.wfile.flush()
+                if payload.get("ev") in ("done", "error"):
+                    break
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        finally:
+            job.unsubscribe(queue)
+        try:
+            self.close_connection = True
+        except Exception:  # noqa: BLE001
+            pass
+
+    def do_POST(self):
+        path = urlparse(self.path).path
+        if not self._authorized():
+            return self._json(401, {"error": "需要访问口令"})
+        if path not in ("/api/forge", "/api/publish"):
+            return self._json(404, {"error": "not found"})
+        length = int(self.headers.get("Content-Length") or 0)
+        try:
+            body = json.loads(self.rfile.read(length) or b"{}")
+        except json.JSONDecodeError:
+            return self._json(400, {"error": "invalid json"})
+
+        if path == "/api/publish":
+            try:
+                return self._json(200, run_publish(body))
+            except Exception as exc:  # noqa: BLE001
+                return self._json(400, {"error": str(exc)})
+
+        job_id = time.strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:6]
+        job = Job(job_id, WORK / job_id)
+        job.work.mkdir(parents=True, exist_ok=True)
+        JOBS[job_id] = job
+
+        frames = _decode_frames(job, body.get("frames") or []) if body.get("frames") else None
+        use_mock = bool(body.get("mock")) or not frames
+        if use_mock and not MOCK.is_file():
+            return self._json(400, {"error": "缺少 mock 照片 assets/mock/beetle_capture.png"})
+
+        live = live_mode()
+        target = run_pipeline if live else run_replay
+        args = (job, frames) if live else (job,)
+        threading.Thread(target=_guard, args=(target, args, job), daemon=True).start()
+        return self._json(200, {"job": job_id, "mode": "live" if live else "replay",
+                                "mock": use_mock, "frames": len(frames or [])})
+
+
+def _guard(fn, args, job):
+    try:
+        fn(*args)
+    except Exception as exc:  # noqa: BLE001
+        _emit(job, {"ev": "error", "msg": f"桥接异常：{exc}"})
+        traceback.print_exc()
+
+
+def main():
+    global ACCESS_KEY
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--port", type=int, default=8848)
+    cli.add_argument("--host", default="127.0.0.1")
+    cli.add_argument("--open", action="store_true", help="启动后打开浏览器")
+    cli.add_argument("--access-key", default=os.environ.get("LIFE_ACCESS_KEY", ""),
+                     help="公网部署时给 /api 加的口令；留空则不限")
+    cli.add_argument("--mode", choices=("auto", "live", "replay"),
+                     default=os.environ.get("LIFE_MODE") or "auto",
+                     help="auto 有凭证就真实生成；live 缺凭证直接退出；replay 强制回放")
+    args = cli.parse_args()
+
+    global MODE
+    MODE = args.mode
+    ACCESS_KEY = (args.access_key or "").strip()
+    if not VENV_PYTHON.is_file():
+        print("缺少 .venv：先运行  python -m venv .venv  然后  .venv\\Scripts\\pip install numpy pillow requests")
+        print("（Windows 也可以装 uv 后运行  uv venv --python 3.12 .venv && uv pip install numpy pillow requests）")
+        return 1
+    if MODE == "live" and not cloud_gen.has_credentials():
+        print(cloud_gen.MISSING_CREDENTIALS)
+        print("（想先用回放演示：set LIFE_MODE=replay 后运行 start.bat）")
+        return 2
+    WORK.mkdir(exist_ok=True)
+
+    server = ThreadingHTTPServer((args.host, args.port), Handler)
+    url = f"http://{args.host}:{args.port}/"
+    print("生命探索 · LIFE PROBE")
+    print(url)
+    source = cloud_gen.credential_source()
+    print(f"工作流模式：{'真实生成（云端已连接 · ' + source + '）' if live_mode() else '回放上次真实运行（未提供云端凭证）'}")
+    print(f"技能：insect-multiview-rig · mock 照片：{'有' if MOCK.is_file() else '缺'}")
+    print("关掉这个窗口就停止服务")
+    if args.open:
+        import webbrowser
+
+        threading.Timer(0.6, lambda: webbrowser.open(url)).start()
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\n已停止")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

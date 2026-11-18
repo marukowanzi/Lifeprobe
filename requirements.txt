@@ -1,0 +1,4 @@
+# 技能流水线运行所需（与 insect-multiview-rig/SKILL.md 要求一致）
+numpy>=1.26
+Pillow>=10.0
+requests>=2.31

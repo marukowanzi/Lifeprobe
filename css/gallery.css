@@ -1,0 +1,97 @@
+/* ------------------------------------------------------------
+ * 公网图谱页（gallery.html）的增量样式
+ * 主体沿用 app.css 的生态空间那套；这里只补「只读」相关的部分。
+ * ---------------------------------------------------------- */
+
+/* 只读身份标签：形状沿用 .me，但不可点 */
+.me-me {
+  text-align: right;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  background: rgba(8, 14, 10, 0.5);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  max-width: 150px;
+  pointer-events: none;
+}
+
+/* 档案卡里的第二行数据 */
+.sheet-meta-2 { margin-top: 10px; }
+
+.sheet-cta {
+  width: 100%;
+  margin-top: 20px;
+}
+
+/* 空态 */
+.gallery-empty {
+  position: absolute;
+  inset: 0;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+  padding: 0 var(--pad);
+  pointer-events: none;
+}
+.gallery-empty[hidden] { display: none; }
+.gallery-empty .hint-line { margin: 0 auto; }
+
+/* ------------------------------------------------------------ 详情层 */
+.detail-layer {
+  display: block;
+  padding: 0;
+  /* 标本台的中性底：原来 rg(10,20,14) 偏绿，深色标本会被衬出绿边 */
+  background: radial-gradient(120% 90% at 50% 40%, rgba(17, 17, 18, 0.92), rgba(5, 5, 6, 0.98));
+}
+
+.detail-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+.detail-top {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + 22px) var(--pad) 0;
+  pointer-events: none;
+}
+
+.detail-meta {
+  margin: 8px 0 0;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--faint);
+}
+
+.detail-bottom {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 0 var(--pad) calc(env(safe-area-inset-bottom, 0px) + 28px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+}
+.detail-bottom .btn { width: 100%; max-width: 340px; }
+
+.detail-loading {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  color: var(--faint);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.detail-loading.on { opacity: 1; }
+
+/* 兜底：清单里模型路径失效时别让详情层空着 */
+.detail-layer .headline.xs { margin: 6px 0 0; }

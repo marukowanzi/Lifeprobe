@@ -1,0 +1,409 @@
+{
+ "events": [
+  {
+   "t": 420,
+   "data": {
+    "ev": "stage",
+    "id": "select",
+    "label": "三图筛选",
+    "state": "start"
+   }
+  },
+  {
+   "t": 940,
+   "data": {
+    "ev": "log",
+    "msg": "X 轴原图 · 904×680 · 前景 20.1% · source_alpha",
+    "kind": "ok"
+   }
+  },
+  {
+   "t": 1460,
+   "data": {
+    "ev": "log",
+    "msg": "Y 轴原图 · 904×680 · 前景 20.1% · source_alpha",
+    "kind": "ok"
+   }
+  },
+  {
+   "t": 1980,
+   "data": {
+    "ev": "log",
+    "msg": "Z 轴原图 · 904×680 · 前景 20.1% · source_alpha",
+    "kind": "ok"
+   }
+  },
+  {
+   "t": 2500,
+   "data": {
+    "ev": "log",
+    "msg": "选中 X 轴 · 写入 input_manifest.json",
+    "kind": "hi"
+   }
+  },
+  {
+   "t": 2920,
+   "data": {
+    "ev": "stage",
+    "id": "select",
+    "state": "done",
+    "detail": "X 轴可用"
+   }
+  },
+  {
+   "t": 3080,
+   "data": {
+    "ev": "progress",
+    "p": 8
+   }
+  },
+  {
+   "t": 3500,
+   "data": {
+    "ev": "stage",
+    "id": "cutout",
+    "label": "去背抠图",
+    "state": "start"
+   }
+  },
+  {
+   "t": 4020,
+   "data": {
+    "ev": "log",
+    "msg": "图像编辑服务未接入，改用技能内置本地抠图（source_alpha / 用户 mask / rembg）",
+    "kind": ""
+   }
+  },
+  {
+   "t": 4540,
+   "data": {
+    "ev": "log",
+    "msg": "抠图完成 unknown_cutout.png · 1024² · 320 KB",
+    "kind": "ok"
+   }
+  },
+  {
+   "t": 4700,
+   "data": {
+    "ev": "progress",
+    "p": 16
+   }
+  },
+  {
+   "t": 4900,
+   "data": {
+    "ev": "artifact",
+    "kind": "contact_sheet",
+    "path": "/Users/maruko/WorkBuddy/2026-11-14-12-27-55/work/e2e/prepared/contact_sheet.jpg"
+   }
+  },
+  {
+   "t": 5420,
+   "data": {
+    "ev": "log",
+    "msg": "质检提醒：前景包围框触及图像边缘，源图可能已截断触角或腿",
+    "kind": ""
+   }
+  },
+  {
+   "t": 5940,
+   "data": {
+    "ev": "log",
+    "msg": "抠图质检通过 · 透明底 RGBA，前景占比 10.7%，背景 alpha=0，尺寸 unknown_cutout.png",
+    "kind": "ok"
+   }
+  },
+  {
+   "t": 6360,
+   "data": {
+    "ev": "stage",
+    "id": "cutout",
+    "state": "done",
+    "detail": "透明底 PNG 就绪"
+   }
+  },
+  {
+   "t": 6520,
+   "data": {
+    "ev": "progress",
+    "p": 18
+   }
+  },
+  {
+   "t": 6940,
+   "data": {
+    "ev": "stage",
+    "id": "prepare",
+    "label": "生成输入校验",
+    "state": "start"
+   }
+  },
+  {
+   "t": 7460,
+   "data": {
+    "ev": "log",
+    "msg": "prepared_manifest.json 已批准 · views=[] · 单图输入",
+    "kind": "ok"
+   }
+  },
+  {
+   "t": 7980,
+   "data": {
+    "ev": "log",
+    "msg": "干跑校验通过 · 1024×1024 · base64 427 KB",
+    "kind": "ok"
+   }
+  },
+  {
+   "t": 8400,
+   "data": {
+    "ev": "stage",
+    "id": "prepare",
+    "state": "done",
+    "detail": "单图输入合规"
+   }
+  },
+  {
+   "t": 8560,
+   "data": {
+    "ev": "progress",
+    "p": 26
+   }
+  },
+  {
+   "t": 8980,
+   "data": {
+    "ev": "stage",
+    "id": "generate",
+    "label": "单图生成 3D",
+    "state": "start"
+   }
+  },
+  {
+   "t": 9500,
+   "data": {
+    "ev": "log",
+    "msg": "复用已下载的 GLB · 37749 KB",
+    "kind": "ok"
+   }
+  },
+  {
+   "t": 9920,
+   "data": {
+    "ev": "stage",
+    "id": "generate",
+    "state": "done",
+    "detail": "已有 GLB"
+   }
+  },
+  {
+   "t": 10080,
+   "data": {
+    "ev": "progress",
+    "p": 66
+   }
+  },
+  {
+   "t": 10500,
+   "data": {
+    "ev": "stage",
+    "id": "inspect",
+    "label": "解剖结构与投影",
+    "state": "start"
+   }
+  },
+  {
+   "t": 11020,
+   "data": {
+    "ev": "log",
+    "msg": "模型包围盒 1.10 × 0.83 × 0.29",
+    "kind": ""
+   }
+  },
+  {
+   "t": 11440,
+   "data": {
+    "ev": "stage",
+    "id": "inspect",
+    "state": "done",
+    "detail": "六向投影已生成"
+   }
+  },
+  {
+   "t": 11600,
+   "data": {
+    "ev": "progress",
+    "p": 72
+   }
+  },
+  {
+   "t": 12020,
+   "data": {
+    "ev": "stage",
+    "id": "rig",
+    "label": "定位关节与 FK 蒙皮",
+    "state": "start"
+   }
+  },
+  {
+   "t": 12540,
+   "data": {
+    "ev": "log",
+    "msg": "躯干 253,351 点 · 附肢 146,649 点 · XY 剪影 · 400² · 躯干 63%",
+    "kind": ""
+   }
+  },
+  {
+   "t": 13060,
+   "data": {
+    "ev": "log",
+    "msg": "自动定位 49 个关节 · 6 条足链 · 2 条触角链",
+    "kind": "ok"
+   }
+  },
+  {
+   "t": 13580,
+   "data": {
+    "ev": "log",
+    "msg": "蒙皮完成 · 顶点 119,713 · 三角面 200,000 · 最多 2 骨/顶点（髋/股/胫/跗按本次模型几何取段）",
+    "kind": "ok"
+   }
+  },
+  {
+   "t": 14000,
+   "data": {
+    "ev": "stage",
+    "id": "rig",
+    "state": "done",
+    "detail": "49 关节"
+   }
+  },
+  {
+   "t": 14160,
+   "data": {
+    "ev": "progress",
+    "p": 84
+   }
+  },
+  {
+   "t": 14580,
+   "data": {
+    "ev": "stage",
+    "id": "validate",
+    "label": "绑定验证",
+    "state": "start"
+   }
+  },
+  {
+   "t": 15100,
+   "data": {
+    "ev": "log",
+    "msg": "验证通过 · skin/JOINTS_0/WEIGHTS_0/逆绑定矩阵 · 15° 变形测试 ok",
+    "kind": "ok"
+   }
+  },
+  {
+   "t": 15520,
+   "data": {
+    "ev": "stage",
+    "id": "validate",
+    "state": "done",
+    "detail": "passed"
+   }
+  },
+  {
+   "t": 15680,
+   "data": {
+    "ev": "progress",
+    "p": 90
+   }
+  },
+  {
+   "t": 16100,
+   "data": {
+    "ev": "stage",
+    "id": "pointcloud",
+    "label": "导出点云",
+    "state": "start"
+   }
+  },
+  {
+   "t": 16620,
+   "data": {
+    "ev": "log",
+    "msg": "点云 100,000 pts · 面积加权表面采样 · 荧光绿 #39FF14",
+    "kind": "ok"
+   }
+  },
+  {
+   "t": 17040,
+   "data": {
+    "ev": "stage",
+    "id": "pointcloud",
+    "state": "done",
+    "detail": "100,000 pts"
+   }
+  },
+  {
+   "t": 17200,
+   "data": {
+    "ev": "progress",
+    "p": 99
+   }
+  },
+  {
+   "t": 17360,
+   "data": {
+    "ev": "progress",
+    "p": 100
+   }
+  },
+  {
+   "t": 17560,
+   "data": {
+    "ev": "done",
+    "glb": "assets/models/beetle_rigged.glb",
+    "ply": "assets/models/beetle_pointcloud.ply",
+    "info": {
+     "joints": 49,
+     "points": "100,000",
+     "selected_axis": "X",
+     "wingspan": "0.99 u",
+     "bodyLength": "0.40 u",
+     "mass": "未称量",
+     "species": "待鉴定",
+     "latin": "—",
+     "chains": 8,
+     "captured_at": "2026-11-14T13:37:15Z"
+    },
+    "replay": true
+   }
+  },
+  {
+   "t": 18080,
+   "data": {
+    "ev": "log",
+    "msg": "成品：specimen_rigged.glb · specimen_pointcloud.ply · FK 49 关节 / 8 条附肢链",
+    "kind": "ok"
+   }
+  }
+ ],
+ "done": {
+  "ev": "done",
+  "glb": "assets/models/beetle_rigged.glb",
+  "ply": "assets/models/beetle_pointcloud.ply",
+  "info": {
+   "joints": 49,
+   "points": "100,000",
+   "selected_axis": "X",
+   "wingspan": "0.99 u",
+   "bodyLength": "0.40 u",
+   "mass": "未称量",
+   "species": "待鉴定",
+   "latin": "—",
+   "chains": 8,
+   "captured_at": "2026-11-14T13:37:15Z"
+  },
+  "replay": true
+ }
+}

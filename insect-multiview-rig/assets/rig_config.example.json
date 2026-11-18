@@ -1,0 +1,911 @@
+{
+  "schema_version": 1,
+  "source_sha256": "2a011bcdd8edc042e077030d3e6dc88c6086da1830736a5ea5aa1f58c99ca92c",
+  "reference_views": [
+    "top"
+  ],
+  "anatomy": {
+    "leg_chains": 6,
+    "antenna_chains": 2
+  },
+  "origin": [
+    0.0025483604934479764,
+    0.4871607245115285,
+    0.07611457729518355
+  ],
+  "scale": 2.8447250831447612,
+  "joints": [
+    {
+      "name": "Root_Thorax",
+      "parent": null,
+      "position": [
+        0.0025483604934479764,
+        0.4871607245115285,
+        0.07611457729518355
+      ],
+      "terminal": false
+    },
+    {
+      "name": "Head",
+      "parent": "Root_Thorax",
+      "position": [
+        0.0025483604934479764,
+        0.5809014758574809,
+        0.05843908761380248
+      ],
+      "terminal": false
+    },
+    {
+      "name": "Abdomen",
+      "parent": "Root_Thorax",
+      "position": [
+        0.0025483604934479764,
+        0.3965446648771079,
+        0.07674206131368927
+      ],
+      "terminal": false
+    },
+    {
+      "name": "leg_front_L_coxa",
+      "parent": "Root_Thorax",
+      "position": [
+        -0.07556893229484563,
+        0.5137206040595483,
+        -0.04194993612623564
+      ],
+      "terminal": false
+    },
+    {
+      "name": "leg_front_L_femur",
+      "parent": "leg_front_L_coxa",
+      "position": [
+        -0.18337079634269082,
+        0.5621533255882903,
+        -0.0714749323704993
+      ],
+      "terminal": false
+    },
+    {
+      "name": "leg_front_L_tibia",
+      "parent": "leg_front_L_femur",
+      "position": [
+        -0.2708621642655797,
+        0.6558940769342427,
+        -0.06515741923788483
+      ],
+      "terminal": false
+    },
+    {
+      "name": "leg_front_L_tarsus",
+      "parent": "leg_front_L_tibia",
+      "position": [
+        -0.31617019408278996,
+        0.6933903774726236,
+        -0.10757591905803092
+      ],
+      "terminal": false
+    },
+    {
+      "name": "leg_front_L_tip",
+      "parent": "leg_front_L_tarsus",
+      "position": [
+        -0.3552288404769368,
+        0.724637294587941,
+        -0.1294669230930624
+      ],
+      "terminal": true
+    },
+    {
+      "name": "leg_front_R_coxa",
+      "parent": "Root_Thorax",
+      "position": [
+        0.0697292322913805,
+        0.5137206040595483,
+        -0.01970443388869235
+      ],
+      "terminal": false
+    },
+    {
+      "name": "leg_front_R_femur",
+      "parent": "leg_front_R_coxa",
+      "position": [
+        0.16190763778156703,
+        0.5512169045979292,
+        -0.03423092955960162
+      ],
+      "terminal": false
+    },
+    {
+      "name": "leg_front_R_tibia",
+      "parent": "leg_front_R_femur",
+      "position": [
+        0.2556483891275193,
+        0.6215224681073934,
+        -0.062137924789278945
+      ],
+      "terminal": false
+    },
+    {
+      "name": "leg_front_R_tarsus",
+      "parent": "leg_front_R_tibia",
+      "position": [
+        0.3197045692139201,
+        0.6652681520688379,
+        -0.0011359106225361654
+      ],
+      "terminal": false
+    },
+    {
+      "name": "leg_front_R_tip",
+      "parent": "leg_front_R_tarsus",
+      "position": [
+        0.36501259903113037,
+        0.6933903774726236,
+        -0.0652144161486748
+      ],
+      "terminal": true
+    },
+    {
+      "name": "leg_middle_L_coxa",
+      "parent": "Root_Thorax",
+      "position": [
+        -0.10056646598709956,
+        0.4387280029827864,
+        0.016193562149303814
+      ],
+      "terminal": false
+    },
+    {
+      "name": "leg_middle_L_femur",
+      "parent": "leg_middle_L_coxa",
+      "position": [
+        -0.18649548805422256,
+        0.41529281514629834,
+        -0.006221945444434926
+      ],
+      "terminal": false
+    },
+    {
+      "name": "leg_middle_L_tibia",
+      "parent": "leg_middle_L_femur",
+      "position": [
+        -0.2708621642655797,
+        0.3481119433483658,
+        -0.02928395748667645
+      ],
+      "terminal": false
+    },
+    {
+      "name": "leg_middle_L_tarsus",
+      "parent": "leg_middle_L_tibia",
+      "position": [
+        -0.31617019408278996,
+        0.32936379307917535,
+        -0.015860457837086894
+      ],
+      "terminal": false
+    },
+    {
+      "name": "leg_middle_L_tip",
+      "parent": "leg_middle_L_tarsus",
+      "position": [
+        -0.3724146448903614,
+        0.309053296954219,
+        -0.01489246055450373
+      ],
+      "terminal": true
+    },
+    {
+      "name": "leg_middle_R_coxa",
+      "parent": "Root_Thorax",
+      "position": [
+        0.10722553282976144,
+        0.4387280029827864,
+        0.022390062624613176
+      ],
+      "terminal": false
+    },
+    {
+      "name": "leg_middle_R_femur",
+      "parent": "leg_middle_R_coxa",
+      "position": [
+        0.19940393831994796,
+        0.4231045444251277,
+        0.03197756113395026
+      ],
+      "terminal": false
+    },
+    {
+      "name": "leg_middle_R_tibia",
+      "parent": "leg_middle_R_femur",
+      "position": [
+        0.28689530624283677,
+        0.3934199731655761,
+        0.005278053463273882
+      ],
+      "terminal": false
+    },
+    {
+      "name": "leg_middle_R_tarsus",
+      "parent": "leg_middle_R_tibia",
+      "position": [
+        0.3353280277715788,
+        0.3652977477617904,
+        0.007372050073636602
+      ],
+      "terminal": false
+    },
+    {
+      "name": "leg_middle_R_tip",
+      "parent": "leg_middle_R_tarsus",
+      "position": [
+        0.3868854410118526,
+        0.3652977477617904,
+        -0.043012955431766656
+      ],
+      "terminal": true
+    },
+    {
+      "name": "leg_hind_L_coxa",
+      "parent": "Root_Thorax",
+      "position": [
+        -0.10056646598709956,
+        0.26374526713700874,
+        -0.005397465219515812
+      ],
+      "terminal": false
+    },
+    {
+      "name": "leg_hind_L_femur",
+      "parent": "leg_hind_L_coxa",
+      "position": [
+        -0.1677473377850321,
+        0.21375019975250076,
+        -0.10682898710863999
+      ],
+      "terminal": false
+    },
+    {
+      "name": "leg_hind_L_tibia",
+      "parent": "leg_hind_L_femur",
+      "position": [
+        -0.24273993886179396,
+        0.11688475669501674,
+        -0.1166444972493756
+      ],
+      "terminal": false
+    },
+    {
+      "name": "leg_hind_L_tarsus",
+      "parent": "leg_hind_L_tibia",
+      "position": [
+        -0.2974220438135995,
+        0.0747014185893381,
+        -0.10259950508781555
+      ],
+      "terminal": false
+    },
+    {
+      "name": "leg_hind_L_tip",
+      "parent": "leg_hind_L_tarsus",
+      "position": [
+        -0.3349183443519804,
+        0.049703884897084216,
+        -0.07027550362537972
+      ],
+      "terminal": true
+    },
+    {
+      "name": "leg_hind_R_coxa",
+      "parent": "Root_Thorax",
+      "position": [
+        0.10878787868552729,
+        0.26374526713700874,
+        -0.007796465930442545
+      ],
+      "terminal": false
+    },
+    {
+      "name": "leg_hind_R_femur",
+      "parent": "leg_hind_R_coxa",
+      "position": [
+        0.17909344219499157,
+        0.22312427488709607,
+        -0.06832247669691956
+      ],
+      "terminal": false
+    },
+    {
+      "name": "leg_hind_R_tibia",
+      "parent": "leg_hind_R_femur",
+      "position": [
+        0.24002493056986063,
+        0.14031994453150476,
+        -0.11484199822616649
+      ],
+      "terminal": false
+    },
+    {
+      "name": "leg_hind_R_tarsus",
+      "parent": "leg_hind_R_tibia",
+      "position": [
+        0.2947070355216661,
+        0.1043859898488897,
+        -0.0900254976880664
+      ],
+      "terminal": false
+    },
+    {
+      "name": "leg_hind_R_tip",
+      "parent": "leg_hind_R_tarsus",
+      "position": [
+        0.3400150653388764,
+        0.0747014185893381,
+        -0.14113900952533165
+      ],
+      "terminal": true
+    },
+    {
+      "name": "antenna_L_01",
+      "parent": "Head",
+      "position": [
+        -0.04588436103529403,
+        0.6230848139631593,
+        -0.039309421124103294
+      ],
+      "terminal": false
+    },
+    {
+      "name": "antenna_L_02",
+      "parent": "antenna_L_01",
+      "position": [
+        -0.11306523283322656,
+        0.6574564227900086,
+        0.09324710085135751
+      ],
+      "terminal": false
+    },
+    {
+      "name": "antenna_L_03",
+      "parent": "antenna_L_02",
+      "position": [
+        -0.17087202949656383,
+        0.7043267984629847,
+        0.12751910748599116
+      ],
+      "terminal": false
+    },
+    {
+      "name": "antenna_L_04",
+      "parent": "antenna_L_03",
+      "position": [
+        -0.23336586372719875,
+        0.762133595126322,
+        0.18770212727035038
+      ],
+      "terminal": false
+    },
+    {
+      "name": "antenna_L_05",
+      "parent": "antenna_L_04",
+      "position": [
+        -0.29898438966936536,
+        0.8058792790877665,
+        0.2681586544407156
+      ],
+      "terminal": false
+    },
+    {
+      "name": "antenna_L_06",
+      "parent": "antenna_L_05",
+      "position": [
+        -0.3505418029096392,
+        0.8152533542223617,
+        0.2753876570887818
+      ],
+      "terminal": false
+    },
+    {
+      "name": "antenna_L_07",
+      "parent": "antenna_L_06",
+      "position": [
+        -0.41459798299604,
+        0.8043169332320006,
+        0.2662881405273835
+      ],
+      "terminal": false
+    },
+    {
+      "name": "antenna_L_08",
+      "parent": "antenna_L_07",
+      "position": [
+        -0.4692800879478455,
+        0.7793193995397466,
+        0.23356613554943095
+      ],
+      "terminal": false
+    },
+    {
+      "name": "antenna_L_09",
+      "parent": "antenna_L_08",
+      "position": [
+        -0.5161504636208216,
+        0.7371360614340681,
+        0.19508863069268928
+      ],
+      "terminal": false
+    },
+    {
+      "name": "antenna_L_10",
+      "parent": "antenna_L_09",
+      "position": [
+        -0.5536467641592026,
+        0.6824539564822625,
+        0.13956560783537394
+      ],
+      "terminal": false
+    },
+    {
+      "name": "antenna_L_11",
+      "parent": "antenna_L_10",
+      "position": [
+        -0.5786442978514565,
+        0.6262095056746911,
+        0.0746015949629566
+      ],
+      "terminal": false
+    },
+    {
+      "name": "antenna_L_tip",
+      "parent": "antenna_L_11",
+      "position": [
+        -0.5817689895629883,
+        0.5762144382901832,
+        0.002864577946207092
+      ],
+      "terminal": true
+    },
+    {
+      "name": "antenna_R_01",
+      "parent": "Head",
+      "position": [
+        0.04160700688759478,
+        0.6246471598189253,
+        -0.036872922400391195
+      ],
+      "terminal": false
+    },
+    {
+      "name": "antenna_R_02",
+      "parent": "antenna_R_01",
+      "position": [
+        0.10566318697399557,
+        0.6918280316168577,
+        0.08919010399923978
+      ],
+      "terminal": false
+    },
+    {
+      "name": "antenna_R_03",
+      "parent": "antenna_R_02",
+      "position": [
+        0.1681570212046305,
+        0.7480724824244291,
+        0.1606456225325973
+      ],
+      "terminal": false
+    },
+    {
+      "name": "antenna_R_04",
+      "parent": "antenna_R_03",
+      "position": [
+        0.2181520885891384,
+        0.7918181663858735,
+        0.23143763419433072
+      ],
+      "terminal": false
+    },
+    {
+      "name": "antenna_R_05",
+      "parent": "antenna_R_04",
+      "position": [
+        0.27283419354094396,
+        0.8105663166550641,
+        0.28090263638650564
+      ],
+      "terminal": false
+    },
+    {
+      "name": "antenna_R_06",
+      "parent": "antenna_R_05",
+      "position": [
+        0.33064099020428117,
+        0.8027545873762347,
+        0.2912881345380767
+      ],
+      "terminal": false
+    },
+    {
+      "name": "antenna_R_07",
+      "parent": "antenna_R_06",
+      "position": [
+        0.3931348244349161,
+        0.774632361972449,
+        0.25642113731628546
+      ],
+      "terminal": false
+    },
+    {
+      "name": "antenna_R_08",
+      "parent": "antenna_R_07",
+      "position": [
+        0.45406631280978504,
+        0.7340113697225363,
+        0.19776562309711132
+      ],
+      "terminal": false
+    },
+    {
+      "name": "antenna_R_09",
+      "parent": "antenna_R_08",
+      "position": [
+        0.5056237260500589,
+        0.6777669189149649,
+        0.14295361014383834
+      ],
+      "terminal": false
+    },
+    {
+      "name": "antenna_R_10",
+      "parent": "antenna_R_09",
+      "position": [
+        0.5337459514538445,
+        0.6246471598189253,
+        0.07234609187277018
+      ],
+      "terminal": false
+    },
+    {
+      "name": "antenna_R_11",
+      "parent": "antenna_R_10",
+      "position": [
+        0.5399953348769082,
+        0.579339130001715,
+        0.005362078259981598
+      ],
+      "terminal": false
+    },
+    {
+      "name": "antenna_R_tip",
+      "parent": "antenna_R_11",
+      "position": [
+        0.527496568030781,
+        0.5590286338767586,
+        -0.04146693234357439
+      ],
+      "terminal": true
+    }
+  ],
+  "chains": [
+    {
+      "name": "front_L",
+      "kind": "leg",
+      "side": "L",
+      "joints": [
+        "leg_front_L_coxa",
+        "leg_front_L_femur",
+        "leg_front_L_tibia",
+        "leg_front_L_tarsus",
+        "leg_front_L_tip"
+      ]
+    },
+    {
+      "name": "front_R",
+      "kind": "leg",
+      "side": "R",
+      "joints": [
+        "leg_front_R_coxa",
+        "leg_front_R_femur",
+        "leg_front_R_tibia",
+        "leg_front_R_tarsus",
+        "leg_front_R_tip"
+      ]
+    },
+    {
+      "name": "middle_L",
+      "kind": "leg",
+      "side": "L",
+      "joints": [
+        "leg_middle_L_coxa",
+        "leg_middle_L_femur",
+        "leg_middle_L_tibia",
+        "leg_middle_L_tarsus",
+        "leg_middle_L_tip"
+      ]
+    },
+    {
+      "name": "middle_R",
+      "kind": "leg",
+      "side": "R",
+      "joints": [
+        "leg_middle_R_coxa",
+        "leg_middle_R_femur",
+        "leg_middle_R_tibia",
+        "leg_middle_R_tarsus",
+        "leg_middle_R_tip"
+      ]
+    },
+    {
+      "name": "hind_L",
+      "kind": "leg",
+      "side": "L",
+      "joints": [
+        "leg_hind_L_coxa",
+        "leg_hind_L_femur",
+        "leg_hind_L_tibia",
+        "leg_hind_L_tarsus",
+        "leg_hind_L_tip"
+      ]
+    },
+    {
+      "name": "hind_R",
+      "kind": "leg",
+      "side": "R",
+      "joints": [
+        "leg_hind_R_coxa",
+        "leg_hind_R_femur",
+        "leg_hind_R_tibia",
+        "leg_hind_R_tarsus",
+        "leg_hind_R_tip"
+      ]
+    },
+    {
+      "name": "antenna_L",
+      "kind": "antenna",
+      "side": "L",
+      "joints": [
+        "antenna_L_01",
+        "antenna_L_02",
+        "antenna_L_03",
+        "antenna_L_04",
+        "antenna_L_05",
+        "antenna_L_06",
+        "antenna_L_07",
+        "antenna_L_08",
+        "antenna_L_09",
+        "antenna_L_10",
+        "antenna_L_11",
+        "antenna_L_tip"
+      ]
+    },
+    {
+      "name": "antenna_R",
+      "kind": "antenna",
+      "side": "R",
+      "joints": [
+        "antenna_R_01",
+        "antenna_R_02",
+        "antenna_R_03",
+        "antenna_R_04",
+        "antenna_R_05",
+        "antenna_R_06",
+        "antenna_R_07",
+        "antenna_R_08",
+        "antenna_R_09",
+        "antenna_R_10",
+        "antenna_R_11",
+        "antenna_R_tip"
+      ]
+    }
+  ],
+  "body_regions": [
+    {
+      "joint": "Head",
+      "projection": "XY",
+      "polygon": [
+        [
+          -0.035885347558392455,
+          0.6496446935111791
+        ],
+        [
+          -0.06463251130448455,
+          0.6308965432419887
+        ],
+        [
+          -0.07088189472754802,
+          0.5684027090113538
+        ],
+        [
+          -0.07202761502177635,
+          0.5512169045979292
+        ],
+        [
+          0.0771243360086723,
+          0.5512169045979292
+        ],
+        [
+          0.07597861571444398,
+          0.5684027090113538
+        ],
+        [
+          0.0697292322913805,
+          0.6308965432419887
+        ],
+        [
+          0.04098206854528852,
+          0.6496446935111791
+        ]
+      ]
+    },
+    {
+      "joint": "Abdomen",
+      "projection": "XY",
+      "polygon": [
+        [
+          -0.10369115769863135,
+          0.4387280029827864
+        ],
+        [
+          -0.11306523283322656,
+          0.3496742892041317
+        ],
+        [
+          -0.11306523283322656,
+          0.24031007930052062
+        ],
+        [
+          -0.11150288697746069,
+          0.11532241083925088
+        ],
+        [
+          -0.09119239085250436,
+          0.029393388772127826
+        ],
+        [
+          -0.07244424058331389,
+          -0.006540565910487239
+        ],
+        [
+          -0.07244424058331389,
+          -0.009665257622018975
+        ],
+        [
+          0.07754096157020984,
+          -0.009665257622018975
+        ],
+        [
+          0.07754096157020984,
+          -0.006540565910487239
+        ],
+        [
+          0.09628911183940037,
+          0.029393388772127826
+        ],
+        [
+          0.11659960796435664,
+          0.11532241083925088
+        ],
+        [
+          0.11816195382012251,
+          0.24031007930052062
+        ],
+        [
+          0.11816195382012251,
+          0.3496742892041317
+        ],
+        [
+          0.1087878786855273,
+          0.4387280029827864
+        ]
+      ]
+    },
+    {
+      "joint": "Root_Thorax",
+      "projection": "XY",
+      "polygon": [
+        [
+          -0.035885347558392455,
+          0.6496446935111791
+        ],
+        [
+          -0.06463251130448455,
+          0.6308965432419887
+        ],
+        [
+          -0.07088189472754802,
+          0.5684027090113538
+        ],
+        [
+          -0.07400658643907976,
+          0.5215323333383777
+        ],
+        [
+          -0.07556893229484563,
+          0.46685022838657214
+        ],
+        [
+          -0.10369115769863135,
+          0.4387280029827864
+        ],
+        [
+          -0.11306523283322656,
+          0.3496742892041317
+        ],
+        [
+          -0.11306523283322656,
+          0.24031007930052062
+        ],
+        [
+          -0.11150288697746069,
+          0.11532241083925088
+        ],
+        [
+          -0.09119239085250436,
+          0.029393388772127826
+        ],
+        [
+          -0.07244424058331389,
+          -0.006540565910487239
+        ],
+        [
+          -0.07244424058331389,
+          -0.009665257622018975
+        ],
+        [
+          0.07754096157020984,
+          -0.009665257622018975
+        ],
+        [
+          0.07754096157020984,
+          -0.006540565910487239
+        ],
+        [
+          0.09628911183940037,
+          0.029393388772127826
+        ],
+        [
+          0.11659960796435664,
+          0.11532241083925088
+        ],
+        [
+          0.11816195382012251,
+          0.24031007930052062
+        ],
+        [
+          0.11816195382012251,
+          0.3496742892041317
+        ],
+        [
+          0.1087878786855273,
+          0.4387280029827864
+        ],
+        [
+          0.08066565328174158,
+          0.46685022838657214
+        ],
+        [
+          0.07910330742597571,
+          0.5215323333383777
+        ],
+        [
+          0.07597861571444398,
+          0.5684027090113538
+        ],
+        [
+          0.0697292322913805,
+          0.6308965432419887
+        ],
+        [
+          0.04098206854528852,
+          0.6496446935111791
+        ]
+      ]
+    }
+  ],
+  "max_unassigned_distance_ratio": 0.16,
+  "review_notes": [
+    "Regression fixture for the previously verified beetle_original.glb only. Do not reuse on another model.",
+    "Dorsal occlusion still makes ventral depth uncertain; extreme bend weights are not production-retopologized.",
+    "Hard shell boundaries and 3D nearest-segment skinning need visual checks for crossed legs."
+  ]
+}

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#070a08" />
+<title>生命探索 · LIFE PROBE</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23070a08'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%238ceab4' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23e8ab54'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="./css/app.css" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "./lib-external/three/three.module.js",
+    "three/addons/": "./lib-external/three/addons/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app">
+
+  <!-- 背景层 -->
+  <div class="bg-glow"></div>
+  <div class="bg-grid"></div>
+  <div class="bg-vignette"></div>
+
+  <!-- 全局 HUD -->
+  <header class="hud">
+    <div class="hud-left">
+      <span class="mark">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="8" cy="8" r="2.1" fill="currentColor"/></svg>
+      </span>
+      <span class="mark-text">LIFE PROBE<i>/ 生命探测仪</i></span>
+    </div>
+    <div class="hud-right">
+      <span id="hud-step" class="hud-step">01 / 08</span>
+      <span id="hud-title" class="hud-title">开始</span>
+    </div>
+  </header>
+
+  <main id="stage">
+
+    <!-- 01 开始 -->
+    <section class="screen" data-screen="start">
+      <div class="pad center-col">
+        <div class="kicker"><i class="pulse"></i>观察罩已连接 · 单元 07</div>
+        <h1 class="display">生命<br/>探索</h1>
+        <p class="lede">把一只昆虫放进观察罩，它会变成一具可以被保存、被命名、被放飞的数字标本。</p>
+        <button class="orb" data-action="begin" aria-label="开始生命探索">
+          <span class="orb-ring"></span>
+          <span class="orb-ring d2"></span>
+          <span class="orb-core">开始</span>
+        </button>
+        <div class="micro-row">
+          <span>环境 22.4℃</span><span>湿度 61%</span><span>光照 320lx</span>
+        </div>
+      </div>
+      <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+    </section>
+
+    <!-- 02 放入观察罩 -->
+    <section class="screen" data-screen="place">
+      <div class="pad center-col">
+        <div class="step-tag">02 — 入罩</div>
+        <h2 class="headline">请将昆虫<br/>放入观察罩</h2>
+
+        <div class="dome-wrap" data-state="idle">
+          <svg class="dome" viewBox="0 0 200 240" aria-hidden="true">
+            <defs>
+              <linearGradient id="domeFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(134,230,176,0.10)"/>
+                <stop offset="100%" stop-color="rgba(134,230,176,0.01)"/>
+              </linearGradient>
+            </defs>
+            <path class="dome-glass" d="M28 232 V112 A72 72 0 0 1 172 112 V232" fill="url(#domeFill)"/>
+            <path class="dome-line" d="M28 232 V112 A72 72 0 0 1 172 112 V232"/>
+            <path class="dome-base" d="M12 232 H188"/>
+            <g class="dome-ticks">
+              <path d="M28 150 h-7 M28 176 h-7 M28 202 h-7 M172 150 h7 M172 176 h7 M172 202 h7"/>
+            </g>
+            <g class="dome-bug" aria-hidden="true">
+              <ellipse cx="100" cy="186" rx="5" ry="20"/>
+              <path d="M99 168 C92 160 72 142 56 126 C44 114 40 129 46 147 C52 167 76 184 95 195 Z"/>
+              <path d="M101 168 C108 160 128 142 144 126 C156 114 160 129 154 147 C148 167 124 184 105 195 Z"/>
+              <path d="M96 192 C84 194 70 198 62 199 C68 207 82 209 94 205 Z"/>
+              <path d="M104 192 C116 194 130 198 138 199 C132 207 118 209 106 205 Z"/>
+              <path d="M97 166 C90 152 82 143 72 138"/>
+              <path d="M103 166 C110 152 118 143 128 138"/>
+            </g>
+          </svg>
+          <div class="dome-scan"></div>
+        </div>
+
+        <div class="sensor">
+          <span class="sensor-label">感应</span>
+          <span class="sensor-track"><i></i></span>
+          <span class="sensor-value" id="sensor-value">等待生物体</span>
+        </div>
+
+        <button class="btn btn-ghost" data-action="placed" id="btn-placed" disabled>已完成放置</button>
+      </div>
+    </section>
+
+    <!-- 03 拍照 -->
+    <section class="screen" data-screen="capture">
+      <div class="pad center-col">
+        <div class="step-tag">03 — 采集</div>
+        <h2 class="headline sm">请按下观察罩旁的<br/>拍照键</h2>
+
+        <div class="viewfinder" id="viewfinder">
+          <video id="cam" playsinline muted autoplay></video>
+          <img id="vf-photo" class="vf-photo" alt="已采集的照片" hidden>
+          <div class="vf-corner a"></div><div class="vf-corner b"></div>
+          <div class="vf-corner c"></div><div class="vf-corner d"></div>
+          <div class="vf-cross"></div>
+          <div class="vf-meta">
+            <span id="vf-frame">FRAME 0000 / 0120</span>
+            <span class="rec"><i></i>REC</span>
+          </div>
+          <div class="vf-hint">对准观察罩</div>
+        </div>
+
+        <p class="hint-line">按一次快门拍一张正面照即可；没有相机就直接上传一张，照样能跑完整条链路。</p>
+
+        <input type="file" id="file-input" accept="image/*" multiple hidden>
+        <div class="upload-row">
+          <button class="btn btn-ghost" data-action="upload" id="btn-upload">上传照片</button>
+          <button class="btn btn-ghost hidden" data-action="clear-upload" id="btn-clear-upload">清空重选</button>
+        </div>
+        <p class="hint-line" id="upload-hint">支持 JPG / PNG，自动缩到 1024 长边；拍一张正面照即可。</p>
+
+        <button class="btn btn-primary" data-action="shoot" id="btn-shoot">按下拍照键</button>
+        <button class="btn btn-solid hidden" data-action="scan" id="btn-scan">开始生成标本</button>
+      </div>
+    </section>
+
+    <!-- 04 扫描 -->
+    <section class="screen" data-screen="scanning">
+      <div class="pad center-col">
+        <div class="step-tag">04 — 重建</div>
+        <h2 class="headline sm">正在扫描</h2>
+
+        <div class="scan-orb">
+          <svg viewBox="0 0 220 220">
+            <circle class="ring r1" cx="110" cy="110" r="88"/>
+            <circle class="ring r2" cx="110" cy="110" r="66"/>
+            <circle class="ring r3" cx="110" cy="110" r="44"/>
+            <g class="ring-dash"><circle cx="110" cy="110" r="88"/></g>
+          </svg>
+          <div class="scan-sweep"></div>
+          <div class="scan-pct"><span id="scan-pct">0</span><i>%</i></div>
+        </div>
+
+        <div class="log" id="log"></div>
+        <button class="btn btn-solid hidden" data-action="retry-scan" id="btn-retry-scan">重新生成</button>
+      </div>
+    </section>
+
+    <!-- 05 查看模型 -->
+    <section class="screen" data-screen="model">
+      <canvas class="stage-canvas" id="cv-model"></canvas>
+      <div class="pad overlay-top">
+        <div class="step-tag">05 — 标本</div>
+        <div class="filechip"><b>GLB</b><span id="glb-meta">带动画 · 4 段羽化</span></div>
+      </div>
+      <div class="pad overlay-bottom">
+        <div class="spec-card">
+          <div class="spec-row">
+            <span class="spec-name" id="m-name">—</span>
+            <span class="spec-latin" id="m-latin">—</span>
+          </div>
+          <div class="spec-grid">
+            <div><i>翼展</i><b id="m-span">—</b></div>
+            <div><i>体长</i><b id="m-len">—</b></div>
+            <div><i>质量</i><b id="m-mass">—</b></div>
+          </div>
+        </div>
+        <button class="btn btn-primary" data-action="to-naming">看它的档案</button>
+        <p class="hint-line tiny">拖动可以转动标本</p>
+      </div>
+    </section>
+
+    <!-- 06 档案 -->
+    <section class="screen" data-screen="naming">
+      <div class="pad">
+        <div class="step-tag">06 — 档案</div>
+        <h2 class="headline sm">它自己<br/>记住的样子</h2>
+
+        <div class="data-list">
+          <div class="data-row"><span>物种识别</span><b id="d-species">—</b></div>
+          <div class="data-row"><span>学名</span><b id="d-latin">—</b></div>
+          <div class="data-row"><span>分类</span><b id="d-class">—</b></div>
+          <div class="data-row"><span>置信度</span><b id="d-conf">—</b></div>
+          <div class="data-row"><span>识别特征</span><b id="d-features">—</b></div>
+          <div class="data-row"><span>颜色</span><b id="d-colors">—</b></div>
+          <div class="data-row"><span>结构</span><b id="d-structures">—</b></div>
+          <div class="data-row"><span>活动</span><b id="d-activity">—</b></div>
+          <div class="data-row"><span>食性</span><b id="d-diet">—</b></div>
+          <div class="data-row"><span>采集时间</span><b id="d-time">—</b></div>
+          <div class="data-row"><span>点云</span><b id="d-points">—</b></div>
+          <div class="data-row"><span>小知识</span><b id="d-notes">—</b></div>
+        </div>
+
+        <button class="btn btn-primary" data-action="confirm-name" id="btn-confirm-name">继续</button>
+      </div>
+    </section>
+
+    <!-- 07 发布 -->
+    <section class="screen" data-screen="release">
+      <canvas class="stage-canvas" id="cv-release"></canvas>
+      <div class="pad overlay-top">
+        <div class="step-tag">07 — 发布</div>
+        <h2 class="headline xs" id="rel-title">它已经准备好了</h2>
+      </div>
+      <div class="pad overlay-bottom">
+        <p class="lede sm" id="rel-lede">发布会把模型瘦身、写进 <code>dist/gallery/</code>，<br/>公网图谱才看得见这只标本。</p>
+        <button class="btn btn-release" data-action="release" id="btn-release"><span>发 布</span></button>
+        <a class="btn btn-link hidden" id="rel-open" href="./gallery.html" target="_blank" rel="noopener">打开图谱</a>
+        <p class="hint-line tiny" id="rel-status"></p>
+        <button class="btn btn-link" data-action="back-model">再看看</button>
+        <button class="btn btn-link hidden" id="rel-again" data-action="again">再放一只</button>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="veil" id="veil"><div class="veil-line"></div></div>
+
+</div>
+
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>
