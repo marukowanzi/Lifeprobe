@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>kbd test</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#070a08}iframe{width:100vw;height:100vh;border:0;display:block}
+#out{position:fixed;left:0;top:0;z-index:9;margin:0;padding:8px;font:11px/1.5 monospace;color:#8ceab4;background:rgba(0,0,0,.6)}</style>
+</head><body>
+<pre id="out"></pre>
+<iframe id="f" src="./gallery.html"></iframe>
+<script>
+const out = document.getElementById('out');
+const log = (m) => { out.textContent += m + '\n'; };
+const f = document.getElementById('f');
+
+f.addEventListener('load', () => {
+  setTimeout(() => {
+    const d = f.contentDocument;
+    const w = f.contentWindow;
+    const key = (k, code) => d.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, code, bubbles: true }));
+    const g = w.__gallery && w.__gallery().garden;
+    if (!g) { log('no garden'); return; }
+    // 隔离测试：只留 garden 的 3D 层，确认选中的标本本身能看见
+    ['#cv-eco-insects', '#garden-bg', '.garden-fallback'].forEach((sel) => {
+      const el = d.querySelector(sel); if (el) el.style.display = 'none';
+    });
+    // headless 里 rAF 不跑，手动推几帧，把选中项的「提起来」过渡跑到位
+    const pump = (n) => { for (let i = 0; i < n; i++) g._loop(); };
+    key('d', 'KeyD'); pump(40);
+    const it = g.current;
+    log('D1 ' + it.data.name + ' lift=' + it.lift.toFixed(2)
+      + ' pos=' + [it.obj.position.x, it.obj.position.y, it.obj.position.z].map(v => v.toFixed(2)).join(',')
+      + ' op=' + it.obj.material.uniforms.uOpacity.value.toFixed(2)
+      + ' ring=' + (d.querySelector('.select-ring') || {}).className);
+    key('d', 'KeyD'); pump(40);
+    const it2 = g.current;
+    log('D2 ' + it2.data.name + ' lift=' + it2.lift.toFixed(2)
+      + ' pos=' + [it2.obj.position.x, it2.obj.position.y, it2.obj.position.z].map(v => v.toFixed(2)).join(',')
+      + ' op=' + it2.obj.material.uniforms.uOpacity.value.toFixed(2));
+  }, 4000);
+}, { once: true });
+</script>
+</body></html>

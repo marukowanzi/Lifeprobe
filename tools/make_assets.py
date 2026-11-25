@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-生成两种占位三维资产（等真实 agent skill 接入后可直接替换）：
+生成占位三维资产（等真实 agent skill 接入后可直接替换）：
   assets/models/insect.glb   带动画的蛾/甲虫模型（4 片翅膀扇动）
-  assets/models/insect.ply   同形态的彩色点云（放飞用）
 
 纯标准库，无三方依赖。glTF 2.0 手写装配。
 """
@@ -392,67 +391,6 @@ def build_glb(path):
     print("glb  ->", path, round(size / 1024, 1), "KB")
 
 
-# ---------------------------------------------------------------- PLY 点云
-def build_ply(path):
-    pts = []  # (x,y,z,r,g,b)
-
-    def wing_pts(span, chord, sweep, sign, n):
-        for _ in range(n):
-            u = random.random() ** 0.85
-            v = random.random()
-            prof = math.sin(math.pi * (u ** 0.72)) ** 1.05
-            if random.random() > prof * 1.05:
-                continue
-            x = chord * (v - 0.5) * prof + sweep * (u ** 1.4)
-            y = -0.05 * (u ** 2) + (random.random() - 0.5) * 0.012
-            z = span * u * sign
-            # 琥珀 -> 边缘发青绿光
-            t = u ** 1.6
-            r = 0.94 - 0.44 * t + random.uniform(-0.05, 0.05)
-            gg = 0.48 + 0.24 * t + random.uniform(-0.05, 0.05)
-            b = 0.11 + 0.40 * t + random.uniform(-0.04, 0.04)
-            pts.append((x, y, z, r, gg, b))
-
-    def shell_pts(rx, ry, rz, cx, n):
-        for _ in range(n):
-            while True:
-                x, y, z = random.uniform(-1, 1), random.uniform(-1, 1), random.uniform(-1, 1)
-                if x * x + y * y + z * z <= 1:
-                    break
-            k = 0.82 + 0.18 * random.random()
-            pts.append((cx + x * rx * k, y * ry * k, z * rz * k,
-                        0.42 + random.uniform(-0.05, 0.05),
-                        0.34 + random.uniform(-0.05, 0.05),
-                        0.22 + random.uniform(-0.04, 0.04)))
-
-    shell_pts(0.46, 0.135, 0.165, -0.34, 9000)
-    shell_pts(0.26, 0.155, 0.185, 0.06, 3400)
-    shell_pts(0.155, 0.115, 0.135, 0.44, 2400)
-    wing_pts(1.80, 0.78, 0.56, 1, 15000)
-    wing_pts(1.80, 0.78, 0.56, -1, 15000)
-    wing_pts(1.18, 0.88, -0.30, 1, 9000)
-    wing_pts(1.18, 0.88, -0.30, -1, 9000)
-
-    # 轻微上浮：给"飞起来"留余地
-    body = bytearray()
-    for x, y, z, r, gg, b in pts:
-        body += struct.pack("<3f", x, y + 0.25, z)
-        body += struct.pack("<3B", int(max(0, min(1, r)) * 255), int(max(0, min(1, gg)) * 255), int(max(0, min(1, b)) * 255))
-    header = (
-        "ply\nformat binary_little_endian 1.0\n"
-        "comment life-probe specimen point cloud\n"
-        "element vertex %d\n" % len(pts) +
-        "property float x\nproperty float y\nproperty float z\n"
-        "property uchar red\nproperty uchar green\nproperty uchar blue\n"
-        "end_header\n"
-    ).encode()
-    with open(path, "wb") as f:
-        f.write(header)
-        f.write(body)
-    print("ply  ->", path, len(pts), "pts,", round((len(header) + len(body)) / 1024, 1), "KB")
-
-
 if __name__ == "__main__":
     os.makedirs(OUT_DIR, exist_ok=True)
     build_glb(os.path.join(OUT_DIR, "insect.glb"))
-    build_ply(os.path.join(OUT_DIR, "insect.ply"))

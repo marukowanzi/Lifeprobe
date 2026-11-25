@@ -1,97 +1,472 @@
-/* ------------------------------------------------------------
+/* ============================================================
  * 公网图谱页（gallery.html）的增量样式
- * 主体沿用 app.css 的生态空间那套；这里只补「只读」相关的部分。
- * ---------------------------------------------------------- */
+ * 视觉按 02-ecology 走：暗青底、点云、细蓝轴、等宽字笔记。
+ * 数据层（catalog.json / gallery.js / space.js）一行未改。
+ * ============================================================ */
 
-/* 只读身份标签：形状沿用 .me，但不可点 */
-.me-me {
-  text-align: right;
-  padding: 6px 10px;
-  border: 1px solid var(--line);
-  background: rgba(8, 14, 10, 0.5);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  max-width: 150px;
-  pointer-events: none;
+:root {
+  --fp-bg:     #101515;
+  --fp-bg-2:   #1a2320;
+  --fp-ink:    #a9bbb0;
+  --fp-title:  #d7dfce;
+  --fp-head:   #e8eddf;
+  --fp-accent: #c25572;
+  --fp-axis:   rgba(61, 66, 139, 0.32);
+  --fp-line:   rgba(169, 187, 176, 0.16);
+  --fp-mono:   "SFMono-Regular", Menlo, "PingFang SC", ui-monospace, monospace;
 }
 
-/* 档案卡里的第二行数据 */
-.sheet-meta-2 { margin-top: 10px; }
-
-.sheet-cta {
-  width: 100%;
-  margin-top: 20px;
+body.gallery {
+  background: var(--fp-bg);
+  color: var(--fp-ink);
+  font-family: var(--fp-mono);
 }
 
-/* 空态 */
-.gallery-empty {
-  position: absolute;
-  inset: 0;
-  justify-content: center;
-  text-align: center;
-  gap: 14px;
-  padding: 0 var(--pad);
-  pointer-events: none;
-}
-.gallery-empty[hidden] { display: none; }
-.gallery-empty .hint-line { margin: 0 auto; }
-
-/* ------------------------------------------------------------ 详情层 */
-.detail-layer {
-  display: block;
-  padding: 0;
-  /* 标本台的中性底：原来 rg(10,20,14) 偏绿，深色标本会被衬出绿边 */
-  background: radial-gradient(120% 90% at 50% 40%, rgba(17, 17, 18, 0.92), rgba(5, 5, 6, 0.98));
+body.gallery #app {
+  background: radial-gradient(ellipse at center, var(--fp-bg-2), var(--fp-bg) 68%);
 }
 
-.detail-canvas {
+/* 参考页没有 HUD、没有网格辉光 */
+body.gallery .hud,
+body.gallery .bg-glow,
+body.gallery .bg-grid,
+body.gallery .bg-vignette { display: none; }
+
+/* cqw 的基准容器 */
+body.gallery #stage { container-type: inline-size; }
+
+body.gallery [data-screen="garden"] { background: transparent; }
+/* 这张底图已经由 EcologyBackground 画在 garden-bg 画布里了（同一张 jpg 铺成纹理 + 撒粒子），
+   这里再铺一遍静态照片只会重复，横屏 cover 还会裁出上下两条毛边，所以只垫一层暗底 */
+body.gallery [data-screen="garden"] .garden-fallback {
+  background: radial-gradient(ellipse at center, #1a2320 0%, #101515 70%);
+  animation: none;
+}
+body.gallery [data-screen="garden"] .garden-fallback::before { display: none; }
+body.gallery [data-screen="garden"] .garden-fallback::after {
+  content: "";
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, rgba(2, 7, 6, 0.55) 0%, transparent 22%, transparent 74%, rgba(2, 7, 6, 0.62) 100%),
+    radial-gradient(72% 58% at 50% 46%, transparent 42%, rgba(2, 7, 6, 0.45) 100%);
+}
+
+/* 动态背景画布：垫在静态底图之上、标本点云之下 */
+body.gallery [data-screen="garden"] .garden-bg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
-  touch-action: none;
-}
-
-.detail-top {
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  padding: calc(env(safe-area-inset-top, 0px) + 22px) var(--pad) 0;
   pointer-events: none;
 }
 
-.detail-meta {
-  margin: 8px 0 0;
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  color: var(--faint);
+/* 横屏不再旋转整块画布：cover 裁切由画布内部按底图比例算（ecology-bg.js 的 _view），
+   一旋转反而会和容器尺寸对不上，左右露出两条边 */
+@media (orientation: landscape) {
+  /* 暗角改成各向同性的径向渐变，转过来也看不出方向 */
+  body.gallery [data-screen="garden"] .garden-fallback::after {
+    background: radial-gradient(66% 58% at 50% 50%, transparent 40%, rgba(2, 7, 6, 0.55) 100%);
+  }
 }
 
-.detail-bottom {
+/* 细蓝轴：竖线 36%，横线 23%，和参考页一致 */
+body.gallery [data-screen="garden"]::before,
+body.gallery [data-screen="garden"]::after {
+  content: "";
   position: absolute;
-  left: 0; right: 0; bottom: 0;
-  padding: 0 var(--pad) calc(env(safe-area-inset-bottom, 0px) + 28px);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  align-items: center;
+  z-index: 3;
+  pointer-events: none;
+  background: #3d428b;
+  opacity: 0.32;
 }
-.detail-bottom .btn { width: 100%; max-width: 340px; }
+body.gallery [data-screen="garden"]::before { top: 10%; bottom: 9%; left: 36%; width: 0.5px; }
+body.gallery [data-screen="garden"]::after  { top: 23%; left: 7%; right: 7%; height: 0.5px; }
 
-.detail-loading {
+/* ------------------------------------------------------------ 标题块 */
+body.gallery .overlay-top {
+  inset: 0;
+  position: absolute;
+  padding: 12.2cqw 0 0 10.8cqw;
+  pointer-events: none;
+}
+body.gallery .overlay-top .pad { max-width: none; width: auto; margin: 0; padding: 0; }
+
+/* 左上角野外观测标题：照搬 02-ecology 原稿的 .field-title */
+body.gallery [data-screen="garden"] .field-title {
+  font-family: "SFMono-Regular", Menlo, "PingFang SC", monospace;
+  font-size: 2cqw;
+  letter-spacing: 0.26em;
+  color: #d7dfce;
+}
+body.gallery [data-screen="garden"] .field-title span {
+  display: block;
+  margin-top: 1.3cqw;
+  font-size: clamp(6.5px, 1.15cqw, 9px);
+  letter-spacing: 0.1em;
+  opacity: 0.66;
+}
+body.gallery .garden-head { display: none; }
+body.gallery .me-me { display: none; }
+
+/* ------------------------------------------------------------ 底部读数 */
+body.gallery .overlay-bottom { padding: 0 7cqw 7.5cqw; }
+
+body.gallery .garden-bar {
+  gap: 6cqw;
+  align-items: flex-end;
+  padding: 2cqw 0 0;
+  border: 0;
+  border-top: 0.5px solid var(--fp-axis);
+  border-radius: 0;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  font-family: var(--fp-mono);
+}
+body.gallery .garden-bar i {
+  display: block;
+  font-style: normal;
+  font-size: 1cqw;
+  letter-spacing: 0.22em;
+  color: rgba(229, 238, 217, 0.5);
+}
+body.gallery .garden-bar b {
+  font-weight: 300;
+  font-size: 3.2cqw;
+  line-height: 1.25;
+  color: var(--fp-head);
+  font-variant-numeric: tabular-nums;
+}
+
+body.gallery .garden-bar .btn-mini {
+  margin-left: auto;
+  width: auto;
+  padding: 1.4cqw 2.6cqw;
+  border: 0.5px solid var(--fp-axis);
+  border-radius: 0;
+  background: none;
+  color: var(--fp-ink);
+  font-family: var(--fp-mono);
+  font-size: 1.15cqw;
+  letter-spacing: 0.16em;
+}
+body.gallery .garden-bar .btn-mini:not(:disabled):hover {
+  border-color: rgba(194, 85, 114, 0.6);
+  color: var(--fp-head);
+  background: rgba(194, 85, 114, 0.07);
+}
+
+body.gallery .hint-line {
+  margin: 2cqw 0 0;
+  font-family: var(--fp-mono);
+  font-size: 1.05cqw;
+  letter-spacing: 0.06em;
+  line-height: 1.6;
+  color: rgba(229, 238, 217, 0.42);
+}
+
+/* ------------------------------------------------------------ 光点标签 */
+body.gallery .label-text {
+  font-family: var(--fp-mono);
+  font-size: 1.1cqw;
+  letter-spacing: 0.1em;
+  color: rgba(232, 237, 223, 0.78);
+  border-color: var(--fp-line);
+  background: rgba(16, 21, 21, 0.72);
+  border-radius: 0;
+}
+body.gallery .label-dot {
+  background: rgba(232, 237, 223, 0.75);
+  box-shadow: 0 0 10px 1px rgba(232, 237, 223, 0.35);
+}
+body.gallery .label-node.mine .label-dot {
+  background: var(--fp-accent);
+  box-shadow: 0 0 14px 2px rgba(194, 85, 114, 0.45);
+}
+body.gallery .label-node.mine .label-text { color: #e7c3cc; border-color: rgba(194, 85, 114, 0.36); }
+
+/* ------------------------------------------------------------ 档案卡 */
+body.gallery .sheet {
+  max-width: none;
+  padding: 1.6cqw 7cqw calc(env(safe-area-inset-bottom, 0px) + 5cqw);
+  border-top: 0.5px solid var(--fp-axis);
+  border-radius: 0;
+  background: rgba(8, 12, 11, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+body.gallery .sheet-grip { width: 6cqw; height: 1px; background: var(--fp-axis); margin: 0 auto 3cqw; }
+body.gallery .sheet-body h3 {
+  position: relative;
+  margin: 0 0 3cqw;
+  padding-left: 3cqw;
+  font-family: var(--fp-mono);
+  font-size: 4.2cqw;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--fp-head);
+}
+body.gallery .sheet-body h3::before {
+  content: "+";
+  position: absolute;
+  left: 0;
+  top: -0.5cqw;
+  font-weight: 300;
+  font-size: 5cqw;
+  color: var(--fp-accent);
+}
+body.gallery .sheet-meta { gap: 2cqw; }
+body.gallery .sheet-meta i {
+  display: block;
+  font-style: normal;
+  font-family: var(--fp-mono);
+  font-size: 1.05cqw;
+  letter-spacing: 0.2em;
+  color: rgba(229, 238, 217, 0.45);
+}
+body.gallery .sheet-meta b {
+  display: block;
+  margin-top: 0.6cqw;
+  font-family: var(--fp-mono);
+  font-size: 1.35cqw;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: rgba(232, 240, 232, 0.9);
+}
+body.gallery .sheet-cta {
+  margin-top: 4cqw;
+  width: 100%;
+  padding: 2.4cqw;
+  border: 0.5px solid var(--fp-axis);
+  border-radius: 0;
+  background: none;
+  color: var(--fp-head);
+  font-family: var(--fp-mono);
+  font-size: 1.4cqw;
+  letter-spacing: 0.28em;
+}
+/* 卡片里只剩一个按钮：别留着原来标题和字段的空档 */
+body.gallery .sheet-body > .sheet-cta:first-child { margin-top: 0; }
+body.gallery .sheet-cta:not(:disabled):hover {
+  border-color: rgba(194, 85, 114, 0.6);
+  background: rgba(194, 85, 114, 0.07);
+}
+
+/* ------------------------------------------------------------ 标本详情层 */
+body.gallery .detail-layer {
+  display: block;
+  padding: 0;
+  font-family: var(--sans);
+  color: var(--text);
+}
+body.gallery .detail-layer[hidden] { display: none; }
+body.gallery .detail-loading {
   position: absolute;
   left: 50%; top: 50%;
   transform: translate(-50%, -50%);
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.22em;
-  color: var(--faint);
+  font-family: var(--fp-mono);
+  font-size: 1.1cqw;
+  letter-spacing: 0.24em;
+  color: rgba(229, 238, 217, 0.5);
   opacity: 0;
   transition: opacity 0.3s;
   pointer-events: none;
 }
-.detail-loading.on { opacity: 1; }
+body.gallery .detail-loading.on { opacity: 1; }
 
-/* 兜底：清单里模型路径失效时别让详情层空着 */
-.detail-layer .headline.xs { margin: 6px 0 0; }
+
+/* ------------------------------------------------------------ 空态 */
+body.gallery .gallery-empty {
+  position: absolute;
+  inset: 0;
+  justify-content: center;
+  text-align: center;
+  gap: 2cqw;
+  padding: 0 10cqw;
+  pointer-events: none;
+  font-family: var(--fp-mono);
+}
+body.gallery .gallery-empty[hidden] { display: none; }
+body.gallery .gallery-empty .hint-line { margin: 0 auto; }
+body.gallery .gallery-empty .headline.sm {
+  font-size: 6cqw;
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  color: var(--fp-head);
+}
+
+/* 画面层与标签层跟着一起转 90°，标签文字再转回来保持正向 */
+@media (orientation: landscape) and (min-width: 900px) {
+  /* 背景/飞行层：宽高要按旋转后的画布算，覆盖上面 100%/inset 的声明 */
+  body.gallery [data-screen="garden"] .garden-bg,
+  body.gallery [data-screen="garden"] .garden-video-slot {
+    top: 0; left: 0; right: auto; bottom: auto;
+    width: 100vh;
+    height: 100vw;
+    transform-origin: 0 0;
+    transform: translateX(100vw) rotate(90deg);
+  }
+  body.gallery #garden-labels {
+    top: 0; left: 0; right: auto; bottom: auto;
+    width: 100vh;
+    height: 100vw;
+    transform-origin: 0 0;
+    transform: translateX(100vw) rotate(90deg);
+  }
+  body.gallery #garden-labels .label-node {
+    transform: translate(-50%, -50%) rotate(-90deg);
+  }
+}
+
+/* ------------------------------------------------------------ 现场笔记
+   文字与版式照搬 02-ecology 原稿（.field-notes / .note）：等宽小字、
+   标题前一枚洋红「+」、位置用同一套百分比。字体尺寸加了上下限，
+   免得 393px 窄屏上只有 6px 看不清 */
+body.gallery [data-screen="garden"] .field-notes {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  color: rgba(229, 238, 217, 0.9);
+  font-family: var(--fp-mono);
+  transition: opacity 0.35s ease;
+}
+body.gallery [data-screen="garden"] .note {
+  position: absolute;
+  max-width: 55%;
+  font-size: clamp(7.5px, 1.5cqw, 9.5px);
+  line-height: 1.7;
+  letter-spacing: 0.015em;
+  opacity: 0.95;
+  /* 底下是亮粒子林，纯靠字色读不出来，垫一层很近的暗影（参考稿用的是更暗的底） */
+  text-shadow: 0 1px 6px rgba(2, 7, 6, 0.95), 0 0 16px rgba(2, 7, 6, 0.7);
+  transform: rotate(var(--tilt, 0deg));
+}
+body.gallery [data-screen="garden"] .note h2 {
+  position: relative;
+  margin: 0 0 0.8cqw;
+  font-family: var(--fp-mono);
+  font-size: clamp(7px, 1.65cqw, 10px);
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--fp-head);
+}
+body.gallery [data-screen="garden"] .note h2::before {
+  content: "+";
+  position: absolute;
+  left: -2.1cqw;
+  top: -0.9cqw;
+  font-family: var(--fp-mono);
+  font-size: clamp(9px, 3.2cqw, 14px);
+  font-weight: 300;
+  color: var(--fp-accent);
+  opacity: 0.9;
+}
+body.gallery [data-screen="garden"] .note p { margin: 0; }
+body.gallery [data-screen="garden"] .note small {
+  display: block;
+  margin-top: 2cqw;
+  font-size: clamp(6.5px, 1.05cqw, 8px);
+  opacity: 0.5;
+}
+/* 取景位置与参考稿一致 */
+body.gallery [data-screen="garden"] .note.uv         { left: 54%; top: 44.8%;  --tilt: 0.5deg; font-size: clamp(6px, 1.4cqw, 8.5px); }
+body.gallery [data-screen="garden"] .note.atmosphere { left: 13%; top: 59%;    --tilt: -0.6deg; }
+body.gallery [data-screen="garden"] .note.habitat    { left: 15%; top: 84%;    max-width: 72%; }
+/* 档案卡 / 详情层打开时让位 */
+body.gallery.sheet-open [data-screen="garden"] .field-notes,
+body.gallery.detail-open [data-screen="garden"] .field-notes { opacity: 0; }
+
+/* ------------------------------------------------------------ 选中高亮环
+   键盘（WASD/方向键）和点击共用：选中那只外面套一圈细环 + 柔光，
+   环跟着标本的透视缩放，不挡点击 */
+body.gallery .select-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(232, 237, 223, 0.78);
+  box-shadow:
+    0 0 0 1px rgba(2, 7, 6, 0.55),
+    0 0 22px rgba(140, 234, 180, 0.55),
+    inset 0 0 18px rgba(140, 234, 180, 0.22);
+  transform: translate3d(var(--ring-x, -9999px), var(--ring-y, -9999px), 0)
+    translate(-50%, -50%) scale(var(--ring-scale, 1));
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+body.gallery .select-ring.on { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  body.gallery .select-ring.on { animation: ringBreathe 3.2s ease-in-out infinite; }
+  @keyframes ringBreathe {
+    0%, 100% { box-shadow: 0 0 0 1px rgba(2, 7, 6, 0.55), 0 0 22px rgba(140, 234, 180, 0.5),  inset 0 0 18px rgba(140, 234, 180, 0.2); }
+    50%      { box-shadow: 0 0 0 1px rgba(2, 7, 6, 0.55), 0 0 32px rgba(140, 234, 180, 0.72), inset 0 0 24px rgba(140, 234, 180, 0.3); }
+  }
+}
+
+/* 选中标本时压暗背景：夹在飞行层与标本画布之间，只压背景不压标本 */
+body.gallery [data-screen="garden"] .garden-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  background:
+    radial-gradient(60% 44% at 50% 46%, rgba(2, 7, 6, 0.18) 0%, rgba(2, 7, 6, 0.6) 74%, rgba(2, 7, 6, 0.82) 100%);
+}
+body.gallery.sheet-open [data-screen="garden"] .garden-scrim { opacity: 1; }
+
+/* ------------------------------------------------------------ 标本铭牌
+   每只标本头顶一块小牌：命名 / 发现时间 / 尺寸。位置由投影坐标驱动，
+   选中那只描边更实，其余收着一点，别把画面压满 */
+body.gallery .specimen-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 1.3cqw 2.2cqw;
+  border: 1px solid rgba(232, 237, 223, 0.55);
+  background: rgba(7, 11, 10, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  font-family: var(--fp-mono);
+  font-size: clamp(6.5px, 1.25cqw, 9px);
+  line-height: 1.55;
+  letter-spacing: 0.04em;
+  color: rgba(229, 238, 217, 0.72);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease, border-color 0.24s ease, background 0.24s ease;
+  will-change: transform, opacity;
+  /* 位置由 --tag-x/--tag-y 进 transform：每帧只更新合成器，不触发布局 */
+  transform: translate3d(var(--tag-x, -9999px), var(--tag-y, -9999px), 0)
+    translate(-50%, -100%) translateY(calc(-1 * var(--tag-lift, 46px)));
+}
+body.gallery .specimen-tag.on { opacity: 0.8; }
+body.gallery .specimen-tag.cur {
+  opacity: 1;
+  border-color: rgba(236, 241, 228, 0.92);
+  background: rgba(7, 11, 10, 0.8);
+  color: rgba(236, 241, 228, 0.86);
+}
+body.gallery .specimen-tag b {
+  display: block;
+  margin-bottom: 0.4cqw;
+  font-size: clamp(8px, 1.55cqw, 11px);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--fp-head);
+}
+body.gallery .specimen-tag span { display: block; }
+@media (orientation: landscape) and (min-width: 900px) {
+  body.gallery #garden-labels .specimen-tag {
+    transform-origin: 50% 100%;
+    transform: translate3d(var(--tag-x, -9999px), var(--tag-y, -9999px), 0)
+      translate(-50%, -100%) translateY(calc(-1 * var(--tag-lift, 46px))) rotate(-90deg);
+  }
+}

@@ -152,6 +152,147 @@ def _label2(cells):
     return compact
 
 
+def _label3(cells):
+    """26 邻域 3D 连通聚类（并查集），_label2 的三维版。"""
+    lookup = {tuple(int(v) for v in c): i for i, c in enumerate(cells)}
+    parent = list(range(len(cells)))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    steps = [(dx, dy, dz) for dx in (-1, 0, 1) for dy in (-1, 0, 1) for dz in (-1, 0, 1)
+             if (dx, dy, dz) > (0, 0, 0)]
+    for index, cell in enumerate(cells):
+        x, y, z = int(cell[0]), int(cell[1]), int(cell[2])
+        for dx, dy, dz in steps:
+            hit = lookup.get((x + dx, y + dy, z + dz))
+            if hit is not None:
+                ra, rb = find(index), find(hit)
+                if ra != rb:
+                    parent[max(ra, rb)] = min(ra, rb)
+    roots = np.array([find(i) for i in range(len(cells))])
+    _, compact = np.unique(roots, return_inverse=True)
+    return compact
+
+
+def _thin_detection(points, arrows, span, resolution=200, max_ratio=0.05):
+    """沿法线向内探另一面，两面贴得近的是薄片（翅膀/足/触角）。
+
+    表面点只落在网格表面：躯干是实心的，表面点沿 -法线 走到背面要穿过
+    整个躯干（>5% span）；翅膀是薄片，几步之内就能碰到背面。
+    返回 bool 掩码，True = 薄片点。足/触角也会命中，靠后面中心线的
+    粗细分翅膀与足（翅膀面宽 radius 大，足细 radius 小）。
+    """
+    lo = points.min(0)
+    cell = span / resolution
+    keys = np.clip(np.floor((points - lo) / cell).astype(np.int64), 0, resolution - 1)
+    grid = np.zeros((resolution, resolution, resolution), dtype=bool)
+    grid[keys[:, 0], keys[:, 1], keys[:, 2]] = True
+    flat = grid.reshape(-1)
+    stride = resolution * resolution
+    thin = np.zeros(len(points), dtype=bool)
+    # 至少隔 2 格起探，避免命中自己所在的体素
+    for step in range(2, max(3, int(round(max_ratio * resolution))) + 1):
+        probe = points - arrows * (step * cell)
+        pk = np.clip(np.floor((probe - lo) / cell).astype(np.int64), 0, resolution - 1)
+        thin |= flat[pk[:, 0] * stride + pk[:, 1] * resolution + pk[:, 2]]
+        if thin.all():
+            break
+    return thin
+
+
+def _wing_residue_mask(pts, arrows, span, cell_ratio=50, win=2, plane_eig=0.72):
+    """剥掉躯干组里残留的翅膀厚部（翅根/翅脉）。
+
+    薄片检测只能剥两面贴得近的薄翅面；翅根与躯干连成一片、两面距离大，
+    且径向上与躯干连续过渡，留会污染剪影。这里看中等尺度的法线分布：
+    躯干是棒，0.1 span 窗口内表面法线散布接近半个圆周；翅膀再厚也是面，
+    窗口内法线仍集中在 ±同一方向。法线外积的协方差对 ± 相消不敏感，
+    法线集中时第一特征值趋近 1——按这个量把「面」判成翅膀剥掉。
+    翅根弯曲处窗口跨两个面，特征值居中，自然留给躯干。
+    """
+    lo = pts.min(0)
+    cell = span / cell_ratio
+    keys = np.clip(np.floor((pts - lo) / cell).astype(np.int64), 0, cell_ratio - 1)
+    voxel = keys[:, 0] * cell_ratio * cell_ratio + keys[:, 1] * cell_ratio + keys[:, 2]
+    uniq, inverse = np.unique(voxel, return_inverse=True)
+    nv = len(uniq)
+    outer = np.zeros((nv, 3, 3))
+    for i in range(3):
+        for j in range(3):
+            np.add.at(outer[:, i, j], inverse, arrows[:, i] * arrows[:, j])
+    counts = np.bincount(inverse, minlength=nv).astype(float)
+    outer /= np.maximum(counts, 1.0)[:, None, None]
+
+    grid = np.zeros((cell_ratio ** 3, 3, 3))
+    grid[uniq] = outer
+    grid = grid.reshape(cell_ratio, cell_ratio, cell_ratio, 3, 3)
+    acc = np.zeros_like(grid)
+    pad = np.pad(grid, [(win, win)] * 3 + [(0, 0)] * 2)
+    for dx in range(2 * win + 1):
+        for dy in range(2 * win + 1):
+            for dz in range(2 * win + 1):
+                acc += pad[dx:dx + cell_ratio, dy:dy + cell_ratio, dz:dz + cell_ratio]
+    # 归一化必须按窗口内实际占用体素数：翅膀薄片斜穿窗口只占二十来格，
+    # 除以固定的 125 会把法线集中度稀释掉
+    occ = np.zeros(cell_ratio ** 3, dtype=np.float32)
+    occ[uniq] = 1.0
+    occ = occ.reshape(cell_ratio, cell_ratio, cell_ratio)
+    padc = np.pad(occ, [(win, win)] * 3)
+    cnt = np.zeros_like(occ)
+    for dx in range(2 * win + 1):
+        for dy in range(2 * win + 1):
+            for dz in range(2 * win + 1):
+                cnt += padc[dx:dx + cell_ratio, dy:dy + cell_ratio, dz:dz + cell_ratio]
+    acc /= np.maximum(cnt, 1.0)[:, :, :, None, None]
+
+    eigvals = np.linalg.eigvalsh(acc.reshape(-1, 3, 3))
+    plane = (eigvals[:, -1] > plane_eig).reshape(cell_ratio, cell_ratio, cell_ratio)
+    return plane[keys[:, 0], keys[:, 1], keys[:, 2]]
+
+
+def _watershed_appendages(app_points, body_points, span, resolution=160, peak=7):
+    """用分水岭把连体的附肢（足/触角/翅）沿根部最窄处切开。
+
+    附肢从躯干伸出，彼此可能在 3D 上贴着（触角末端与翅尖、足贴翅面），
+    普通连通聚类会把它们连成一坨。这里用标准「粘连物体分割」：
+      1. 距离变换：每个体素到躯干的距离（躯干=0，末端最大）；
+      2. markers = 距离的局部极大值（各附肢末端各一个）；
+      3. 对 -distance 做分水岭：盆地底是末端、脊线在根部凹陷处，
+         于是连体处被切开，各附肢独立成 basin。
+    返回 app_points 每个点的 label。
+    """
+    from scipy import ndimage
+
+    lo = np.minimum(app_points.min(0), body_points.min(0))
+    hi = np.maximum(app_points.max(0), body_points.max(0))
+    cell = float(np.max(hi - lo)) / resolution or 1.0
+    shape = tuple(int(np.ceil((hi[i] - lo[i]) / cell)) + 1 for i in range(3))
+
+    def vox(pts):
+        return np.clip(np.floor((pts - lo) / cell).astype(np.int64),
+                       0, np.array(shape) - 1)
+
+    body_keys = vox(body_points)
+    app_keys = vox(app_points)
+    body_occ = np.zeros(shape, dtype=bool)
+    body_occ[body_keys[:, 0], body_keys[:, 1], body_keys[:, 2]] = True
+    app_occ = np.zeros(shape, dtype=bool)
+    app_occ[app_keys[:, 0], app_keys[:, 1], app_keys[:, 2]] = True
+
+    dist = ndimage.distance_transform_edt(~body_occ, sampling=cell)
+    local_max = (dist == ndimage.maximum_filter(dist, size=peak)) & app_occ
+    markers, n_markers = ndimage.label(local_max)
+    if n_markers == 0:
+        labels, _ = ndimage.label(app_occ)
+        return labels[app_keys[:, 0], app_keys[:, 1], app_keys[:, 2]]
+    basins = ndimage.watershed_ift(-dist, markers)
+    return basins[app_keys[:, 0], app_keys[:, 1], app_keys[:, 2]]
+
+
 def segment_silhouette(points, span, resolution=400, body_ratio=0.02):
     """在最佳正交平面做剪影，靠 2D 内厚区分躯干与附肢。
 
@@ -303,30 +444,54 @@ def shrink(polygon, factor):
 
 
 # ---------------------------------------------------------------- 认虫子
-def analyze(model, resolution=400, body_ratio=0.025, emit=None):
+def analyze(model, resolution=400, body_ratio=0.025, emit=None, kind=""):
     """把"认虫子"的几何部分单独抽出来：采样 → 剪影分躯干/附肢 → 聚类成候选链。
 
     这一步只算不改：躯干在哪、每条附肢簇的中心线有多长多粗，都是硬几何。
     「哪几条簇拼成同一条足、哪一端是头」这类语义判断不在这里做——可以交给
     tools/rig_plan.py 里的视觉模型，也可以走 _select_heuristic 的老规则。
+
+    kind="winged"（识别判有翅）时先做薄片检测：翅膀是斜置大薄片，两面贴得近，
+    若不剥掉会被剪影当成躯干，导致"躯干几乎覆盖全部表面"而绑骨失败。
+    剥下来的薄片点（翅膀+足/触角）单独聚类成附肢候选，翅膀靠粗细在选链时分出。
     """
     tools = _glb_tools()
     doc, binary = tools.load_glb(Path(model))
     pieces = tools.geometry(doc, binary)
-    points, _normals = sample_points(pieces, doc, binary)
+    points, arrows = sample_points(pieces, doc, binary)
 
     span = float(np.max(np.ptp(points, axis=0))) or 1.0
-    segments = segment_silhouette(points, span, resolution=resolution, body_ratio=body_ratio)
-    body_mask = segments["body_mask"]
-    point_labels = segments["point_labels"]
-    app_points = segments["app_points"]
-    body_points = points[body_mask]
-    if len(body_points) < 500:
-        raise RuntimeError(f"躯干点过少（{len(body_points)}），剪影分割失败")
-    if len(body_points) > 0.9 * len(points):
-        raise RuntimeError("躯干几乎覆盖全部表面，未能分离附肢（模型可能粘连）")
+    wing_mask = np.zeros(len(points), dtype=bool)
+    if kind == "winged":
+        wing_mask = _thin_detection(points, arrows, span)
+        if emit:
+            emit(f"有翅识别生效 · 薄片检测剥出附肢候选 {int(wing_mask.sum()):,} 点")
+    solid = points[~wing_mask]
+
+    if wing_mask.any():
+        # winged：薄片检测已把足/触角/薄翅面从躯干上剥下来，翅根与躯干连体
+        # 就归躯干（翅膀不做动画时翅根跟躯干走正好）。这里不再跑剪影开运算，
+        # 否则 solid 里没有细附肢、会被整体判成躯干触发「几乎覆盖全部表面」。
+        body_points = solid
+        body_mask = np.ones(len(solid), dtype=bool)
+        if len(body_points) < 500:
+            raise RuntimeError(f"躯干点过少（{len(body_points)}），分割失败")
+        # 薄片组（翅膀+足/触角）整体当附肢候选，分水岭切开连体处
+        app_points = points[wing_mask]
+        point_labels = _watershed_appendages(app_points, body_points, span)
+        segments = {"detail": f"薄片检测+分水岭 · 附肢 {len(np.unique(point_labels))} 簇"}
+    else:
+        segments = segment_silhouette(solid, span, resolution=resolution, body_ratio=body_ratio)
+        body_mask = segments["body_mask"]
+        body_points = solid[body_mask]
+        if len(body_points) < 500:
+            raise RuntimeError(f"躯干点过少（{len(body_points)}），剪影分割失败")
+        if len(body_points) > 0.9 * len(solid):
+            raise RuntimeError("躯干几乎覆盖全部表面，未能分离附肢（模型可能粘连）")
+        point_labels = segments["point_labels"]
+        app_points = segments["app_points"]
     if emit:
-        emit(f"躯干 {len(body_points):,} 点 · 附肢 {int((~body_mask).sum()):,} 点 · {segments['detail']}")
+        emit(f"躯干 {len(body_points):,} 点 · 附肢 {len(app_points):,} 点 · {segments['detail']}")
 
     centre = body_points.mean(0)
     _, _, vt = np.linalg.svd(body_points - centre, full_matrices=False)
@@ -413,24 +578,31 @@ def _join_clusters(ctx, clusters):
 
 
 def _select_heuristic(ctx):
-    """老规则：按粗细/长度筛，取最长的 6 条当足，最细的一对当触角。"""
+    """老规则：按粗细/长度筛，取最长的 6 条当足，最细的一对当触角，面宽的当翅。"""
     span = ctx["span"]
     clusters = ctx["clusters"]
-    limbs = [c for c in clusters if c["radius"] < 0.06 * span and c["length"] > 0.1 * span]
-    if len(limbs) < 8:
+    # 翅膀候选：薄片检测剥出的簇里，面宽（radius 大）且够长的才是翅；
+    # 躯干表面的小凸起虽然也可能粗，但长度不够，会被 length 卡掉。
+    wing_candidates = [c for c in clusters
+                       if c["radius"] > 0.07 * span and c["length"] > 0.15 * span]
+    wings = sorted(wing_candidates, key=lambda c: -c["length"])[:4]
+    wing_ids = {id(c) for c in wings}
+    limbs = [c for c in clusters if c["radius"] < 0.06 * span and c["length"] > 0.1 * span
+             and id(c) not in wing_ids]
+    if len(limbs) < 6:
         detail = "; ".join(f"#{c['id']} {c['length'] / span:.2f}/{c['radius'] / span:.3f}"
                            for c in sorted(limbs, key=lambda c: -c["length"]))
-        raise RuntimeError(f"只识别到 {len(limbs)} 条可用附肢（需 6 足 + 2 触角），"
+        raise RuntimeError(f"只识别到 {len(limbs)} 条可用附肢（需 4 足 + 2 触角），"
                            f"共检出 {len(clusters)} 簇。候选（长/粗）：{detail}")
 
     length_axis = float(ctx["body_hi"][0] - ctx["body_lo"][0]) or 1.0
     head_end, antennae = _pick_antennae(limbs, ctx["body_lo"], ctx["body_hi"], length_axis, span)
     locked = {id(c) for c in antennae}
     legs = sorted([c for c in limbs if id(c) not in locked], key=lambda c: -c["length"])[:6]
-    if len(legs) < 6:
-        raise RuntimeError(f"只找到 {len(legs)} 条足链（需 6 条）；附肢簇共 {len(clusters)} 条")
+    if len(legs) < 4:
+        raise RuntimeError(f"只找到 {len(legs)} 条足链（需至少 4 条）；附肢簇共 {len(clusters)} 条")
     return {"head_end": int(np.sign(head_end) or 1), "legs": legs, "antennae": antennae,
-            "wings": [], "source": "heuristic"}
+            "wings": wings, "source": "heuristic"}
 
 
 def _select_plan(ctx, plan):
@@ -484,9 +656,13 @@ def _select_plan(ctx, plan):
 
 # ---------------------------------------------------------------- 主流程
 def build_config(model, out_path, emit=print, resolution=400, body_ratio=0.025,
-                 region_scale=0.97, plan=None, ctx=None):
-    """plan 为空走几何启发式；给了 plan 就按模型选的簇组装（坐标仍取自几何）。"""
-    ctx = ctx or analyze(model, resolution=resolution, body_ratio=body_ratio, emit=emit)
+                 region_scale=0.97, plan=None, ctx=None, kind=""):
+    """plan 为空走几何启发式；给了 plan 就按模型选的簇组装（坐标仍取自几何）。
+
+    kind 是识别阶段的展示形态（winged/ground/空）：winged 时几何分析先剥翅膀。
+    """
+    ctx = ctx or analyze(model, resolution=resolution, body_ratio=body_ratio,
+                         emit=emit, kind=kind)
     selection = _select_plan(ctx, plan) if plan else _select_heuristic(ctx)
     if emit:
         emit(f"选链来源 {selection['source']} · {len(selection['legs'])} 足 · "

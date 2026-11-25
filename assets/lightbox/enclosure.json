@@ -1,0 +1,31 @@
+{
+  "source": "model-gauze-notes-v10.html · enclosure-source.obj",
+  "sha256": "81971b65ea8a9cc81ddf70fcc6d13eab7781d16eaf7cae522fb8f80b300aa0d5",
+  "triangles": 62548,
+  "vertices": 33550,
+  "groups": {
+    "object_1": 3633,
+    "object_2": 9129,
+    "object_3": 7837,
+    "object_4": 10675,
+    "object_5": 10675,
+    "object_6": 7837,
+    "object_7": 9129,
+    "object_8": 3633
+  },
+  "bounds": [
+    [
+      -1.6291,
+      -3.25,
+      -0.583
+    ],
+    [
+      1.6291,
+      3.25,
+      0.583
+    ]
+  ],
+  "scale": 0.061201247460447916,
+  "bufferLayout": "nonindexed triangles; float32 interleaved position3 normal3 uv2",
+  "bufferBytes": 6004608
+}

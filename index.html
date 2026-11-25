@@ -7,6 +7,8 @@
 <title>生命探索 · LIFE PROBE</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23070a08'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%238ceab4' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23e8ab54'/%3E%3C/svg%3E" />
 <link rel="stylesheet" href="./css/app.css" />
+<link rel="stylesheet" href="./css/start-cocoon.css" />
+<link rel="stylesheet" href="./css/place-cocoon.css" />
 <script type="importmap">
 {
   "imports": {
@@ -40,72 +42,56 @@
 
   <main id="stage">
 
-    <!-- 01 开始 -->
-    <section class="screen" data-screen="start">
-      <div class="pad center-col">
-        <div class="kicker"><i class="pulse"></i>观察罩已连接 · 单元 07</div>
-        <h1 class="display">生命<br/>探索</h1>
-        <p class="lede">把一只昆虫放进观察罩，它会变成一具可以被保存、被命名、被放飞的数字标本。</p>
-        <button class="orb" data-action="begin" aria-label="开始生命探索">
-          <span class="orb-ring"></span>
-          <span class="orb-ring d2"></span>
-          <span class="orb-core">开始</span>
-        </button>
-        <div class="micro-row">
-          <span>环境 22.4℃</span><span>湿度 61%</span><span>光照 320lx</span>
+    <!-- 01 开始（Life Cocoon — 移植自 LUMEN start-life-cocoon-v03） -->
+    <section class="screen cocoon-screen is-active" data-screen="start">
+      <main class="phone">
+        <div id="viewer" tabindex="0" role="region" aria-label="装置线框与汇聚的灯箱粒子，可缩放和拖动" aria-describedby="cocoon-help">
+          <img id="device" src="./assets/device-wireframe.png" alt="灯诱装置正视线框" draggable="false">
+          <canvas id="particles" aria-hidden="true"></canvas>
+          <p id="loading" role="status">正在载入线框</p>
         </div>
-      </div>
-      <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
-    </section>
-
-    <!-- 02 放入观察罩 -->
-    <section class="screen" data-screen="place">
-      <div class="pad center-col">
-        <div class="step-tag">02 — 入罩</div>
-        <h2 class="headline">请将昆虫<br/>放入观察罩</h2>
-
-        <div class="dome-wrap" data-state="idle">
-          <svg class="dome" viewBox="0 0 200 240" aria-hidden="true">
-            <defs>
-              <linearGradient id="domeFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="rgba(134,230,176,0.10)"/>
-                <stop offset="100%" stop-color="rgba(134,230,176,0.01)"/>
-              </linearGradient>
-            </defs>
-            <path class="dome-glass" d="M28 232 V112 A72 72 0 0 1 172 112 V232" fill="url(#domeFill)"/>
-            <path class="dome-line" d="M28 232 V112 A72 72 0 0 1 172 112 V232"/>
-            <path class="dome-base" d="M12 232 H188"/>
-            <g class="dome-ticks">
-              <path d="M28 150 h-7 M28 176 h-7 M28 202 h-7 M172 150 h7 M172 176 h7 M172 202 h7"/>
-            </g>
-            <g class="dome-bug" aria-hidden="true">
-              <ellipse cx="100" cy="186" rx="5" ry="20"/>
-              <path d="M99 168 C92 160 72 142 56 126 C44 114 40 129 46 147 C52 167 76 184 95 195 Z"/>
-              <path d="M101 168 C108 160 128 142 144 126 C156 114 160 129 154 147 C148 167 124 184 105 195 Z"/>
-              <path d="M96 192 C84 194 70 198 62 199 C68 207 82 209 94 205 Z"/>
-              <path d="M104 192 C116 194 130 198 138 199 C132 207 118 209 106 205 Z"/>
-              <path d="M97 166 C90 152 82 143 72 138"/>
-              <path d="M103 166 C110 152 118 143 128 138"/>
+        <header class="invitation" lang="en" aria-label="Life Cocoon">
+          <svg viewBox="0 0 393 140" role="presentation" aria-hidden="true">
+            <defs><clipPath id="first"><rect class="reveal" x="0" y="0" width="393" height="140"/></clipPath></defs>
+            <g class="ink" transform="rotate(-4 196 75)">
+              <text x="196.5" y="87" text-anchor="middle" clip-path="url(#first)">Life Cocoon</text>
+              <path class="flourish" d="M116 103 Q184 108 269 100 Q278 99 281 100"/>
             </g>
           </svg>
-          <div class="dome-scan"></div>
-        </div>
+        </header>
+        <footer class="welcome">
+          <p class="poem" lang="en" aria-label="Linger around the Life Cocoon. Observe the insects gathering here, and choose a life you wish to know.">
+            <span>Linger around the “Life Cocoon”.</span><span>Observe the insects gathering here,</span><span>and choose a life you wish to know.</span>
+          </p>
+          <button id="start" type="button" data-action="begin">按下启动</button>
+        </footer>
+      </main>
+      <p id="cocoon-help" class="sr-only">滚轮或双指缩放，拖动查看局部。双击恢复居中。键盘加减号缩放，方向键移动，Home 复位。</p>
+    </section>
 
-        <div class="sensor">
-          <span class="sensor-label">感应</span>
-          <span class="sensor-track"><i></i></span>
-          <span class="sensor-value" id="sensor-value">等待生物体</span>
-        </div>
-
-        <button class="btn btn-ghost" data-action="placed" id="btn-placed" disabled>已完成放置</button>
+    <!-- 02 放入观察罩（Life Cocoon 落盘动画 — 移植自 LUMEN scan） -->
+    <section class="screen place-cocoon" data-screen="place">
+      <canvas id="place-light" hidden></canvas>
+      <canvas id="place-forest" aria-hidden="true"></canvas>
+      <canvas id="place-scene" aria-label="透明观察盒，光粒子飞入后合盖"></canvas>
+      <div class="place-overlay">
+        <header class="place-head">
+          <span class="eyebrow">ACTIAS / PLACE</span>
+          <h2 class="place-title">请将昆虫放入观察罩</h2>
+        </header>
+        <footer class="place-foot">
+          <button id="place-done" type="button" data-action="placed">已完成放置</button>
+        </footer>
       </div>
     </section>
 
     <!-- 03 拍照 -->
     <section class="screen" data-screen="capture">
+      <header class="capture-head">
+        <span class="eyebrow">ACTIAS / CAPTURE</span>
+        <h2 class="capture-title">请按下观察罩旁的拍照键</h2>
+      </header>
       <div class="pad center-col">
-        <div class="step-tag">03 — 采集</div>
-        <h2 class="headline sm">请按下观察罩旁的<br/>拍照键</h2>
 
         <div class="viewfinder" id="viewfinder">
           <video id="cam" playsinline muted autoplay></video>
@@ -120,63 +106,43 @@
           <div class="vf-hint">对准观察罩</div>
         </div>
 
-        <p class="hint-line">按一次快门拍一张正面照即可；没有相机就直接上传一张，照样能跑完整条链路。</p>
-
-        <input type="file" id="file-input" accept="image/*" multiple hidden>
-        <div class="upload-row">
-          <button class="btn btn-ghost" data-action="upload" id="btn-upload">上传照片</button>
-          <button class="btn btn-ghost hidden" data-action="clear-upload" id="btn-clear-upload">清空重选</button>
-        </div>
-        <p class="hint-line" id="upload-hint">支持 JPG / PNG，自动缩到 1024 长边；拍一张正面照即可。</p>
-
+        <p class="hint-line" id="upload-hint"></p>
+      </div>
+      <footer class="cap-foot">
         <button class="btn btn-primary" data-action="shoot" id="btn-shoot">按下拍照键</button>
         <button class="btn btn-solid hidden" data-action="scan" id="btn-scan">开始生成标本</button>
-      </div>
+        <button class="btn btn-link hidden" data-action="retake" id="btn-retake">重新拍摄</button>
+        <button class="btn btn-link" data-action="upload-photo" id="btn-upload">或上传一张照片</button>
+        <input type="file" id="photo-input" accept="image/*" hidden>
+      </footer>
     </section>
 
     <!-- 04 扫描 -->
     <section class="screen" data-screen="scanning">
-      <div class="pad center-col">
-        <div class="step-tag">04 — 重建</div>
-        <h2 class="headline sm">正在扫描</h2>
+      <canvas class="stage-canvas scan-canvas" id="cv-scan"></canvas>
 
-        <div class="scan-orb">
-          <svg viewBox="0 0 220 220">
-            <circle class="ring r1" cx="110" cy="110" r="88"/>
-            <circle class="ring r2" cx="110" cy="110" r="66"/>
-            <circle class="ring r3" cx="110" cy="110" r="44"/>
-            <g class="ring-dash"><circle cx="110" cy="110" r="88"/></g>
-          </svg>
-          <div class="scan-sweep"></div>
-          <div class="scan-pct"><span id="scan-pct">0</span><i>%</i></div>
+      <header class="scan-head">
+        <span class="eyebrow">ACTIAS / CAPTURE</span>
+        <h2 class="scan-title" id="scan-title">开始扫描</h2>
+      </header>
+
+      <div class="scan-status">
+        <div class="scan-steps-wrap">
+          <div class="scan-steps" id="scan-steps"><div class="scan-steps-roll" id="scan-steps-roll"></div></div>
+          <span class="scan-note" id="scan-state">正在采集点云</span>
         </div>
+        <b><span id="scan-pct">0</span><i>%</i></b>
+      </div>
 
-        <div class="log" id="log"></div>
-        <button class="btn btn-solid hidden" data-action="retry-scan" id="btn-retry-scan">重新生成</button>
+      <div class="scan-actions">
+        <button class="btn btn-solid" data-action="" id="btn-scan-next" disabled>扫描中<em>↗</em></button>
       </div>
     </section>
 
     <!-- 05 查看模型 -->
     <section class="screen" data-screen="model">
-      <canvas class="stage-canvas" id="cv-model"></canvas>
-      <div class="pad overlay-top">
-        <div class="step-tag">05 — 标本</div>
-        <div class="filechip"><b>GLB</b><span id="glb-meta">带动画 · 4 段羽化</span></div>
-      </div>
       <div class="pad overlay-bottom">
-        <div class="spec-card">
-          <div class="spec-row">
-            <span class="spec-name" id="m-name">—</span>
-            <span class="spec-latin" id="m-latin">—</span>
-          </div>
-          <div class="spec-grid">
-            <div><i>翼展</i><b id="m-span">—</b></div>
-            <div><i>体长</i><b id="m-len">—</b></div>
-            <div><i>质量</i><b id="m-mass">—</b></div>
-          </div>
-        </div>
-        <button class="btn btn-primary" data-action="to-naming">看它的档案</button>
-        <p class="hint-line tiny">拖动可以转动标本</p>
+        <button class="btn btn-primary" data-action="to-release">发 布</button>
       </div>
     </section>
 
@@ -197,7 +163,6 @@
           <div class="data-row"><span>活动</span><b id="d-activity">—</b></div>
           <div class="data-row"><span>食性</span><b id="d-diet">—</b></div>
           <div class="data-row"><span>采集时间</span><b id="d-time">—</b></div>
-          <div class="data-row"><span>点云</span><b id="d-points">—</b></div>
           <div class="data-row"><span>小知识</span><b id="d-notes">—</b></div>
         </div>
 
@@ -207,17 +172,17 @@
 
     <!-- 07 发布 -->
     <section class="screen" data-screen="release">
+      <canvas class="forest-bg" id="cv-release-forest" aria-hidden="true"></canvas>
       <canvas class="stage-canvas" id="cv-release"></canvas>
-      <div class="pad overlay-top">
-        <div class="step-tag">07 — 发布</div>
-        <h2 class="headline xs" id="rel-title">它已经准备好了</h2>
-      </div>
+      <header class="release-head">
+        <span class="eyebrow">ACTIAS / RELEASE</span>
+        <h2 class="release-title" id="rel-title">它已经准备好了</h2>
+      </header>
       <div class="pad overlay-bottom">
-        <p class="lede sm" id="rel-lede">发布会把模型瘦身、写进 <code>dist/gallery/</code>，<br/>公网图谱才看得见这只标本。</p>
         <button class="btn btn-release" data-action="release" id="btn-release"><span>发 布</span></button>
         <a class="btn btn-link hidden" id="rel-open" href="./gallery.html" target="_blank" rel="noopener">打开图谱</a>
-        <p class="hint-line tiny" id="rel-status"></p>
-        <button class="btn btn-link" data-action="back-model">再看看</button>
+        <p class="hint-line tiny hidden" id="rel-status"></p>
+        <button class="btn btn-link hidden" data-action="back-model">再看看</button>
         <button class="btn btn-link hidden" id="rel-again" data-action="again">再放一只</button>
       </div>
     </section>
@@ -228,6 +193,10 @@
 
 </div>
 
+<script src="./js/cocoon-viewer.js"></script>
+<script src="./js/cocoon-particles.js"></script>
+<script src="./js/keynav.js"></script>
+<script type="module" src="./js/place-arrival.js"></script>
 <script type="module" src="./js/app.js"></script>
 </body>
 </html>

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>kbd shot</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#070a08}iframe{width:100vw;height:100vh;border:0;display:block}
+#out{position:fixed;left:0;bottom:0;z-index:9;margin:0;padding:6px 8px;font:10px/1.4 monospace;color:#8ceab4;background:rgba(0,0,0,.55)}</style>
+</head><body>
+<pre id="out"></pre>
+<iframe id="f" src="./gallery.html"></iframe>
+<script>
+const out = document.getElementById('out');
+const f = document.getElementById('f');
+f.addEventListener('load', () => {
+  setTimeout(() => {
+    const d = f.contentDocument;
+    const w = f.contentWindow;
+    const g = w.__gallery && w.__gallery().garden;
+    if (!g) { out.textContent = 'no garden'; return; }
+    const k = () => d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'd', code: 'KeyD', bubbles: true }));
+    const pump = (n) => { for (let i = 0; i < n; i++) g._loop(); };
+    k(); pump(60);
+    k(); pump(90);
+    const tags = [...d.querySelectorAll('.specimen-tag')];
+    out.textContent = tags.map((t) => `${t.className} ${t.style.left},${t.style.top} ${t.textContent}`).join('\n');
+  }, 5000);
+}, { once: true });
+</script>
+</body></html>

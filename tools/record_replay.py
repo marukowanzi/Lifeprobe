@@ -7,7 +7,6 @@
 
 产物：
     assets/models/<name>_rigged.glb      （成品 GLB 副本）
-    assets/models/<name>_pointcloud.ply  （成品点云副本）
     assets/jobs/replay.json              （事件流 + 交付信息）
 """
 import argparse
@@ -49,16 +48,13 @@ def main():
     models = ROOT / "assets" / "models"
     models.mkdir(parents=True, exist_ok=True)
     glb = models / f"{args.name}_rigged.glb"
-    ply = models / f"{args.name}_pointcloud.ply"
     shutil.copyfile(ROOT / done["glb"], glb)
-    shutil.copyfile(ROOT / done["ply"], ply)
 
     override = json.loads(args.info)
     info = {**done.get("info", {}), **override}
     if not info.get("captured_at"):
         info["captured_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-    done = {"ev": "done", "glb": f"assets/models/{glb.name}", "ply": f"assets/models/{ply.name}",
-            "info": info, "replay": True}
+    done = {"ev": "done", "glb": f"assets/models/{glb.name}", "info": info, "replay": True}
     for item in events:
         if item["data"].get("ev") == "done":
             item["data"] = done
@@ -68,7 +64,7 @@ def main():
     target.write_text(json.dumps({"events": events, "done": done}, ensure_ascii=False, indent=1),
                       encoding="utf-8")
     print(f"回放档已写入 {target.relative_to(ROOT)} · {len(events)} 条事件 · "
-          f"GLB {glb.stat().st_size // 1024 // 1024} MB · PLY {ply.stat().st_size // 1024} KB")
+          f"GLB {glb.stat().st_size // 1024 // 1024} MB")
 
 
 if __name__ == "__main__":

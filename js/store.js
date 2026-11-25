@@ -45,6 +45,15 @@ export const store = {
     write(d);
   },
 
+  /** 回放 / 占位演示：本地收藏只留这一轮的标本，新的一轮覆盖上一轮，
+      所以演示进来编号永远从 1 号起。真实生成的记录（replay === false）不动，
+      早先没打 replay 标记的旧记录按演示数据一并清掉。 */
+  dropDemoSpecimens() {
+    const d = read();
+    d.specimens = d.specimens.filter((s) => s.replay === false);
+    write(d);
+  },
+
   add(specimen) {
     const d = read();
     const item = {

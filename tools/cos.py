@@ -45,6 +45,12 @@ def public_url(bucket, region, key):
     return f"https://{bucket}.cos.{region}.myqcloud.com/{key}"
 
 
+# macOS 上 urllib 会自动读系统代理。Clash / Surge 这类代理一旦没在跑，
+# 就会变成「连不上 COS：[Errno 61] Connection refused」。COS 走直连，
+# 这里显式绕开系统代理，不受本机代理开关影响。
+_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
 def _authorization(secret_id, secret_key, method, path, host, expire=900):
     """COS XML API 的 q-sign 签名（sha1），头只签 host。"""
     now = int(time.time())
@@ -75,7 +81,7 @@ def put_file(local_path, key, content_type="application/octet-stream", cache_con
     request.add_header("Content-Length", str(len(data)))
 
     try:
-        with urllib.request.urlopen(request, timeout=180) as response:
+        with _OPENER.open(request, timeout=180) as response:
             if response.status not in (200, 201, 204):
                 raise CosError(f"上传失败：HTTP {response.status}")
     except urllib.error.HTTPError as exc:
@@ -89,8 +95,12 @@ def put_file(local_path, key, content_type="application/octet-stream", cache_con
 
 CONTENT_TYPES = {
     ".glb": "model/gltf-binary",
-    ".ply": "application/octet-stream",
     ".json": "application/json",
+    # 抠图要能被 <img> 解码后再画进 canvas 采样
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
 }
 
 
@@ -108,3 +118,27 @@ def upload(paths, prefix="models/", cache_control=CACHE_CONTROL):
         key = f"{prefix}{os.path.basename(str(path))}"
         out[path.name] = put_file(path, key, content_type_for(path), cache_control)
     return out
+
+
+def delete(key):
+    """删除一个对象（DELETE Object）；404 视为已删除。"""
+    cfg = config()
+    host = f"{cfg['bucket']}.cos.{cfg['region']}.myqcloud.com"
+    path = "/" + urllib.parse.quote(key, safe="/-_.~")
+    url = f"https://{host}{path}"
+
+    request = urllib.request.Request(url, method="DELETE")
+    request.add_header("Authorization",
+                       _authorization(cfg["secret_id"], cfg["secret_key"], "DELETE", path, host))
+
+    try:
+        with _OPENER.open(request, timeout=60) as response:
+            if response.status not in (200, 204):
+                raise CosError(f"删除失败：HTTP {response.status}")
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            return
+        body = exc.read().decode("utf-8", "replace")[:300]
+        raise CosError(f"删除 {key} 失败：HTTP {exc.code} {body}") from None
+    except urllib.error.URLError as exc:
+        raise CosError(f"连不上 COS：{exc.reason}") from None

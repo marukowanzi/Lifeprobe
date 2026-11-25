@@ -8,9 +8,9 @@
 
 做的事
 ----
-  1. 从 work/<job>/deliver/ 取 GLB / PLY；
+  1. 从 work/<job>/deliver/ 取 GLB；
   2. GLB 按公网口径瘦身（贴图降分辨率 + 转 JPEG，骨骼与几何不动）；
-  3. 写进 dist/gallery/models/<id>.glb|ply；
+  3. 写进 dist/gallery/models/<id>.glb；
   4. 在 dist/gallery/catalog.json 里登记一条；同一 job 重复发布只覆盖，不重复追加。
 
 产物是纯静态的：dist/gallery/ 整目录拷到任何静态托管上就能用，
@@ -26,6 +26,7 @@ import re
 import shutil
 import sys
 from pathlib import Path
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 WORK = ROOT / "work"
@@ -75,14 +76,13 @@ def load_report(job):
 def source_files(job):
     deliver = job / "deliver"
     glb = deliver / "specimen_rigged.glb"
-    ply = deliver / "specimen_pointcloud.ply"
     if not glb.is_file():
         alt = job / "insect_rigged_candidate.glb"
         if alt.is_file():
             glb = alt
         else:
             raise SystemExit(f"{job} 里没有 GLB 产物")
-    return glb, ply if ply.is_file() else None
+    return glb
 
 
 # ---------------------------------------------------------------- 位置
@@ -170,6 +170,97 @@ def breakdown(path):
             "geo_mb": round((total - images) / 1048576, 1)}
 
 
+def cutout_source(job):
+    """使用生成所用的透明主图。旧任务仅接受本身有透明背景的输入。"""
+    prepared = job / "prepared"
+    try:
+        primary = Path(json.loads((prepared / "prepared_manifest.json").read_text("utf-8"))["primary"]["path"])
+        candidates = [primary, prepared / primary.name]
+    except (OSError, ValueError, KeyError, TypeError):
+        candidates = []
+    candidates += [*sorted(prepared.glob("*cutout.png")), prepared / "edited.png",
+                   *sorted((job / "incoming").glob("*.png"))]
+    for source in candidates:
+        try:
+            with Image.open(source) as image:
+                lo, hi = image.convert("RGBA").getchannel("A").getextrema()
+                if lo == 0 and hi >= 128:
+                    return source
+        except OSError:
+            continue
+    return None
+
+
+def specimen_kind(job, species=""):
+    """有翅 / 不飞：先看识别记录的分类，再退回物种名关键词"""
+    text = species or ""
+    try:
+        obs = json.loads((Path(job) / "observation.json").read_text("utf-8"))
+        text += " " + json.dumps(obs.get("taxon") or {}, ensure_ascii=False)
+        text += " " + json.dumps(obs.get("identification") or {}, ensure_ascii=False)
+    except (OSError, ValueError):
+        pass
+    if re.search(r"鳞翅目|Lepidoptera|蛾|蝶|moth|butterfl", text, re.I):
+        return "winged"
+    if re.search(r"鞘翅目|Coleoptera|甲虫|beetle|weevil|longhorn", text, re.I):
+        return "ground"
+    return "ground"
+
+
+def real_size(job, report):
+    """清单里要写给人看的尺寸：厘米。
+
+    模型单位（0.99 u）是渲染用的，没有实物意义。真实尺寸来自识别结果
+    work/<job>/observation.json 的 morphology：有翅的用 wingspan_cm（翅展），
+    甲虫等没有的用 body_length_cm（体长）；另一项按同一比例换算，不凭空编。
+    """
+    span_u = report.get("leg_span_model_units")
+    body_u = report.get("body_length_model_units")
+    morph = {}
+    try:
+        obs = json.loads((Path(job) / "observation.json").read_text("utf-8"))
+        morph = obs.get("morphology") or {}
+    except (OSError, ValueError):
+        morph = {}
+
+    def ratio(cm_value, unit):
+        """识别给的厘米 ÷ 模型单位 = 1 模型单位 ≈ k 厘米；量不出返回 None"""
+        if isinstance(cm_value, list) and len(cm_value) == 2 and isinstance(unit, (int, float)) and unit > 0:
+            return (float(cm_value[0]) + float(cm_value[1])) / 2 / unit
+        if isinstance(cm_value, (int, float)) and cm_value > 0 and isinstance(unit, (int, float)) and unit > 0:
+            return float(cm_value) / unit
+        return None
+
+    def cm_text(value):
+        if isinstance(value, list) and len(value) == 2:
+            return f"{value[0]:g}–{value[1]:g} cm"
+        if isinstance(value, (int, float)) and value > 0:
+            return f"{value:g} cm"
+        return ""
+
+    wings = morph.get("wingspan_cm")
+    body_cm = morph.get("body_length_cm")
+    k_wings = ratio(wings, span_u)
+    k_body = ratio(body_cm, body_u)
+
+    if k_wings:
+        span_text = cm_text(wings)
+        len_text = f"{body_u * k_wings:.1f} cm" if isinstance(body_u, (int, float)) else "—"
+        return span_text, len_text
+    if k_body:
+        # 只有体长（甲虫等）：尺寸直接写体长，足展换算误差大，不硬凑
+        body_text = cm_text(body_cm)
+        return body_text, body_text
+    if cm_text(wings):
+        # 有翼展厘米但模型单位缺失：直接写厘米，别丢
+        return cm_text(wings), cm_text(body_cm) or "—"
+
+    # 没有识别结果就只报模型单位，不硬凑厘米
+    span_text = f"{span_u:.2f} u" if isinstance(span_u, (int, float)) else "—"
+    len_text = f"{body_u:.2f} u" if isinstance(body_u, (int, float)) else "—"
+    return span_text, len_text
+
+
 # ---------------------------------------------------------------- 主流程
 def main():
     cli = argparse.ArgumentParser(description=__doc__,
@@ -192,7 +283,7 @@ def main():
 
     job = pick_job(args.work)
     report = load_report(job)
-    glb_src, ply_src = source_files(job)
+    glb_src = source_files(job)
     job_id = slug_for(job, args.id)
 
     out = Path(args.out)
@@ -204,25 +295,28 @@ def main():
     glb_dst = models / f"{job_id}.glb"
     info = slim(glb_src, glb_dst, args.max_side, args.quality, not args.no_slim)
 
-    ply_dst = None
-    ply_rel = ""
-    if ply_src:
-        ply_dst = models / f"{job_id}.ply"
-        shutil.copyfile(ply_src, ply_dst)
-        ply_rel = f"models/{ply_dst.name}"
+    # 抠图：2.5D 粒子的唯一来源（04 扫描 / 07 放生 / 08 花园都用它）
+    cut_dst = None
+    cut_rel = ""
+    cut_src = cutout_source(job)
+    if cut_src:
+        cut_dst = models / f"{job_id}.png"
+        shutil.copyfile(cut_src, cut_dst)
+        cut_rel = f"models/{cut_dst.name}"
 
     # 传 COS：模型天天空增加，放对象存储后前端直接按 URL 取，
-    # 不再消耗那台轻量服务器 2 Mbps 的出网带宽
-    glb_ref, ply_ref, uploaded = f"models/{glb_dst.name}", ply_rel, {}
+    # 不再消耗那台轻量服务器 2 Mbps 的出网带宽。
+    # 抠图也要一起传：08 花园 / 07 详情都直接按 URL 采样它
+    glb_ref, cut_ref, uploaded = f"models/{glb_dst.name}", cut_rel, {}
     if args.upload:
-        targets = [glb_dst] + ([ply_dst] if ply_dst else [])
+        targets = [p for p in (glb_dst, cut_dst) if p]
         try:
             uploaded = cos.upload(targets)
         except cos.CosError as exc:
             raise SystemExit(f"上传 COS 失败：{exc}")
         glb_ref = uploaded.get(glb_dst.name, glb_ref)
-        if ply_dst:
-            ply_ref = uploaded.get(ply_dst.name, ply_ref)
+        if cut_dst:
+            cut_ref = uploaded.get(cut_dst.name, cut_ref)
 
     # 同一个 id 重复发布会换内容，但文件名不变：COS 与浏览器都会按 7 天长缓存拿旧模型。
     # URL 带上内容指纹后，内容变则 URL 变，缓存自然失效。
@@ -233,7 +327,7 @@ def main():
         return f"{ref}{'&' if '?' in ref else '?'}v={digest}"
 
     glb_ref = versioned(glb_ref, glb_dst)
-    ply_ref = versioned(ply_ref, ply_dst)
+    cut_ref = versioned(cut_ref, cut_dst)
 
     if not args.upload:
         # 公网页面优先读 COS 上的 catalog.json，相对路径在远端站点是 404。
@@ -246,26 +340,29 @@ def main():
     previous = next((it for it in items if it.get("id") == job_id), None)
     pos = previous.get("pos") if previous else spread(len(items))
 
-    body = report.get("body_length_model_units")
-    span = report.get("leg_span_model_units")
-    points = report.get("points")
+    span_text, len_text = real_size(job, report)
+    species = args.species or report.get("species") or (previous or {}).get("species") or "待鉴定"
     item = {
         "id": job_id,
         "name": args.name or (previous or {}).get("name") or "未命名",
         "owner": args.owner or (previous or {}).get("owner") or "未署名",
-        "species": args.species or report.get("species") or (previous or {}).get("species") or "待鉴定",
+        "species": species,
         "latin": args.latin or report.get("latin") or (previous or {}).get("latin") or "—",
         "date": args.date or (previous or {}).get("date") or "",
         "glb": glb_ref,
-        # 静态兜底的产物没有点云：不能再沿用上一次的 ply，否则会指向已删除的文件
-        "ply": ply_ref or ("" if report.get("static_fallback") else (previous or {}).get("ply", "")),
-        "span": f"{span:.2f} u" if isinstance(span, (int, float)) else "—",
-        "len": f"{body:.2f} u" if isinstance(body, (int, float)) else "—",
+        "span": span_text,
+        "len": len_text,
         "mass": "未称量",
-        "points": f"{points:,}" if isinstance(points, int) else "—",
         "joints": report.get("joints", 0),
         "animation": report.get("animation") or (previous or {}).get("animation"),
+        "record": report.get("record") or (previous or {}).get("record") or {},
+        "display_layout": report.get("display_layout") or (previous or {}).get("display_layout") or {},
         "pos": pos,
+        # 2.5D 粒子的来源（抠图）与形态分类：有翅扇翅 / 不飞爬行
+        "cutout": cut_ref,
+        "kind": report.get("kind") or (previous or {}).get("kind") or specimen_kind(job, species),
+        # 头方向（模型本地坐标单位向量）：贴灯箱时把头转到朝上
+        "head_axis": report.get("head_axis") or (previous or {}).get("head_axis"),
     }
     if not item["date"]:
         import datetime

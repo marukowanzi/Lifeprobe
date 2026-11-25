@@ -17,6 +17,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import traceback
 from pathlib import Path
 
@@ -62,9 +63,10 @@ _load_dotenv()
 
 MOCK_IMAGE = ROOT / "assets" / "mock" / "beetle_capture.png"
 AXES = ("X", "Y", "Z")
-PROGRESS = {"select": (0, 8), "cutout": (8, 18), "prepare": (18, 26), "generate": (26, 66),
-            "inspect": (66, 72), "rig": (72, 84), "validate": (84, 90), "animate": (90, 93),
-            "pointcloud": (93, 97), "identify": (97, 99)}
+# 区间顺序与 main() 的 stages 一致（identify 已提前）；generate 是大头占一半以上
+PROGRESS = {"cutout": (0, 12), "prepare": (12, 18), "identify": (18, 26),
+            "generate": (26, 82), "inspect": (82, 90), "rig": (90, 94),
+            "validate": (94, 96), "animate": (96, 98)}
 
 
 # ---------------------------------------------------------------- 事件
@@ -88,6 +90,14 @@ def stage(name, label):
 def stage_done(name, detail=""):
     emit(ev="stage", id=name, state="done", detail=detail)
     progress(name)
+
+
+def cutout_url(ctx):
+    manifest = ctx.get("prepared_manifest")
+    if not manifest:
+        return ""
+    primary = Path(json.loads(manifest.read_text(encoding="utf-8"))["primary"]["path"]).resolve()
+    return primary.relative_to(ROOT).as_posix() if primary.is_relative_to(ROOT) else ""
 
 
 def run(cmd, cwd=SCRIPTS):
@@ -159,24 +169,24 @@ def studio_mask(rgb, tolerance=0.09):
     return (mask * 255).astype(np.uint8)
 
 
-def stage_select(ctx):
-    stage("select", "三图筛选")
+def _ingest(ctx):
+    """接收照片并质检：可读、尺寸合规、有明确前景；写 input_manifest.json。
+
+    采集端现在只出一张正面图，多轴循环保留只是为了兼容旧输入，不是筛选。"""
     work = ctx["work"]
     raw_dir = work / "raw"
     raw_dir.mkdir(parents=True, exist_ok=True)
     candidates, selected = [], None
     for axis in AXES:
-        # 只上传了一两张也可以跑：缺的机位跳过，不当作错误。
         source = ctx["frames"].get(axis)
         if source is None or not Path(source).is_file():
-            log(f"{axis} 轴未提供，跳过")
             continue
         target = raw_dir / f"{axis}{source.suffix.lower()}"
         if target.resolve() != source.resolve():
             shutil.copyfile(source, target)
         result = assess(target)
         note = result["note"]
-        log(f"{axis} 轴原图 · {note}", "ok" if result["valid"] else "")
+        log(f"原图 · {note}", "ok" if result["valid"] else "")
         entry = {"axis": axis, "path": str(target)}
         if result["valid"] and selected is None:
             selected = axis
@@ -189,11 +199,9 @@ def stage_select(ctx):
         raise RuntimeError("照片不可用，需要上游重拍")
 
     manifest = {"candidates": candidates, "selected_axis": selected,
-                "selection_note": f"按 X→Y→Z 顺序取第一张可用图（{selected}）"}
+                "selection_note": f"单图输入（{selected}）"}
     (work / "input_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-    log(f"选中 {selected} 轴 · 写入 input_manifest.json", "hi")
     ctx["selected_axis"] = selected
-    stage_done("select", f"{selected} 轴可用")
 
 
 # ---------------------------------------------------------------- 2 去背
@@ -227,7 +235,8 @@ def cutout_mode():
 
 
 def stage_cutout(ctx):
-    stage("cutout", "去背抠图")
+    stage("cutout", "输入检查与去背")
+    _ingest(ctx)
     work = ctx["work"]
     prepared = work / "prepared"
     prepared.mkdir(parents=True, exist_ok=True)
@@ -288,6 +297,9 @@ def stage_prepare(ctx):
     log(f"干跑校验通过 · {summary['images'][0]['width']}×{summary['images'][0]['height']} · "
         f"base64 {summary['base64_bytes'] // 1024} KB", "ok")
     stage_done("prepare", "单图输入合规")
+    cutout = cutout_url(ctx)
+    if cutout:
+        emit(ev="preview", cutout=cutout)
 
 
 def _dry_run(manifest):
@@ -323,6 +335,7 @@ def stage_generate(ctx):
     if existing.is_file():
         ctx["generated"] = existing
         log(f"复用已下载的 GLB · {existing.stat().st_size // 1024} KB", "ok")
+        emit(ev="artifact", kind="glb", path=str(existing))
         stage_done("generate", "已有 GLB")
         return
     if not ctx.get("resume_job") and not cloud_gen.has_credentials():
@@ -335,6 +348,11 @@ def stage_generate(ctx):
             log(kw.get("msg", ""), kw.get("kind", ""))
         elif kw.get("ev") == "pending":
             emit(**kw)
+        elif kw.get("ev") == "cloud_progress":
+            # 云端生成期间进度随轮询缓慢爬升，别停在区间起点让人以为卡死了
+            lo, hi = PROGRESS["generate"]
+            ratio = min(1.0, max(0.0, kw.get("ratio") or 0))
+            emit(ev="progress", p=round(lo + (hi - lo) * ratio))
 
     out = cloud_gen.generate(work, ctx["prepared_manifest"], cloud_gen.DEFAULT_FACE_COUNT, ctx.get("resume_job"),
                              emit=bridge_event)
@@ -343,6 +361,8 @@ def stage_generate(ctx):
         return
     ctx["generated"] = Path(out["glb"])
     _despill_generated(ctx["generated"])
+    # 实体模型已就绪：先推给前端进盒显影，绑骨/动画/点云还在后面继续跑
+    emit(ev="artifact", kind="glb", path=str(ctx["generated"]))
     stage_done("generate", f"GLB {ctx['generated'].stat().st_size // 1024} KB")
 
 
@@ -400,6 +420,15 @@ def stage_rig(ctx):
     candidate = ctx["work"] / "insect_rigged_candidate.glb"
     report = ctx["work"] / "rig_report.json"
 
+    # 识别已前置：绑骨前就拿到 winged/ground，据此决定是否给翅膀上链。
+    # 识别失败/跳过时 kind 为空，autorig 退回纯几何启发式（现状）。
+    obs = ctx.get("observation") or {}
+    layout = obs.get("display_layout") or {}
+    kind = layout.get("kind") or ""
+    ctx["kind"] = kind
+    if kind:
+        log(f"识别判定：{'有翅 winged' if kind == 'winged' else '无翅 ground'}，绑骨按此分支", "")
+
     def skin():
         """按现有 config 蒙皮；失败抛 RuntimeError（带脚本 stderr 尾巴）。"""
         for stale in (candidate, report):
@@ -419,7 +448,7 @@ def stage_rig(ctx):
         rig_plan = None
     if rig_plan is not None and rig_plan.available():
         try:
-            probe = autorig.analyze(ctx["generated"], emit=log)
+            probe = autorig.analyze(ctx["generated"], emit=log, kind=kind)
             brief = autorig.summarize(probe)
             log(f"候选附肢簇 {len(brief['clusters'])} 条（长度/粗细已按 span 归一化）· "
                 f"交给模型判断结构与头端")
@@ -427,7 +456,7 @@ def stage_rig(ctx):
             for round_index in (1, 2):
                 try:
                     plan, meta = rig_plan.propose(brief, ctx.get("inspection"),
-                                                  feedback=error, previous=plan)
+                                                  feedback=error, previous=plan, kind=kind)
                 except RuntimeError as exc:
                     error = str(exc)
                     log(f"第 {round_index} 轮方案不可用：{error}"[:200], "hi")
@@ -466,7 +495,7 @@ def stage_rig(ctx):
                                   and abs(body_ratio - 0.025) < 1e-9 and resolution == 400) else None
                 summary = autorig.build_config(ctx["generated"], config, emit=log,
                                                body_ratio=body_ratio, region_scale=region_scale,
-                                               resolution=resolution, ctx=reuse)
+                                               resolution=resolution, ctx=reuse, kind=kind)
                 if index == 1:
                     log(f"自动定位 {summary['joint_count']} 个关节 · {summary['legs']} 条足链 · "
                         f"{summary['antennae']} 条触角链", "ok")
@@ -504,27 +533,35 @@ def stage_validate(ctx):
     if report.exists():
         report.unlink()
     config = json.loads((ctx["work"] / "rig_config.json").read_text(encoding="utf-8"))
-    chains = [chain["name"] for chain in config.get("chains", [])]
+    chain_defs = config.get("chains", [])
+    chains = [chain["name"] for chain in chain_defs]
+    # 翅膀不做动画：其变形测试失败是预期的，单独标记静态（进 disabled_chains），
+    # 但不计入决定「整只是否 static」的失败数，避免拖累足/触角的待机动画。
+    wing_names = {chain["name"] for chain in chain_defs if chain.get("kind") == "wing"}
     out = run([SCRIPTS / "validate_rig.py", "--model", ctx["candidate"],
                "--config", ctx["work"] / "rig_config.json", "--report", report,
                "--allow-degrade"])
 
     failed = out.get("failed_chains") or []
+    non_wing_failed = [f for f in failed if f not in wing_names]
     if not failed:
         scope = {"scope": "full", "disabled_chains": []}
         log(f"验证通过 · skin/JOINTS_0/WEIGHTS_0/逆绑定矩阵 · 15° 变形测试 {len(out.get('tests', []))} 项", "ok")
         stage_done("validate", "passed")
     else:
-        # 少量附肢抖动 → 只关掉这几条；大面积失败 → 整只不做动画，静态展示
-        scope_name = "partial" if len(failed) <= max(2, len(chains) // 4) else "static"
+        # 翅膀失败不计入 static 判定；足/触角：少量抖动 → 只关这几条，大面积 → 整只静态
+        if not non_wing_failed:
+            scope_name = "partial"          # 只有翅膀失败：翅膀静态，其余照常
+        else:
+            scope_name = "partial" if len(non_wing_failed) <= max(2, len(chains) // 4) else "static"
         scope = {"scope": scope_name, "disabled_chains": failed}
         detail = "、".join(failed)
         if scope_name == "partial":
-            log(f"验证降级 · {len(failed)}/{len(chains)} 条附肢未过压力测试（{detail}）→ "
-                f"只保留其余附肢的待机动画", "hi")
+            log(f"验证降级 · {len(non_wing_failed) or len(failed)}/{len(chains)} 条附肢未过压力测试"
+                f"（{detail}）→ 这些链静态，其余保留待机动画", "hi")
             stage_done("validate", f"降级：{len(failed)} 链静态")
         else:
-            log(f"验证降级 · {len(failed)}/{len(chains)} 条附肢未过压力测试（{detail}）→ "
+            log(f"验证降级 · {len(non_wing_failed)}/{len(chains)} 条附肢未过压力测试（{detail}）→ "
                 f"整只改为静态展示，不做动画", "hi")
             stage_done("validate", "降级：静态")
 
@@ -553,8 +590,7 @@ def stage_animate(ctx):
     if (work / "observation.json").is_file():
         cmd += ["--observation", work / "observation.json"]
     result = run(cmd)
-    # 动画版单独记一个 ctx["glb"] 交付用；candidate 保持未动画版，
-    # 这样 pointcloud 的 SHA256 校验仍对得上 validation.json 里的原始绑定产物
+    # 动画版单独记一个 ctx["glb"] 交付用；candidate 保持未动画版
     ctx["glb"] = out
     ctx["baked_clips"] = result.get("clip_names", [])
     log(f"烘焙 {result.get('clips')} 条动画 · {result.get('channels')} 条通道 · "
@@ -562,20 +598,14 @@ def stage_animate(ctx):
     stage_done("animate", f"{result.get('clips')} clips")
 
 
-# ---------------------------------------------------------------- 8 点云
-def stage_pointcloud(ctx):
-    stage("pointcloud", "导出点云")
-    ply = ctx["work"] / "insect_pointcloud.ply"
-    for stale in (ply, ctx["work"] / "pointcloud_validation.json"):
-        if stale.exists():
-            stale.unlink()
-    out = run([SCRIPTS / "export_pointcloud.py", "--model", ctx["candidate"],
-               "--validation", ctx["validation"], "--out", ply,
-               "--points", "100000", "--seed", "42", "--color-mode", "neon-green",
-               "--report", ctx["work"] / "pointcloud_validation.json"])
-    log(f"点云 {out.get('point_count', 0):,} pts · 面积加权表面采样 · 荧光绿 #39FF14", "ok")
-    ctx["ply"] = ply
-    stage_done("pointcloud", f"{out.get('point_count', 0):,} pts")
+def _emit_identify_preview(ctx):
+    """识别出形态后补发一次 preview，让前端提前显影时拿到正确的 winged/ground。"""
+    obs = ctx.get("observation") or {}
+    layout = obs.get("display_layout") or {}
+    cutout = cutout_url(ctx)
+    if cutout:
+        emit(ev="preview", cutout=cutout, kind=layout.get("kind", ""),
+             display_layout=layout)
 
 
 def stage_identify(ctx):
@@ -589,6 +619,7 @@ def stage_identify(ctx):
     if obs_path.is_file():
         ctx["observation"] = json.loads(obs_path.read_text(encoding="utf-8"))
         log("识别记录已存在，跳过重复计费")
+        _emit_identify_preview(ctx)
         return
     if not (os.environ.get("TOKENHUB_API_KEY") or "").strip():
         log("识别跳过：缺少 TOKENHUB_API_KEY", "hi")
@@ -602,10 +633,27 @@ def stage_identify(ctx):
             context = json.loads(candidate.read_text(encoding="utf-8"))
             break
     log("视觉模型识别中（约 10 秒，按 token 计费）…", "hi")
-    try:
-        obs = identify.build(work, context)
-    except Exception as exc:  # noqa: BLE001
-        log(f"识别失败，记录留空：{exc}", "hi")
+    obs = None
+    last_error = None
+    for attempt in (1, 2):
+        try:
+            obs = identify.build(work, context)
+            break
+        except Exception as exc:  # noqa: BLE001
+            last_error = str(exc)
+            log(f"识别失败（第 {attempt} 次）：{exc}", "hi")
+            if attempt == 1:
+                time.sleep(2)
+    if obs is None:
+        # 失败也落盘：别让「特征没生成」既不可见又无处可查
+        try:
+            (work / "identify_error.json").write_text(
+                json.dumps({"error": last_error,
+                            "at": time.strftime("%Y-%m-%dT%H:%M:%SZ")},
+                           ensure_ascii=False, indent=2), encoding="utf-8")
+        except OSError:
+            pass
+        log(f"识别失败，记录留空：{last_error}", "hi")
         return
     ctx["observation"] = obs
     taxon = obs["taxon"]
@@ -617,6 +665,7 @@ def stage_identify(ctx):
     log(f"动画参数 · 翅 {anim['wing']['hz']} Hz · 步频 {anim['leg']['hz']} Hz · "
         f"触角 {anim['antenna']['style']}", "")
     stage_done("identify", note)
+    _emit_identify_preview(ctx)
 
 
 # ---------------------------------------------------------------- 交付
@@ -625,7 +674,6 @@ def deliver(ctx):
     out = work / "deliver"
     out.mkdir(exist_ok=True)
     glb = out / "specimen_rigged.glb"
-    ply = out / "specimen_pointcloud.ply"
     static_mode = bool(ctx.get("static_fallback"))
     # 有烘焙动画就用动画版，否则用原始绑定产物
     shutil.copyfile(ctx.get("glb") or ctx["candidate"], glb)
@@ -639,19 +687,57 @@ def deliver(ctx):
         except Exception:  # noqa: BLE001
             baked = ctx.get("baked_clips", [])
 
-    # 静态兜底：没有骨骼、也没有点云，仍然算一件可展示的标本
+    # 静态兜底：没有骨骼，仍然算一件可展示的标本（不再导出点云）
     if static_mode:
-        joints, points, chains = 0, 0, 0
+        joints, chains = 0, 0
         config = {}
-        if ply.exists():
-            ply.unlink()
     else:
-        shutil.copyfile(ctx["ply"], ply)
         joints = json.loads((work / "rig_report.json").read_text(encoding="utf-8"))["bone_count"]
-        cloud = json.loads((work / "pointcloud_validation.json").read_text(encoding="utf-8"))
-        points = cloud["point_count"]
         config = json.loads((work / "rig_config.json").read_text(encoding="utf-8"))
         chains = len(config.get("chains", []))
+
+    # 头方向：autorig 在 rig_config 里就定好了 Head/Abdomen，与蒙皮成败无关——
+    # 静态兜底也保留，前端贴灯箱时据此把头转到朝上（模型本地坐标单位向量）
+    head_axis = None
+    try:
+        rig_pos = {j["name"]: np.array(j["position"], float)
+                   for j in json.loads((work / "rig_config.json").read_text(encoding="utf-8")).get("joints", [])}
+        if {"Head", "Abdomen"} <= set(rig_pos):
+            vec = rig_pos["Head"] - rig_pos["Abdomen"]
+            norm = float(np.linalg.norm(vec))
+            if norm > 1e-6:
+                head_axis = [round(float(c), 4) for c in (vec / norm)]
+    except Exception as exc:  # noqa: BLE001
+        log(f"头方向读取跳过 · {exc}", "")
+    if head_axis is None:
+        # 跳过绑骨骼后没有 Head/Abdomen 可读：用几何启发摆正——虫体三轴里
+        # 「第二长」的是头尾（最长常是腿展/翅展，最短是背腹厚），头端取横向
+        # 散布更大的一端（触角/复眼比圆鼓的腹部更展开）。纯启发式，头尾正负
+        # 偶尔会翻，要精确头向仍需恢复绑骨骼链路。
+        try:
+            from glb_tools import load_glb, geometry
+            doc, binary = load_glb(glb)
+            pts = np.concatenate([piece["positions"] for piece in geometry(doc, binary)])
+            extents = np.ptp(pts, axis=0)
+            axis = int(np.argsort(extents)[1])            # 第二长轴 = 头尾
+            other = [i for i in range(3) if i != axis]
+            coord = pts[:, axis]
+            lo, hi = float(coord.min()), float(coord.max())
+            head_sign = 1.0
+            if hi - lo > 1e-6:
+                band = (hi - lo) * 0.18                   # 两端各取一小段比横向散布
+                near_lo = pts[np.abs(coord - lo) < band]
+                near_hi = pts[np.abs(coord - hi) < band]
+                if len(near_lo) > 4 and len(near_hi) > 4:
+                    spread_lo = float(np.std(near_lo[:, other]))
+                    spread_hi = float(np.std(near_hi[:, other]))
+                    if abs(spread_hi - spread_lo) > 0.02 * max(spread_hi, spread_lo):
+                        head_sign = 1.0 if spread_hi > spread_lo else -1.0
+            head_axis = [0.0, 0.0, 0.0]
+            head_axis[axis] = round(head_sign, 4)
+            log(f"头方向兜底：{'XYZ'[axis]} 轴 · 头朝{'正' if head_sign > 0 else '负'}方向（几何启发）", "")
+        except Exception as exc:  # noqa: BLE001
+            log(f"头方向兜底跳过 · {exc}", "")
 
     pos = {j["name"]: np.array(j["position"], float) for j in config.get("joints", [])}
     body = float(np.linalg.norm(pos["Head"] - pos["Abdomen"])) if {"Head", "Abdomen"} <= set(pos) else 0.0
@@ -680,6 +766,7 @@ def deliver(ctx):
     ident = (obs or {}).get("identification") or {}
     morph = (obs or {}).get("morphology") or {}
     eco = (obs or {}).get("ecology") or {}
+    habitat = (obs or {}).get("habitat") or {}
     record = {
         "name_zh": taxon.get("name_zh"),
         "scientific": taxon.get("scientific"),
@@ -687,15 +774,28 @@ def deliver(ctx):
         "confidence": taxon.get("confidence"),
         "needs_review": ((obs or {}).get("provenance") or {}).get("needs_review"),
         "features": ident.get("features") or [],
+        # 形态特征
+        "wingspan_cm": morph.get("wingspan_cm") or [],
+        "body_length_cm": morph.get("body_length_cm") or [],
         "colors": morph.get("colors") or [],
         "patterns": morph.get("patterns") or [],
         "structures": morph.get("structures") or [],
-        "wingspan_cm": morph.get("wingspan_cm") or [],
+        # 「特殊特征」在识别 schema 里叫 sex_dimorphism（含尾突/触角等特殊结构）
+        "special_features": morph.get("sex_dimorphism"),
+        # 生态知识
         "activity": eco.get("activity"),
         "diet": eco.get("diet"),
         "lifecycle": eco.get("lifecycle") or [],
+        "reproduction": eco.get("reproduction"),
         "behaviors": eco.get("behaviors") or [],
+        "lifespan": eco.get("adult_lifespan"),
+        # 生境与分布
+        "habitat_types": habitat.get("types") or [],
+        "seasonality": habitat.get("seasonality"),
+        "habitat_relation": habitat.get("relationship"),
         "notes": (obs or {}).get("notes"),
+        # 分散字段用的分组（观察记录 / 灯诱 / 环境 / 生境），来自 observation_context.json
+        "encounter": (obs or {}).get("encounter") or {},
     }
 
     # 把验证阶段的降级结论并进动画参数，前端据此决定整只静态 / 只动一部分
@@ -706,10 +806,15 @@ def deliver(ctx):
         anim["disabled_chains"] = scope["disabled_chains"]
     if anim["scope"] == "static":
         anim["preset"] = "static"
+    layout = (obs or {}).get("display_layout") or {}
+    taxon_text = " ".join([species, latin, *(taxon.get("classification") or [])])
+    wing_chain = any(chain.get("kind") == "wing" for chain in config.get("chains", []))
+    visible_wings = not re.search(r"鞘翅|coleoptera|甲虫|天牛|beetle|weevil", taxon_text, re.I) and (
+        wing_chain or "wings" in baked or re.search(r"鳞翅|蛾|蝶|moth|butterfl", taxon_text, re.I))
+    kind = layout.get("kind") or ("winged" if visible_wings else "ground")
 
     report = {
-        "glb": str(glb), "ply": str(ply) if ply.exists() else "", "joints": joints,
-        "points": points,
+        "glb": str(glb), "joints": joints,
         "selected_axis": ctx["selected_axis"],
         "chains": chains,
         "body_length_model_units": round(body, 4),
@@ -717,12 +822,14 @@ def deliver(ctx):
         "species": species, "latin": latin,
         "observation": str(work / "observation.json") if obs else None,
         "animation": anim or None,
+        "kind": kind, "display_layout": layout, "record": record,
         "static_fallback": static_mode,
-        "stages": ["select", "cutout", "prepare", "generate", "inspect"]
-                  + ([] if static_mode else ["rig", "validate", "animate", "pointcloud"])
-                  + (["identify"] if obs else []),
+        "head_axis": head_axis,
+        "stages": ["cutout", "prepare", "generate", "inspect"]
+                  + (["identify"] if obs else [])
+                  + ([] if static_mode else ["rig", "validate", "animate"]),
         "baked_clips": baked,
-        "notes": ["GLB 内嵌 PBR 纹理与 FK 骨骼；PLY 为同一网格的表面采样静态点云"
+        "notes": ["GLB 内嵌 PBR 纹理与 FK 骨骼"
                   if not static_mode else "GLB 内嵌 PBR 纹理；骨骼绑定未通过，改为静态展示",
                   "尺寸为模型单位，未做真实比例标定",
                   "单图未见结构为模型推测；FK 可编辑，无 IK；关键帧已烘焙进 GLB animations",
@@ -733,18 +840,20 @@ def deliver(ctx):
     (work / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     emit(ev="progress", p=100)
     emit(ev="done", glb=f"work/{work.name}/deliver/{glb.name}",
-         ply=f"work/{work.name}/deliver/{ply.name}" if ply.exists() else "",
-         info={"joints": joints, "points": f"{points:,}", "selected_axis": ctx["selected_axis"],
+         cutout=cutout_url(ctx),
+         info={"joints": joints, "selected_axis": ctx["selected_axis"],
                "wingspan": f"{spread:.2f} u", "bodyLength": f"{body:.2f} u", "mass": "未称量",
                "species": species, "latin": latin, "chains": chains,
                "record": record,
+               "kind": kind, "display_layout": layout,
                "animation": anim or None,
+               "head_axis": head_axis,
                "static_fallback": static_mode,
                "captured_at": ctx.get("captured_at", "")})
     if static_mode:
-        log(f"成品：{glb.name} · 静态展示（无骨骼、无点云）", "hi")
+        log(f"成品：{glb.name} · 静态展示（无骨骼）", "hi")
     else:
-        log(f"成品：{glb.name} · {ply.name} · FK {joints} 关节 / {chains} 条附肢链", "ok")
+        log(f"成品：{glb.name} · FK {joints} 关节 / {chains} 条附肢链", "ok")
 
 
 # ---------------------------------------------------------------- 入口
@@ -762,8 +871,7 @@ def resume_context(ctx):
                       ("inspection", work / "inspection"),
                       ("candidate", work / "insect_rigged_candidate.glb"),
                       ("glb", animated),
-                      ("validation", work / "validation.json"),
-                      ("ply", work / "insect_pointcloud.ply")):
+                      ("validation", work / "validation.json")):
         if path.exists():
             ctx[key] = path
     report = work / "report.json"
@@ -772,7 +880,7 @@ def resume_context(ctx):
             ctx["baked_clips"] = json.loads(report.read_text(encoding="utf-8")).get("baked_clips", [])
         except json.JSONDecodeError:
             pass
-    # 复跑时沿用上次的动画降级结论，免得从 pointcloud 续跑就把「静态」忘了
+    # 复跑时沿用上次的动画降级结论，免得从 animate 续跑就把「静态」忘了
     validation = work / "validation.json"
     if validation.is_file():
         try:
@@ -821,10 +929,11 @@ def main():
     ctx = {"work": work, "frames": frames,
            "resume_job": args.resume_job, "captured_at": args.captured_at}
 
-    stages = [("select", stage_select), ("cutout", stage_cutout), ("prepare", stage_prepare),
-              ("generate", stage_generate), ("inspect", stage_inspect), ("rig", stage_rig),
-              ("validate", stage_validate), ("animate", stage_animate),
-              ("pointcloud", stage_pointcloud), ("identify", stage_identify)]
+    stages = [("cutout", stage_cutout), ("prepare", stage_prepare),
+              ("identify", stage_identify), ("generate", stage_generate), ("inspect", stage_inspect)]
+    # 绑骨骼及其后续（rig/validate/animate）暂时跳过：目前只需 3D 模型 + 2.5D 展示，
+    # 骨骼动画用不上。以后要恢复时，把下面三行加回 stages 列表末尾即可。
+    #           ("rig", stage_rig), ("validate", stage_validate), ("animate", stage_animate)]
     if args.start_at:
         names = [name for name, _ in stages]
         if args.start_at not in names:
@@ -833,8 +942,8 @@ def main():
         resume_context(ctx)
     try:
         for name, fn in stages:
-            # 已经退到静态兜底：没有骨骼，验证/动画/点云采样都没有意义，直接跳过
-            if ctx.get("static_fallback") and name in ("validate", "animate", "pointcloud"):
+            # 已经退到静态兜底：没有骨骼，验证/动画都没有意义，直接跳过
+            if ctx.get("static_fallback") and name in ("validate", "animate"):
                 continue
             try:
                 fn(ctx)
@@ -853,6 +962,9 @@ def main():
             if args.only == name:
                 emit(ev="halted", stage=name)
                 return 0
+        # 已跳过绑骨骼：按静态标本交付，用生成的原生 GLB 作为交付件
+        ctx["static_fallback"] = True
+        ctx["candidate"] = ctx.get("generated")
         deliver(ctx)
         return 0
     except Exception as exc:  # noqa: BLE001

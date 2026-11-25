@@ -26,8 +26,12 @@ if [ "$MODE" = "gallery" ]; then
 
   FILES=(
     gallery.html
-    css/app.css css/gallery.css
-    js/space.js js/specimen.js js/catalog.js js/gallery.js
+    css/app.css css/gallery.css css/place-cocoon.css
+    js/gallery.js js/garden-2d.js js/cutout-particles.js
+    js/specimen.js js/species.js js/viewport.js
+    js/model-screen.js js/forest-bg.js js/lightbox.js js/idle-preset.js
+    assets/model-forest.png assets/lightbox/enclosure.bin
+    js/eco-insects.js js/ecology-bg.js js/catalog.js
     lib-external
   )
   if [ -d assets/media ]; then
@@ -37,7 +41,7 @@ if [ "$MODE" = "gallery" ]; then
   # 模型都传到 COS 之后，catalog 里的路径是绝对 URL，就不需要再带 models/
   # （几 KB 的清单 + 页面，上传几乎瞬间完成）
   MODEL_ARGS=(-C "$PWD/dist/gallery" catalog.json)
-  if grep -qE '"(glb|ply)": *"models/' dist/gallery/catalog.json; then
+  if grep -qE '"(glb|ply|cutout)": *"models/' dist/gallery/catalog.json; then
     MODEL_ARGS=(-C "$PWD/dist/gallery" catalog.json models)
     echo "    （catalog 里还有本地模型路径，一并打包）"
   else

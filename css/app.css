@@ -21,6 +21,11 @@
   --mono: ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
   --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
   --pad: clamp(24px, 7vw, 40px);
+  /* 各步主操作键的统一高度：01/02/03 共用，避免靠 padding 撑出不同高度 */
+  --btn-h: clamp(48px, 5.4vh, 68px);
+  /* 按钮字号：全站主操作键共用一套，文字按钮用小一号的 --btn-fs-sm */
+  --btn-fs: clamp(13px, 2.6vw, 22px);
+  --btn-fs-sm: clamp(11px, 2.2vw, 17px);
   --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
 }
 
@@ -80,7 +85,7 @@ body { overflow: hidden; }
 .hud {
   position: absolute; top: 0; left: 0; right: 0;
   z-index: 40;
-  display: flex; align-items: center; justify-content: space-between;
+  display: none;
   padding: calc(env(safe-area-inset-top, 0px) + 18px) var(--pad) 0;
   pointer-events: none;
   font-family: var(--mono);
@@ -107,10 +112,15 @@ body { overflow: hidden; }
   opacity: 0;
   visibility: hidden;
   transform: scale(1.015);
-  transition: opacity 0.62s var(--ease), transform 0.62s var(--ease), visibility 0.62s;
+  transition: opacity 0.34s var(--ease), transform 0.34s var(--ease);
   overflow: hidden;
 }
 .screen.is-active { opacity: 1; visibility: visible; transform: none; }
+
+/* 离场的屏幕立刻收干净。遮罩只压 240ms 就抬起来了，如果离场屏还在做 0.6s 的淡出，
+   抬罩那一刻画面会是「旧屏半透明 + 新屏半透明」的混合——看到的就是旧屏闪一下
+   （比如开场那屏的琥珀色粒子云忽然铺满）。进场仍然保留淡入。 */
+.screen:not(.is-active) { transition: none; }
 
 .pad {
   position: relative;
@@ -285,6 +295,20 @@ body { overflow: hidden; }
 .btn-ghost { color: var(--muted); }
 .btn-ghost:not(:disabled):hover { color: var(--text); border-color: var(--line-3); }
 
+/* 「查看标本」预载模型期间：按钮转圈（覆盖 disabled 的低透明度） */
+.btn.is-loading { opacity: 0.9; cursor: progress; pointer-events: none; }
+.btn.is-loading .spin {
+  display: inline-block;
+  width: 13px; height: 13px;
+  margin-right: 10px;
+  border: 2px solid rgba(232, 171, 84, 0.28);
+  border-top-color: var(--amber-2, #e8ab54);
+  border-radius: 50%;
+  vertical-align: -2px;
+  animation: btn-spin 0.8s linear infinite;
+}
+@keyframes btn-spin { to { transform: rotate(360deg); } }
+
 .btn-link {
   border: none; background: none; color: var(--faint);
   font-size: 11px; letter-spacing: 0.18em; padding: 10px;
@@ -406,7 +430,7 @@ body { overflow: hidden; }
 .viewfinder {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1 / 1;
   margin: 24px 0 0;
   border: 1px solid var(--line);
   background: #050807;
@@ -477,6 +501,104 @@ body { overflow: hidden; }
 .upload-row .btn { flex: 1; margin-top: 0; }
 
 /* ---------------------------------------------------------- 扫描 */
+/* 扫描画布：观察盒与光束常驻，点云完成后浮现 */
+.scan-canvas { opacity: 1; pointer-events: auto; }
+[data-screen="scanning"] .scan-head { z-index: 3; pointer-events: none; }
+
+/* 标题下的副标题 */
+.scan-sub {
+  margin: 6px 0 0;
+  font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.14em;
+  color: rgba(190, 230, 200, 0.42);
+}
+
+/* 状态区：左侧 agent 阶段步骤列表 + 备注行，右侧大读数 26% */
+.scan-status {
+  /* 大读数贴着左列底部对齐，同一视觉重心 */
+  display: flex; align-items: flex-end; gap: 10px;
+  /* 贴在底部主按钮上方，左右与按钮内文字对齐（按钮有 24px 内边距） */
+  position: absolute; top: auto;
+  left: calc(8% + 24px); right: calc(8% + 24px);
+  bottom: calc(54px + var(--btn-h) + 86px);
+  font-family: var(--mono); font-size: 13px; letter-spacing: 0.14em;
+  color: rgba(190, 230, 200, 0.62);
+  text-align: left;
+  pointer-events: none;
+}
+.scan-steps-wrap {
+  display: flex; flex-direction: column; gap: 7px;
+  min-width: 0;
+}
+/* agent 工作阶段：滚动式读数。窗口只露一行，完成一个阶段整行
+   向上滚出、下一阶段滚进来（连续跳阶段时逐条滚，不生硬跳变） */
+.scan-steps {
+  position: relative;
+  height: 1.55em; overflow: hidden;
+  font-size: 0.82em;
+}
+.scan-steps-roll {
+  transition: transform 0.45s var(--ease);
+  will-change: transform;
+}
+.scan-steps-roll span {
+  display: flex; align-items: center; gap: 9px;
+  height: 1.55em; line-height: 1.55em;
+  color: rgba(190, 230, 200, 0.85);
+  white-space: nowrap;
+}
+.scan-steps-roll span i {
+  width: 6px; height: 6px; border-radius: 50%; flex: none;
+  background: var(--mint);
+  box-shadow: 0 0 9px rgba(140, 234, 180, 0.65);
+  animation: blink 1.6s infinite;
+}
+.scan-note { font-size: 0.82em; color: rgba(190, 230, 200, 0.42); }
+/* 百分比是这一屏的主读数：单独拉大，标签保持小字 */
+.scan-status b {
+  margin-left: auto; font-weight: 300;
+  font-size: clamp(30px, 9vw, 120px);
+  line-height: 0.9; letter-spacing: 0;
+  color: var(--mint); font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 24px rgba(140, 234, 180, 0.35);
+}
+.scan-status b i {
+  font-style: normal; font-size: 0.4em; font-weight: 400;
+  letter-spacing: 0.04em; margin-left: 0.08em; opacity: 0.75;
+}
+
+.scan-actions .btn:disabled { opacity: 0.42; }
+
+/* 完成态提示，压在点云下方 */
+.scan-cloud-hint {
+  position: absolute; left: 8%; right: 8%; bottom: 122px;
+  margin: 0; text-align: left;
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em;
+  color: rgba(190, 218, 200, 0.5);
+  pointer-events: none;
+}
+
+/* 底部唯一的主按钮：扫描中 → 查看标本 */
+.scan-actions {
+  position: absolute; left: 8%; right: 8%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 54px);
+  display: flex; gap: 10px;
+}
+.scan-actions .btn {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 15px 12px; font-size: 12.5px; letter-spacing: 0.16em;
+  background: rgba(10, 16, 13, 0.72);
+}
+.scan-actions .btn em { font-style: normal; font-size: 11px; opacity: 0.55; }
+
+.scan-foot {
+  position: absolute; left: 8%; right: 8%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
+  display: flex; justify-content: space-between;
+  font-family: var(--mono); font-size: 7.5px; letter-spacing: 0.2em;
+  color: rgba(190, 230, 200, 0.28);
+  pointer-events: none;
+}
+
 .scan-orb {
   position: relative;
   width: 220px; height: 220px;
@@ -544,6 +666,92 @@ body { overflow: hidden; }
   touch-action: none;
 }
 
+/* 05 标本屏：真实森林底图（对齐 LUMEN model-gauze-notes 的背景），
+   上面压一层暗角光晕保证文字可读，程序化树枝只留很低的一层做层次 */
+[data-screen="model"] {
+  background:
+    radial-gradient(120% 82% at 50% 46%, rgba(4, 9, 8, 0.08) 0%, rgba(4, 9, 8, 0.42) 62%, rgba(3, 7, 6, 0.78) 100%),
+    #09100d url("../assets/model-forest.png") center / cover no-repeat;
+}
+
+/* 07 发布屏：深色雾 + 正中一点微光，树枝由 #cv-release-forest 画在底下一层，
+   粒子仍是画面主体，背景往后沉 */
+[data-screen="release"] {
+  background:
+    radial-gradient(88% 54% at 50% 34%, rgba(96, 176, 138, 0.10) 0%, rgba(8, 16, 13, 0) 62%),
+    radial-gradient(130% 92% at 50% 52%, rgba(4, 9, 8, 0) 0%, rgba(3, 7, 6, 0.62) 68%, rgba(2, 5, 4, 0.92) 100%),
+    linear-gradient(180deg, #0c1714 0%, #070e0b 52%, #040806 100%);
+}
+
+.forest-bg {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  display: block; pointer-events: none;
+  opacity: 0.32; z-index: 0;
+}
+/* 07 发布屏：林地只做暗底衬托，别盖过点云 */
+[data-screen="release"] .forest-bg { opacity: 0.38; }
+[data-screen="release"][data-kind="ground"] .forest-bg { opacity: 0.08; }
+[data-screen="model"] .stage-canvas,
+[data-screen="release"] .stage-canvas { z-index: 1; }
+
+/* 07 的按钮必须压在画布之上：画布铺满全屏且 pointer-events 默认接管，
+   之前 overlay 没有 z-index，点「去看图谱 / 再放一只」其实全落在 canvas 上 */
+[data-screen="release"] .overlay-bottom {
+  z-index: 3;
+  pointer-events: none;   /* 容器本身不挡画布，按钮自己 pointer-events:auto */
+}
+
+/* ---------------------------------------------------------- 05 标本 · 分散字段 */
+.mfield {
+  position: absolute; z-index: 2;
+  width: 42%;
+  font-family: var(--mono);
+  pointer-events: none;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
+}
+.mfield h4 {
+  margin: 0 0 6px;
+  font-size: 7px; font-weight: 400; letter-spacing: 0.18em;
+  color: rgba(190, 230, 200, 0.72);
+  white-space: nowrap;
+}
+.mfield h4::before {
+  content: "•"; margin-right: 5px;
+  color: rgba(140, 234, 180, 0.6);
+}
+.mfield h4 i {
+  display: inline; margin-left: 6px; font-style: normal;
+  font-size: 7.5px; letter-spacing: 0.14em; color: rgba(190, 230, 200, 0.34);
+}
+.mfield dl { margin: 0; display: grid; gap: 2.5px; }
+.mfield dl > div {
+  /* 用网格的 max-content 列：同一块里所有数值左边缘对齐，不会再一行一个起点 */
+  display: grid; grid-template-columns: max-content 1fr; align-items: baseline; column-gap: 7px;
+  font-size: 6.5px; line-height: 1.5;
+}
+.mfield dt { color: rgba(190, 230, 200, 0.3); white-space: nowrap; }
+.mfield dd { margin: 0; color: rgba(226, 238, 228, 0.72); text-align: left; overflow-wrap: anywhere; }
+.mfield .m-notes-text,
+.mfield p { margin: 0; font-size: 6.5px; line-height: 1.65; color: rgba(226, 238, 228, 0.72); overflow-wrap: anywhere; }
+
+/* 八块散落：照参考稿（01-specimen）的错落——字很小、绕着标本四周边走，
+   中间留给模型本体。位置不用对齐网格，看起来是排过的。 */
+.m-encounter  { top: 8%;  left: 36%; width: 38%; }
+.m-identity   { top: 22%; left: 5%;  width: 34%; }
+.m-light      { top: 30%; right: 6%; width: 38%; }
+.m-atmos      { top: 37%; left: 4%;  width: 34%; }
+.m-morphology { top: 60%; left: 5%;  width: 36%; }
+.m-ecology    { top: 56%; right: 8%; width: 36%; }
+.m-habitat    { bottom: 14%; left: 5%; width: 40%; }
+.m-notes      { bottom: 3%;  left: 5%; width: 42%; }
+
+/* 顶部只有眉标 + 昆虫名 */
+/* 顶部/底部覆盖层压在字段之上，保证按钮与徽标可点、可读 */
+[data-screen="model"] .overlay-bottom { z-index: 3; }
+[data-screen="model"] .model-head { z-index: 3; pointer-events: none; }
+[data-screen="release"] .release-head { z-index: 2; pointer-events: none; }
+
 .filechip {
   display: inline-flex; align-items: center; gap: 8px;
   margin-top: 12px;
@@ -593,8 +801,54 @@ body { overflow: hidden; }
 [data-screen="naming"] { overflow-y: auto; }
 [data-screen="naming"] .headline { margin-top: 16px; }
 [data-screen="naming"] .data-list { margin-bottom: auto; }
-[data-screen="naming"] .data-row b { max-width: 62%; text-align: right; overflow-wrap: anywhere; }
+/* 06 档案：与 05 等页统一为左对齐（标签列 + 值紧跟），不再两端拉开 */
+[data-screen="naming"] .data-row { justify-content: flex-start; gap: 12px; }
+[data-screen="naming"] .data-row span { flex: none; width: 84px; }
+[data-screen="naming"] .data-row b {
+  max-width: none; flex: 1; text-align: left; overflow-wrap: anywhere;
+}
 [data-screen="naming"] .btn-primary { margin-top: 26px; margin-bottom: 26px; }
+
+/* 采集屏标题：位置/字体/字距/颜色统一由 css/place-cocoon.css 提供，
+   与 place 屏共用同一份声明；此处只补层级与事件穿透 */
+[data-screen="capture"] .capture-head { z-index: 2; pointer-events: none; }
+
+/* 采集屏内容：在标题与底部按钮之间居中，取景框不压缩，文案与取景框拉开间距 */
+[data-screen="capture"] .center-col { padding-top: 15vh; padding-bottom: 12vh; }
+[data-screen="capture"] .viewfinder { flex: 0 0 auto; }
+[data-screen="capture"] .hint-line { margin-top: 20px; }
+[data-screen="capture"] #upload-hint:empty { display: none; }
+
+/* 采集屏主按钮：与 place 屏「已完成放置」同位置（left/right 8%、bottom 7%、440px 居中） */
+[data-screen="capture"] .cap-foot {
+  position: absolute; left: 8%; right: 8%; bottom: 7%;
+  z-index: 2;
+}
+[data-screen="capture"] .cap-foot .btn {
+  display: flex; align-items: center; justify-content: center;
+  width: min(440px, 100%); max-width: 440px; margin: 0 auto;
+  height: var(--btn-h); padding: 0 24px;
+}
+/* 「重新拍摄」：纯文字，跟在主按钮下面，和发布屏那几个文字按钮一个调子 */
+[data-screen="capture"] .cap-foot #btn-retake {
+  height: auto;
+  margin: 12px auto 0;
+  padding: 10px 24px;
+  font-size: var(--btn-fs-sm);
+  letter-spacing: 0.18em;
+  color: rgba(214, 228, 216, 0.36);
+}
+[data-screen="capture"] .cap-foot #btn-retake:hover { color: var(--muted); }
+/* 「上传照片」：和重新拍摄同排同调，垫在快门/生成按钮下面 */
+[data-screen="capture"] .cap-foot #btn-upload {
+  height: auto;
+  margin: 0 auto;
+  padding: 10px 24px;
+  font-size: var(--btn-fs-sm);
+  letter-spacing: 0.18em;
+  color: rgba(214, 228, 216, 0.36);
+}
+[data-screen="capture"] .cap-foot #btn-upload:hover { color: var(--muted); }
 
 .name-field {
   position: relative;
@@ -669,6 +923,14 @@ body { overflow: hidden; }
 }
 .btn-release:hover::after { opacity: 1; }
 .btn-release span { position: relative; z-index: 2; }
+
+/* 发布屏的「再放一只」：比通用 btn-link 大一号、也亮一点，容易点到 */
+#rel-again {
+  font-size: var(--btn-fs);
+  letter-spacing: 0.18em;
+  color: var(--muted);
+}
+#rel-again:hover { color: var(--text); }
 
 /* ---------------------------------------------------------- 生态空间 */
 .garden-fallback {
@@ -842,7 +1104,9 @@ body { overflow: hidden; }
   position: absolute; inset: 0; z-index: 90;
   background: #040705;
   opacity: 0; visibility: hidden;
-  transition: opacity 0.55s var(--ease), visibility 0.55s;
+  /* 压罩必须比切屏（go() 里等 280ms）快，否则换屏时遮罩还没盖住，
+     会看到半透明的旧屏；抬罩保持同样节奏，显得利落 */
+  transition: opacity 0.24s var(--ease), visibility 0.24s;
   display: grid; place-items: center;
   pointer-events: none;
 }
@@ -872,3 +1136,178 @@ body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* ------------------------------------------------ 流体字号 */
+/* 以 393 设计宽为基准，字号按 vw 连续放大：640 / 852 / 1280 这些中间宽度
+   不会掉回手机字号，也不再依赖 900px 这一个断点 */
+.place-title, .capture-title, .release-title,
+.scan-title, .model-title { font-size: clamp(22px, 5.6vw, 48px); }
+
+.headline { font-size: clamp(22px, 5.8vw, 46px); }
+.headline.sm { font-size: clamp(21px, 5.4vw, 42px); }
+
+.eyebrow { font-size: clamp(9px, 2.2vw, 18px); }
+.lede { font-size: clamp(13px, 3.1vw, 26px); }
+.lede.sm { font-size: clamp(12.5px, 3vw, 24px); }
+.hint-line { font-size: clamp(10px, 2.4vw, 20px); }
+.hint-line.tiny { font-size: clamp(9.5px, 2.2vw, 18px); }
+
+.btn { font-size: var(--btn-fs); }
+.btn-mini, .btn-link { font-size: var(--btn-fs-sm); }
+.btn-release { font-size: var(--btn-fs); }
+
+.scan-status { font-size: clamp(10px, 2.2vw, 18px); }
+.scan-foot { font-size: clamp(8px, 2vw, 16px); }
+.scan-pct { font-size: clamp(40px, 8.6vw, 88px); }
+.scan-pct i { font-size: clamp(12px, 2.6vw, 22px); }
+.log { font-size: clamp(10px, 2.4vw, 21px); }
+.scan-actions .btn { font-size: var(--btn-fs); }
+.scan-actions .btn em { font-size: clamp(11px, 2.6vw, 20px); }
+
+.mfield { font-size: clamp(6.5px, 1.5vw, 13px); }
+.mfield h4 { font-size: clamp(7px, 1.55vw, 13px); }
+.mfield h4 i { font-size: clamp(6px, 1.35vw, 11px); }
+.mfield dl > div { font-size: clamp(6.5px, 1.4vw, 12px); }
+
+.data-row { font-size: clamp(12px, 2.9vw, 22px); }
+.data-row b { font-size: clamp(11px, 2.7vw, 20px); }
+.data-row span { font-size: clamp(11px, 2.7vw, 20px); }
+
+/* ------------------------------------------------ 宽屏布局（1920×1280 / 1280×1920） */
+@media (min-width: 900px) {
+  :root { --pad: clamp(40px, 4vw, 120px); }
+
+  /* 内容列不再收在手机宽度里 */
+  .pad { max-width: min(1560px, 84vw); }
+
+  /* 03 采集：取景框宽度跟屏走，1:1 正方形，宽度用 vh 兜住不超高 */
+  [data-screen="capture"] .center-col { padding-top: 11vh; padding-bottom: 9vh; }
+  [data-screen="capture"] .viewfinder {
+    width: min(1080px, 62vh);
+    aspect-ratio: 1 / 1;
+    margin: 30px auto 0;
+  }
+  [data-screen="capture"] .upload-row,
+  [data-screen="capture"] .hint-line {
+    max-width: min(1080px, 66vh);
+    margin-left: auto; margin-right: auto;
+  }
+  [data-screen="capture"] .cap-foot .btn { max-width: 860px; margin-left: auto; margin-right: auto; }
+
+  /* 04 扫描：环、日志、按钮的尺寸（字号由流体规则负责） */
+  .scan-orb { width: min(360px, 30vh); height: min(360px, 30vh); margin-top: 26px; }
+  .scan-status {
+    letter-spacing: 0.12em;
+    /* 跟着 900px 宽的按钮一起收边 */
+    left: max(calc(8% + 24px), calc(50% - 426px));
+    right: max(calc(8% + 24px), calc(50% - 426px));
+  }
+  .log {
+    max-width: 1040px; margin-left: auto; margin-right: auto;
+    min-height: 180px; line-height: 2;
+  }
+  .scan-actions { max-width: 900px; margin-left: auto; margin-right: auto; }
+  .scan-actions .btn { padding: 18px 14px; }
+
+  /* 05 标本 / 07 发布 底部区 */
+  [data-screen="model"] .overlay-bottom,
+  [data-screen="release"] .overlay-bottom {
+    max-width: 900px; margin-left: auto; margin-right: auto; gap: 16px;
+  }
+  [data-screen="model"] .overlay-bottom .btn,
+  [data-screen="release"] .btn-release { max-width: 860px; margin-left: auto; margin-right: auto; }
+
+  /* 05 分散字段：宽屏沿用参考稿式散落，收窄到 30% 贴边 */
+  .mfield { width: 30%; }
+  .mfield h4 { letter-spacing: 0.18em; }
+  .mfield dl > div { column-gap: 10px; }
+  .m-encounter  { top: 8%;  left: 36%; width: 30%; }
+  .m-identity   { top: 22%; left: 5%;  width: 28%; }
+  .m-light      { top: 30%; right: 6%; width: 30%; }
+  .m-atmos      { top: 37%; left: 4%;  width: 28%; }
+  .m-morphology { top: 60%; left: 5%;  width: 30%; }
+  .m-ecology    { top: 56%; right: 8%; width: 30%; }
+  .m-habitat    { bottom: 14%; left: 5%; width: 32%; }
+  .m-notes      { bottom: 3%;  left: 5%; width: 34%; }
+
+  /* 06 档案：阅读宽度单独收一档，避免一行拉太长 */
+  [data-screen="naming"] .pad { max-width: min(1120px, 74vw); padding-top: 11vh; }
+  [data-screen="naming"] .data-row { padding: 13px 0; }
+  [data-screen="naming"] .data-row span { width: 130px; }
+  [data-screen="naming"] .btn-primary { max-width: 860px; margin-left: auto; margin-right: auto; align-self: stretch; }
+}
+
+/* ------------------------------------------------ 桌面：画面旋转 · 文字正向 */
+/* 画面层（3D 画布 / 背景图 / 观察罩线框）整体顺时针转 90° 铺满横屏，
+   文字、按钮、字段这些 UI 层留在原坐标系里正常阅读，不跟着转。
+   指针坐标的换算见 js/viewport.js（媒体查询要同步改） */
+@media (orientation: landscape) and (min-width: 900px) {
+  .screen .stage-canvas,
+  .screen .forest-bg,
+  .screen .scan-canvas,
+  .screen .garden-bg,
+  .screen .eco-insects,
+  .screen .garden-video-slot,
+  .place-cocoon canvas,
+  .cocoon-screen #viewer {
+    top: 0; left: 0; right: auto; bottom: auto;
+    width: 100vh;
+    height: 100vw;
+    transform-origin: 0 0;
+    transform: translateX(100vw) rotate(90deg);
+  }
+}
+
+/* ------------------------------------------------ 键盘导航（js/keynav.js） */
+/* 有得选的屏：选中的那颗变绿变亮（就是它自己那一圈边框和字，不往外套描边），
+   其余置灰。:focus 的浏览器默认焦点环也一起关掉。
+   按下 Enter 时只有按钮自己的边框亮一下（绿；黄按钮走琥珀）。 */
+/* 按钮的浏览器焦点环一律关掉：本站的「选中」由键盘导航自己画（绿边 + 其余置灰），
+   再叠一圈系统蓝框就又变成两圈了。Tab 聚焦也不画。 */
+button:focus,
+button:focus-visible,
+a.btn:focus,
+a.btn:focus-visible,
+[role="button"]:focus,
+[role="button"]:focus-visible,
+.kbd-nav,
+.kbd-focus,
+.kbd-dim,
+.kbd-press { outline: none !important; }
+
+.kbd-focus {
+  color: #ddf6e9 !important;                             /* 带白的淡绿，别那么艳 */
+  border-color: rgba(186, 234, 208, 0.72) !important;
+  background-color: rgba(186, 234, 208, 0.05) !important;
+  text-shadow: 0 0 8px rgba(186, 234, 208, 0.22) !important;
+}
+/* 黄按钮不染白，走琥珀 */
+.kbd-focus.btn-primary {
+  color: rgba(248, 206, 142, 0.98) !important;
+  border-color: rgba(240, 196, 130, 0.85) !important;
+  background-color: rgba(232, 171, 84, 0.06) !important;
+  text-shadow: 0 0 10px rgba(232, 171, 84, 0.32) !important;
+}
+/* 纯文字按钮没有底和边，只亮字 */
+.kbd-focus.btn-link { background: none !important; }
+
+.kbd-dim { opacity: 0.45; }
+
+/* 按下：按钮自己那一圈「亮一下」，用内阴影实现——还在框里，不往外套圈。
+   不用 border-color 动画：选中态那条 border-color 带 !important，动画会被它压死。 */
+@keyframes kbdPress {
+  0% { box-shadow: inset 0 0 0 1px rgba(242, 247, 243, 0.9), inset 0 0 16px rgba(238, 246, 240, 0.26); }
+}
+.kbd-press { animation: kbdPress 0.3s ease-out; }
+
+/* 黄按钮按下闪黄（跟它的琥珀主色对上），不要白圈 */
+@keyframes kbdPressAmber {
+  0% { box-shadow: inset 0 0 0 1px rgba(250, 208, 144, 0.95), inset 0 0 16px rgba(232, 171, 84, 0.34); }
+}
+.kbd-press.btn-primary { animation: kbdPressAmber 0.3s ease-out; }
+
+/* 纯文字按钮（重新拍摄 / 再放一只 / 打开图谱）没有边框，按下时只让字闪一下 */
+@keyframes kbdPressText {
+  0% { text-shadow: 0 0 12px rgba(238, 246, 240, 0.6); }
+}
+.kbd-press.btn-link { animation: kbdPressText 0.3s ease-out; }

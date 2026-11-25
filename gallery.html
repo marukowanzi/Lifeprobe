@@ -9,6 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23070a08'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%238ceab4' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23e8ab54'/%3E%3C/svg%3E" />
 <link rel="stylesheet" href="./css/app.css" />
 <link rel="stylesheet" href="./css/gallery.css" />
+<link rel="stylesheet" href="./css/place-cocoon.css" />
 <script type="importmap">
 {
   "imports": {
@@ -18,7 +19,7 @@
 }
 </script>
 </head>
-<body>
+<body class="gallery">
 <div id="app" data-screen="garden">
 
   <!-- 背景层 -->
@@ -35,7 +36,6 @@
       <span class="mark-text">LIFE PROBE<i>/ 生命图谱</i></span>
     </div>
     <div class="hud-right">
-      <span class="hud-step" id="hud-count">—</span>
       <span class="hud-title">只读</span>
     </div>
   </header>
@@ -44,27 +44,22 @@
     <section class="screen is-active" data-screen="garden">
       <div class="garden-fallback"></div>
       <div class="garden-video-slot" id="garden-video-slot"></div>
+      <canvas class="garden-bg" id="garden-bg" aria-hidden="true"></canvas>
+      <!-- 选中标本时压暗背景，让被选中的那只跳出来 -->
+      <div class="garden-scrim" aria-hidden="true"></div>
       <canvas class="stage-canvas" id="cv-garden"></canvas>
+
+      <!-- 现场观察数据：文字照搬 02-ecology 原稿 -->
+      <section class="field-notes" aria-label="现场观察数据">
+        <section class="note uv"><h2>UV field / 灯诱条件</h2><p>灯诱光源：UV LED<br>峰值波长：365 nm<br>光照强度：120 lx<br>周边人工照明：道路灯、建筑照明</p></section>
+        <section class="note atmosphere"><h2>Atmosphere / 环境</h2><p>气温：13°C<br>相对湿度：78% RH<br>风速：1.8 m/s<br>降雨：0mm<br>云量：多云<br>月相：盈凸月</p></section>
+        <section class="note habitat"><h2>Habitat / 林缘生境</h2><p>周边植被：常绿乔木、灌木<br>周边生境：城市公园林缘</p><small>35.6812°N / 139.7671°E</small></section>
+      </section>
+
       <div class="labels" id="garden-labels"></div>
 
       <div class="pad overlay-top">
-        <div class="step-tag">数字生态空间</div>
-        <div class="garden-head">
-          <h2 class="headline xs">昆虫图谱</h2>
-          <div class="me-me">
-            <span class="me-name">只读浏览</span>
-            <span class="me-sub">静态站点</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="pad overlay-bottom">
-        <div class="garden-bar">
-          <div><i>标本</i><b id="g-all">0</b></div>
-          <div><i>更新</i><b id="g-updated">—</b></div>
-          <button class="btn btn-mini" id="btn-random" disabled>随便看一只</button>
-        </div>
-        <p class="hint-line tiny">点光点看档案 · 在手机上左右晃动不行，这里只有呼吸</p>
+        <div class="field-title">FIELD / ECOLOGY<span>夜间观察 · ENCOUNTER—001</span></div>
       </div>
 
       <!-- 空态 -->
@@ -78,21 +73,10 @@
         <p class="hint-line tiny" id="empty-detail"></p>
       </div>
 
-      <!-- 档案卡 -->
+      <!-- 档案卡：只留一个入口按钮，标本信息看头顶铭牌 -->
       <div class="sheet" id="sheet">
         <div class="sheet-grip"></div>
         <div class="sheet-body">
-          <h3 id="sheet-name">—</h3>
-          <div class="sheet-meta">
-            <div><i>物种</i><b id="sheet-species">—</b></div>
-            <div><i>收藏于</i><b id="sheet-date">—</b></div>
-            <div><i>收藏者</i><b id="sheet-owner">—</b></div>
-          </div>
-          <div class="sheet-meta sheet-meta-2">
-            <div><i>翼展</i><b id="sheet-span">—</b></div>
-            <div><i>体长</i><b id="sheet-len">—</b></div>
-            <div><i>点云</i><b id="sheet-points">—</b></div>
-          </div>
           <button class="btn btn-primary sheet-cta" id="btn-detail">查看标本</button>
         </div>
       </div>
@@ -100,18 +84,13 @@
   </main>
 
   <!-- 标本详情层 -->
-  <div class="modal detail-layer" id="detail-layer" role="dialog" aria-modal="true" aria-label="标本详情">
-    <canvas class="detail-canvas" id="cv-detail"></canvas>
-    <div class="detail-top">
-      <div class="step-tag">标本档案</div>
-      <h2 class="headline xs" id="detail-name">—</h2>
-      <p class="detail-meta" id="detail-meta">—</p>
-    </div>
-    <div class="detail-bottom">
-      <p class="hint-line tiny" id="detail-note">拖动可以转动标本</p>
-      <button class="btn btn-ghost" id="btn-close-detail">返回图谱</button>
-    </div>
-    <div class="detail-loading" id="detail-loading">载入中</div>
+  <div class="modal detail-layer" id="detail-layer" role="dialog" aria-modal="true" aria-label="标本详情" hidden>
+    <section class="screen is-active" data-screen="model">
+      <div class="pad overlay-bottom">
+        <button class="btn btn-primary" id="btn-close-detail">返回图谱</button>
+      </div>
+      <p class="detail-loading" id="detail-loading" role="status"></p>
+    </section>
   </div>
 
 </div>

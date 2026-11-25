@@ -1,0 +1,138 @@
+/* ============================================================
+   Life Cocoon 开始屏 — 移植自 LUMEN start-life-cocoon-v03
+   全屏铺满版（去掉原型里"模拟手机外壳"的圆角+描边+固定尺寸），
+   作用域限定 .cocoon-screen，不影响其他屏。
+   ============================================================ */
+
+@font-face {
+  font-family: Handwritten;
+  src: url('../assets/LaBelleAurore-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* 容器：全屏 */
+.screen.cocoon-screen {
+  align-items: stretch;
+  justify-content: center;
+  background: #101514;
+  color: #e0e6df;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+}
+.cocoon-screen * { box-sizing: border-box }
+
+/* 全屏舞台（不再模拟手机外壳） */
+.cocoon-screen .phone {
+  position: absolute; inset: 0;
+  background: #000;
+  overflow: hidden;
+}
+
+.cocoon-screen #viewer {
+  position: absolute; inset: 0;
+  background: #000;
+  touch-action: none; overflow: hidden;
+  cursor: grab; outline: none;
+  user-select: none; -webkit-user-select: none;
+}
+.cocoon-screen #viewer.dragging { cursor: grabbing }
+.cocoon-screen #viewer:focus-visible { box-shadow: inset 0 0 0 1px #8fa292; border-radius: inherit }
+
+.cocoon-screen #device {
+  position: absolute; left: 50%; top: 49.5%;
+  max-width: none; pointer-events: none;
+  transform-origin: center; will-change: transform;
+  visibility: hidden;
+}
+.cocoon-screen #device.ready { visibility: visible }
+
+.cocoon-screen #particles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+
+.cocoon-screen #loading {
+  position: absolute; top: 48%; left: 0; right: 0;
+  text-align: center; font-size: 12px; color: #748277;
+}
+.cocoon-screen #loading[hidden] { display: none }
+
+/* 手写标题：限宽居中，保留原 393 宽 viewBox 比例 */
+.cocoon-screen .invitation { position: absolute; top: 6.5%; left: 0; width: 100%; pointer-events: none }
+.cocoon-screen .invitation svg { display: block; width: min(460px, 74vw); margin: 0 auto; overflow: visible }
+.cocoon-screen .invitation text { font: 49px Handwritten, cursive; fill: #e2e8df; font-weight: 400; letter-spacing: -.5px }
+.cocoon-screen .ink { animation: inkCycle 24s linear infinite; animation-play-state: paused }
+.cocoon-screen .flourish {
+  fill: none; stroke: #b6c9bb; stroke-width: .65; stroke-linecap: round;
+  stroke-dasharray: 180; stroke-dashoffset: 180;
+  animation: penCycle 24s ease-in-out infinite; animation-play-state: paused;
+}
+.cocoon-screen .reveal { width: 0; animation: writeCycle 24s linear infinite; animation-play-state: paused }
+
+/* 诗句 + 启动按钮 */
+.cocoon-screen .welcome {
+  position: absolute; top: 77.2%; left: 50%; transform: translateX(-50%);
+  width: min(460px, 84vw); text-align: center; pointer-events: none;
+}
+/* 原版用的是 4.95cqw（相对 393 画布），这里按视口等比换算，不再是固定 14px */
+.cocoon-screen .poem { font-family: Handwritten, cursive; font-size: clamp(16px, 4.5vw, 30px); font-weight: 400; line-height: 1.3; margin: 0; color: #c4cfc5 }
+.cocoon-screen .poem span {
+  display: block;
+  clip-path: inset(0 100% 0 0);
+  animation: poemCycle 24s linear infinite; animation-play-state: paused;
+  transform: rotate(-.7deg);
+}
+.cocoon-screen .poem span:nth-child(2) { animation-name: poemCycle2; transform: rotate(.5deg) }
+.cocoon-screen .poem span:nth-child(3) { animation-name: poemCycle3; transform: rotate(-.4deg) }
+
+.cocoon-screen .phone.running .ink,
+.cocoon-screen .phone.running .reveal,
+.cocoon-screen .phone.running .flourish,
+.cocoon-screen .phone.running .poem span { animation-play-state: running }
+.cocoon-screen .phone.paused .ink,
+.cocoon-screen .phone.paused .reveal,
+.cocoon-screen .phone.paused .flourish,
+.cocoon-screen .phone.paused .poem span { animation-play-state: paused }
+
+.cocoon-screen #start {
+  display: flex; align-items: center; justify-content: center;
+  /* 与 03 采集屏的「按下拍照键」同一档尺寸 */
+  width: min(440px, 80vw); height: var(--btn-h); min-height: 0;
+  padding: 0 24px;
+  margin: 24px auto 0;
+  border: 1px solid #81998a7a; border-radius: 2px;
+  color: #d4ded7;
+  background: linear-gradient(110deg, #b2d4bc09, #b2d4bc02);
+  font-size: var(--btn-fs); letter-spacing: .18em;
+  font-family: inherit; cursor: pointer;
+  text-decoration: none; pointer-events: auto;
+  transition: background .3s, border-color .3s, box-shadow .3s;
+}
+.cocoon-screen #start:hover,
+.cocoon-screen #start:focus-visible { outline: none; border-color: #c0d4c3; background: #b2d4bc12; box-shadow: 0 0 18px #a6e2bc12 }
+.cocoon-screen #start:active { transform: translateY(1px) }
+
+.cocoon-screen .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap }
+
+/* 开始屏隐藏全局 HUD（LUMEN 原版此页无 HUD，保持画面纯净） */
+#app[data-screen="start"] .hud {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .45s ease, visibility .45s;
+}
+
+@keyframes writeCycle { 0%, 2% { width: 0 } 25%, 100% { width: 393px } }
+@keyframes penCycle { 0%, 22% { stroke-dashoffset: 180 } 30%, 100% { stroke-dashoffset: 0 } }
+@keyframes inkCycle { 0%, 1% { opacity: 0 } 3%, 84% { opacity: 1 } 97%, 100% { opacity: 0 } }
+@keyframes poemCycle { 0%, 10% { clip-path: inset(0 100% 0 0); opacity: 1 } 22%, 84% { clip-path: inset(0); opacity: 1 } 97%, 100% { clip-path: inset(0); opacity: 0 } }
+@keyframes poemCycle2 { 0%, 14% { clip-path: inset(0 100% 0 0); opacity: 1 } 27%, 84% { clip-path: inset(0); opacity: 1 } 97%, 100% { clip-path: inset(0); opacity: 0 } }
+@keyframes poemCycle3 { 0%, 19% { clip-path: inset(0 100% 0 0); opacity: 1 } 32%, 84% { clip-path: inset(0); opacity: 1 } 97%, 100% { clip-path: inset(0); opacity: 0 } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cocoon-screen .ink,
+  .cocoon-screen .reveal,
+  .cocoon-screen .flourish,
+  .cocoon-screen .poem span { animation: none !important; opacity: 1 }
+  .cocoon-screen .reveal { width: 393px }
+  .cocoon-screen .flourish { stroke-dashoffset: 0 }
+  .cocoon-screen .poem span { clip-path: none }
+}

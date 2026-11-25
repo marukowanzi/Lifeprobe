@@ -121,8 +121,16 @@ def view_images(inspection_dir, limit=6):
     return [path for path in paths if path.is_file()][:limit]
 
 
-def build_text(brief, feedback=None, previous=None):
+def build_text(brief, feedback=None, previous=None, kind=""):
     blocks = ["附肢候选表（JSON）：", json.dumps(brief, ensure_ascii=False, indent=1)]
+    if kind == "winged":
+        blocks.append(
+            "\n先验结论：上游识别已判定这是有翅物种（kind=winged）。"
+            "请在候选簇和投影图里优先寻找宽而扁的翅膀簇，把它放进 wings；"
+            "确实找不到完整翅膀簇时才把 wings 留空，并在 notes 里说明翅膀几何未分出。")
+    elif kind == "ground":
+        blocks.append(
+            "\n先验结论：上游识别已判定这是无翅物种（kind=ground）。wings 应保持为空，不要硬找翅膀。")
     if feedback:
         blocks.append("\n上一轮方案的问题：" + feedback)
     if previous:
@@ -172,8 +180,13 @@ def _num(value, low, high, default):
     return float(np.clip(value, low, high))
 
 
-def _normalize_motion(raw, has_wings):
-    """把模型的动画意图规整到安全区间；缺字段用默认值，绝不越界。"""
+def _normalize_motion(raw, has_wings, kind=""):
+    """把模型的动画意图规整到安全区间；缺字段用默认值，绝不越界。
+
+    wing.present 以识别结论 kind 为准：identify 判 winged/ground 时不再让
+    绑骨模型独立重判「有没有翅」；只有 kind 为空（识别失败/跳过）才回落到
+    模型的几何判断，避免「识别说有翅、绑骨却说无翅」的结论打架。
+    """
     raw = raw if isinstance(raw, dict) else {}
     leg = raw.get("leg") if isinstance(raw.get("leg"), dict) else {}
     ant = raw.get("antenna") if isinstance(raw.get("antenna"), dict) else {}
@@ -182,6 +195,12 @@ def _normalize_motion(raw, has_wings):
     wing = raw.get("wing") if isinstance(raw.get("wing"), dict) else {}
     style = str(raw.get("style") or "idle").strip().lower()
     gait = str(leg.get("gait") or "tripod").strip().lower()
+    if kind == "winged":
+        wing_present = True
+    elif kind == "ground":
+        wing_present = False
+    else:
+        wing_present = bool(wing.get("present") or has_wings)
     return {
         "style": style if style in ("idle", "walk", "crawl") else "idle",
         "leg": {"hz": _num(leg.get("hz"), 0.3, 3.0, 1.15),
@@ -191,13 +210,13 @@ def _normalize_motion(raw, has_wings):
                     "amp_deg": _num(ant.get("amp_deg"), 2.0, 20.0, 8.0)},
         "abdomen": {"breath_hz": _num(abd.get("breath_hz"), 0.15, 1.5, 0.32)},
         "head": {"amp_deg": _num(head.get("amp_deg"), 1.0, 10.0, 3.5)},
-        "wing": {"present": bool(wing.get("present") or has_wings),
+        "wing": {"present": wing_present,
                  "hz": _num(wing.get("hz"), 5.0, 40.0, 18.0),
                  "amp_deg": _num(wing.get("amp_deg"), 5.0, 60.0, 25.0)},
     }
 
 
-def check(plan, brief):
+def check(plan, brief, kind=""):
     """二次校验：schema 与 id 合法性。只留合法部分，非法就抛错。"""
     if not isinstance(plan, dict):
         raise RuntimeError("方案不是 JSON 对象")
@@ -243,21 +262,21 @@ def check(plan, brief):
             "legs": groups("legs", 4, 8),
             "antennae": groups("antennae", 0, 4),
             "wings": wings,
-            "motion": _normalize_motion(plan.get("motion"), bool(wings)),
+            "motion": _normalize_motion(plan.get("motion"), bool(wings), kind),
             "confidence": confidence,
             "notes": str(plan.get("notes") or "")[:300]}
 
 
-def propose(brief, inspection_dir=None, feedback=None, previous=None, model=None):
+def propose(brief, inspection_dir=None, feedback=None, previous=None, model=None, kind=""):
     """要一份方案。返回 (plan, meta)；不合规时抛 RuntimeError（由上游回喂重试）。"""
     if not available():
         raise RuntimeError("缺少 TOKENHUB_API_KEY，绑定方案拿不到")
     model = model or (os.environ.get("RIG_MODEL") or DEFAULT_MODEL)
     timeout = int(os.environ.get("RIG_TIMEOUT") or 180)
     images = view_images(inspection_dir)
-    text = build_text(brief, feedback=feedback, previous=previous)
+    text = build_text(brief, feedback=feedback, previous=previous, kind=kind)
     raw, meta = _call(text, images, model, timeout)
-    plan = check(raw, brief)
+    plan = check(raw, brief, kind=kind)
     if plan["confidence"] < MIN_CONFIDENCE:
         raise RuntimeError(f"模型自评置信度 {plan['confidence']:.2f} 低于 {MIN_CONFIDENCE}，"
                            f"不采信（{plan['notes'][:80]}）")

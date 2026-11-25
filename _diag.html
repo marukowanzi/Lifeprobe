@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>camera playback diag</title></head>
+<body>
+<iframe id="main" src="./index.html" style="width:640px;height:1080px;border:0"></iframe>
+<div id="out" style="position:fixed;left:0;top:0;font:12px monospace;z-index:9">pending</div>
+<script>
+// 用 Chrome 的假摄像头 (--use-fake-device-for-media-stream) 走一遍真实的取景流程：
+// 进入 capture 屏 → 等流起来 → 读 #cam 的播放状态 → 按一次快门看是否真出图。
+var out = document.getElementById('out');
+var f = document.getElementById('main');
+
+f.onload = function () {
+  setTimeout(function () {
+    var d = f.contentDocument, w = f.contentWindow;
+
+    // 走真实入口：点「已放入」按钮 => go('capture') => startCamera()
+    var placed = d.querySelector('[data-action="placed"]');
+    if (!placed) { out.textContent = 'FAIL 没找到 placed 按钮'; return; }
+    placed.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true }));
+
+    setTimeout(function () {
+      var cam = d.getElementById('cam');
+      var vf = d.getElementById('viewfinder');
+      var lines = [];
+      lines.push('screen=' + (d.getElementById('app') || {}).dataset.screen);
+      lines.push('hint=' + (d.getElementById('upload-hint') || {}).textContent);
+      lines.push('diag=' + (vf ? vf.dataset.camDiag : 'none'));
+      lines.push('videoWidth=' + cam.videoWidth + ' videoHeight=' + cam.videoHeight);
+      lines.push('paused=' + cam.paused + ' readyState=' + cam.readyState + ' srcObject=' + (cam.srcObject ? 'yes' : 'no'));
+      if (w.__camDiag) lines.push('api=' + w.__camDiag().text);
+
+      // 有画面就按一次快门，验证真实画布能出图
+      var btn = d.getElementById('btn-shoot');
+      btn.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true }));
+
+      setTimeout(function () {
+        var img = d.getElementById('vf-photo');
+        var src = img ? (img.getAttribute('src') || '') : '';
+        lines.push('photo=' + (img && img.hidden === false ? 'shown' : 'none') + ' bytes=' + src.length);
+        // 解码出来的图必须正好 1024×1024，且不是整张纯色（纯色说明只拍到黑/白）
+        var probe = new w.Image();
+        probe.onload = function () {
+          var c = d.createElement('canvas');
+          c.width = probe.naturalWidth; c.height = probe.naturalHeight;
+          var g = c.getContext('2d');
+          g.drawImage(probe, 0, 0);
+          var px = g.getImageData(0, 0, c.width, c.height).data, first = null, varied = false;
+          for (var i = 0; i < px.length; i += 4 * 97) {
+            var key = px[i] + ',' + px[i + 1] + ',' + px[i + 2];
+            if (first === null) first = key; else if (key !== first) { varied = true; break; }
+          }
+          lines.push('decoded=' + probe.naturalWidth + 'x' + probe.naturalHeight);
+          lines.push('画面有内容=' + (varied ? 'yes' : 'no'));
+          out.textContent = lines.join(' | ');
+        };
+        probe.onerror = function () { lines.push('decoded=error'); out.textContent = lines.join(' | '); };
+        probe.src = src;
+      }, 1200);
+    }, 3000);
+  }, 1200);
+};
+</script>
+</body>
+</html>

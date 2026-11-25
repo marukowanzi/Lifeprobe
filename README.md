@@ -60,12 +60,12 @@ tar -xzf /tmp/gallery.tar.gz -C /var/www/life-probe   # 解压即站点
 | --- | --- | --- |
 | 真实生成 | 设了 `TENCENTCLOUD_SECRET_ID` / `TENCENTCLOUD_SECRET_KEY`（或 `TOKENHUB_API_KEY`） | 每次拍照都真的调混元 3D（腾讯云 API 直连），再本地绑定、导出点云 |
 | 真实生成（沿用 COS 密钥） | 只设了 `COS_SECRET_ID` / `COS_SECRET_KEY` | COS 与 ai3d 是同一套腾讯云密钥，缺 `TENCENTCLOUD_*` 时自动顶上 |
-| 回放 | 什么凭证都没有，或显式 `LIFE_MODE=replay` | 回放 `assets/jobs/replay.json`（上一次真实运行的事件与产物），界面照常走完 |
+| 回放 | 什么凭证都没有，或显式 `LIFE_MODE=replay` | 回放 `assets/jobs/replay.json`（上一次真实运行的事件与产物）；采集屏仍是真实相机，但照片不上传、不落 `work/`，观察盒 / 生成 / 放飞全部用预制输入与产物 |
 
 `start.command` 默认 `LIFE_MODE=live`：没有凭证会直接告诉你缺什么并退出，不会再悄悄进回放。
 本机若开着 Clash 之类指向 `127.0.0.1:10808` 的系统代理但代理没启动，调云端前会自动直连并在子进程里设 `NO_PROXY`。
 
-回放不是造假：产物就是上一次真实跑出来的同一份 GLB / PLY，日志也是那次的事件流，界面上会明说「回放上次真实运行」。凭证只从环境变量读，进子进程环境不落盘；服务器上用 `/etc/life-probe.env`（600 权限）。
+回放不是造假：产物就是上一次真实跑出来的同一份 GLB / PLY，日志也是那次的事件流，界面上会明说「回放上次真实运行」。回放是开发用的预制测试路径——拍照照常是真的（照片只在本机取景，不上传、不落盘），但生成流水线、扫描盒里浮现的标本、放飞屏都用预制输入（`assets/mock/beetle_capture.png`）与预制产物（`assets/models/`），不写 `work/<job>/`，反复跑不会攒测试垃圾。凭证只从环境变量读，进子进程环境不落盘；服务器上用 `/etc/life-probe.env`（600 权限）。
 
 抠图相关开关：
 
@@ -115,7 +115,6 @@ tar -xzf /tmp/gallery.tar.gz -C /var/www/life-probe   # 解压即站点
 6. **定位关节** — 两段式：`tools/autorig.py` 先按面积采样点云 → 剪影开运算分出躯干与附肢 → 每簇求中心线，得到一张「附肢候选表」；再交给 `tools/rig_plan.py` 里的视觉模型读候选表 + 六向投影，判断哪几条簇拼成同一条足、哪两条是触角、哪端是头。模型只做**选择**不写坐标，方案不合规或蒙皮失败会把报错回喂重试一轮；拿不到方案（无 Key / 置信度过低 / 两轮都不过）自动回落几何启发式
 7. **FK 蒙皮** — `rig_model.py`，最多两骨影响、关节父序、逆绑定矩阵
 8. **绑定验证** — `validate_rig.py`，含 15° 铰接变形测试
-9. **点云导出** — `export_pointcloud.py`，10 万点面积加权采样、荧光绿
 
 第 4 步换成自拍的真实照片也一样跑，只要照片够清晰、背景干净。
 
@@ -131,7 +130,6 @@ js/agent.js             工作流对接层：POST /api/forge + SSE 事件 + POST
 js/gallery.js           图谱端主控：读清单 → 画生态空间 → 看档案与模型
 js/catalog.js           图谱端数据层：探测 catalog.json、解析模型路径
 js/specimen.js          模型查看（生成端与图谱端共用）
-js/space.js             数字生态空间（生成端与图谱端共用）
 js/store.js             生成端本地草稿（localStorage）
 tools/bridge.py         静态托管 + /api/forge + SSE + /api/publish
 tools/publish.py        发布：瘦身 GLB → 写 dist/gallery/ → 登记 catalog.json
@@ -142,12 +140,12 @@ tools/rig_plan.py       视觉模型读候选表 + 六向投影，给出绑定�
 tools/cloud_gen.py      图生 3D 提交 / 查询 / 下载（复用官方网关与校验）
 tools/record_replay.py  把一次真实运行录成回放档
 tools/make_assets.py    生成占位模型的脚本
-insect-multiview-rig/   技能本体（脚本 + 参考文档，未改动）
+insect-multiview-rig/   技能本体（脚本 + 参考文档）
 assets/mock/            mock 拍摄照片（三轴原图）
 assets/models/          占位模型 + 最近一次真实成品
 assets/jobs/            回放档
 dist/gallery/           发布产物：catalog.json + models/，拷到服务器就是公网页
-work/                   每次运行的中间产物与交付物
+work/                   真实生成的中间产物与交付物（回放不落盘）
 ```
 
 ## 接口
@@ -158,7 +156,7 @@ work/                   每次运行的中间产物与交付物
 POST /api/forge
   { mock: true }                       用 assets/mock 的照片当三轴原图
   { frames: [{ axis:'X', dataUrl }] }  用真实拍到的三张图
-← { job, mode: 'live' | 'replay', mock, frames }
+← { job, mode: 'live' | 'replay', mock, frames, input }   // input 仅回放：预制照片路径
 
 POST /api/publish
   { job?, name?, owner?, species?, latin? }   不传 job 则取最近一次已交付的任务
@@ -166,7 +164,7 @@ POST /api/publish
 
 GET  /api/jobs/<job>/events      SSE：stage / log / progress / artifact / done / error
 GET  /api/jobs/<job>             断线重连用的状态快照
-GET  /api/health                 { ready, mode, skill }
+GET  /api/health                 { ready, mode, skill, input }   // 回放时前端用 input 代替实拍
 GET  /work/<job>/deliver/…       本次交付的 GLB / PLY
 ```
 

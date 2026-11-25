@@ -31,7 +31,7 @@ def main():
 
     moved = skipped = missing = 0
     for item in items:
-        for field in ("glb", "ply"):
+        for field in ("glb",):
             value = item.get(field) or ""
             if not value:
                 continue

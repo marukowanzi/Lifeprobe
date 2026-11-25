@@ -436,7 +436,7 @@ def generate(work, manifest_path, face_count=DEFAULT_FACE_COUNT, resume_job=None
         say(ev="log", msg=f"任务已提交 {job_id}", kind="ok")
 
     say(ev="log", msg="等待云端返回（通常 1–5 分钟）")
-    deadline, last = time.time() + max_poll, ""
+    deadline, started, last = time.time() + max_poll, time.time(), ""
     status = state.get("status", "SUBMITTED")
     while True:
         try:
@@ -459,6 +459,8 @@ def generate(work, manifest_path, face_count=DEFAULT_FACE_COUNT, resume_job=None
             gm.atomic_json(state_path, state)
             say(ev="pending", job_id=job_id, status=state["status"], msg="云端仍在生成，稍后自动续查")
             return {"status": "PENDING", "job_id": job_id}
+        # 每次轮询推一次进度（约 5 分钟爬到 95%），别让进度条停在起点像卡死
+        say(ev="cloud_progress", ratio=round(min(0.95, (time.time() - started) / 300), 3))
         time.sleep(poll_interval)
 
     report = {"job_id": job_id, "status": "DONE", "official_result": gm.redact(result)}

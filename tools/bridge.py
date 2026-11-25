@@ -27,13 +27,13 @@ GET  /api/health             { ready, mode, skill }
 """
 import argparse
 import base64
+import datetime
 import gzip
 import hmac
 import json
 import mimetypes
 import os
 import re
-import shutil
 import subprocess
 import sys
 import threading
@@ -62,7 +62,7 @@ REPLAY = ROOT / "assets" / "jobs" / "replay.json"
 MOCK = ROOT / "assets" / "mock" / "beetle_capture.png"
 AXES = ("X", "Y", "Z")
 # 这些后缀走 gzip 静态压缩：44 MB 的模型压到 7 MB，2 Mbps 带宽下差别很大
-GZIP_EXT = (".glb", ".ply", ".js", ".css", ".json")
+GZIP_EXT = (".glb", ".js", ".css", ".json")
 
 
 def gzip_static(path):
@@ -80,7 +80,6 @@ def gzip_static(path):
     return target
 
 mimetypes.add_type("model/gltf-binary", ".glb")
-mimetypes.add_type("application/octet-stream", ".ply")
 mimetypes.add_type("text/javascript", ".js")
 
 
@@ -93,6 +92,7 @@ class Job:
         self.subscribers = []
         self.state = "running"
         self.result = None
+        self.preview = None
         self.error = None
         self.progress = 0
         self.lock = threading.Lock()
@@ -120,7 +120,7 @@ class Job:
 
     def snapshot(self):
         return {"job": self.id, "state": self.state, "progress": self.progress,
-                "result": self.result, "error": self.error}
+                "result": self.result, "preview": self.preview, "error": self.error}
 
 
 JOBS = {}
@@ -137,16 +137,33 @@ def live_mode():
     return cloud_gen.has_credentials()
 
 
+def replay_input():
+    """回放专用的预制输入照片（相对 ROOT）。
+
+    回放包可以在 assets/jobs/replay.json 里写 "input": "assets/..." 指定；
+    没写就用 mock 那张，保证整轮演示不读相机、不落真实照片。
+    """
+    try:
+        meta = json.loads(REPLAY.read_text(encoding="utf-8"))
+        rel = str(meta.get("input") or "").strip()
+        if rel and (ROOT / rel).is_file():
+            return rel.replace(os.sep, "/")
+    except (OSError, json.JSONDecodeError):
+        pass
+    return "assets/mock/beetle_capture.png" if MOCK.is_file() else ""
+
+
 def _emit(job, data):
     if data.get("ev") == "progress":
         job.progress = int(data.get("p", job.progress))
+    if data.get("ev") == "preview":
+        job.preview = data
     if data.get("ev") == "done":
         work_url = f"work/{job.work.name}"
-        glb, ply = data["glb"], data["ply"]
+        glb = data["glb"]
         if not data.get("replay"):
             glb = glb if glb.startswith("work/") else f"{work_url}/{Path(glb).name}"
-            ply = ply if ply.startswith("work/") else f"{work_url}/{Path(ply).name}"
-        job.result = {**data, "glb": glb, "ply": ply}
+        job.result = {**data, "glb": glb}
         job.state = "done"
         data = job.result
     if data.get("ev") == "error":
@@ -197,6 +214,12 @@ def run_pipeline(job, frames=None, resume_job=None, pending_retries=4):
                 line = line.strip()
                 if not line:
                     continue
+                # 流水线日志落盘到本任务目录，识别失败这类静默降级也能事后追溯
+                try:
+                    with (job.work / "run.log").open("a", encoding="utf-8") as fh:
+                        fh.write(line + "\n")
+                except OSError:
+                    pass
                 if line.startswith("{"):
                     try:
                         data = json.loads(line)
@@ -238,86 +261,107 @@ def run_pipeline(job, frames=None, resume_job=None, pending_retries=4):
         return
 
 
-def _number(value):
-    """把 done.info 里的 "100,000" / "0.99 u" 拆回数字，发布时要用。"""
-    try:
-        return float(str(value).replace(",", "").split()[0])
-    except (AttributeError, TypeError, ValueError):
-        return 0.0
+def replay_sample(data, sample):
+    return data.get("samples", {}).get(sample) or data["done"]
 
 
-def _stage_deliver(job, glb, ply):
-    """回放产物也落一份到 work/<job>/deliver/，让「发布」和真实生成走同一条路。"""
-    out = {}
-    deliver = job.work / "deliver"
-    pairs = ((glb, "specimen_rigged.glb", "glb"),
-             (ply, "specimen_pointcloud.ply", "ply"))
-    for rel, name, key in pairs:
-        if not rel:
-            continue
-        src = Path(rel)
-        if not src.is_absolute():
-            src = ROOT / rel
-        if not src.is_file():
-            continue
-        try:
-            deliver.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(src, deliver / name)
-        except OSError:
-            continue
-        out[key] = f"work/{job.work.name}/deliver/{name}"
-    return out
+def _replay_size(info):
+    """回放铭牌的尺寸：识别给过厘米就直接用；只有模型单位时按体长/翼展比例换算。"""
+    record = info.get("record") or {}
+    wings = record.get("wingspan_cm")
+    body_cm = record.get("body_length_cm")
+
+    def unit(text):
+        m = re.search(r"([\d.]+)\s*u", str(text or ""))
+        return float(m.group(1)) if m else None
+
+    span_u, body_u = unit(info.get("wingspan")), unit(info.get("bodyLength"))
+
+    def cm_text(value):
+        if isinstance(value, list) and len(value) == 2:
+            return f"{value[0]:g}–{value[1]:g} cm"
+        if isinstance(value, (int, float)) and value > 0:
+            return f"{value:g} cm"
+        return ""
+
+    span_text = cm_text(wings)
+    body_text = cm_text(body_cm)
+    # 有翼展厘米就直接用，模型单位只是用来换算另一项，缺了也不丢厘米
+    if span_text:
+        k = ((wings[0] + wings[1]) / 2 / span_u) if (span_u and isinstance(wings, list)) else None
+        length = f"{body_u * k:.1f} cm" if (k and body_u) else body_text
+        return span_text, length or "—"
+    if body_text:
+        # 甲虫等按体长展示：足展换算误差大，体长更诚实也更直观
+        return body_text, body_text
+    # 旧数据没有厘米记录：只报模型单位，铭牌自己会滤掉
+    return info.get("wingspan") or "", info.get("bodyLength") or ""
 
 
-def _replay_report(job, info, staged):
-    """回放没有 report.json，用 done 里的 info 补一份，发布时尺寸字段才不会是「—」。"""
-    path = job.work / "report.json"
-    if path.is_file():
-        return
-    report = {
-        "glb": staged.get("glb", ""),
-        "ply": staged.get("ply", ""),
-        "joints": int(_number(info.get("joints"))),
-        "points": int(_number(info.get("points"))),
-        "selected_axis": info.get("selected_axis", "X"),
-        "chains": int(_number(info.get("chains"))),
-        "body_length_model_units": _number(info.get("bodyLength")),
-        "leg_span_model_units": _number(info.get("wingspan")),
-        "stages": ["replay"],
-        "notes": ["回放产物：数值来自上一次真实运行的 done 事件"],
-    }
-    try:
-        path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    except OSError:
-        pass
+def replay_catalog():
+    data = json.loads(REPLAY.read_text(encoding="utf-8"))
+    # 回放记录的生成时间：文件创建时间，采集时间缺失的样本按它写「发现时间」
+    stat = REPLAY.stat()
+    born = getattr(stat, "st_birthtime", None) or stat.st_mtime
+    generated_at = datetime.datetime.fromtimestamp(born).strftime("%Y-%m-%dT%H:%M:%SZ")
+    items = []
+    serial = {}     # 命名与 live 链路同规则：品种 + 序号（天牛1号）
+    for sample in ("ground", "winged"):
+        done = replay_sample(data, sample)
+        info = done["info"]
+        species = info["species"]
+        serial[species] = serial.get(species, 0) + 1
+        span, length = _replay_size(info)
+        items.append({**info, "id": f"replay-{sample}",
+                      "name": f"{species}{serial[species]}号",
+                      # 铭牌/档案卡读的是 dist 清单同款字段：date/span/len，
+                      # 回放数据里叫 captured_at / wingspan / bodyLength，这里对齐
+                      "date": info.get("captured_at") or generated_at,
+                      "span": span, "len": length,
+                      "glb": done["glb"], "cutout": done["cutout"], "demo": True})
+    return {"items": items}
 
 
-def run_replay(job):
+def run_replay(job, sample="ground"):
     if not REPLAY.is_file():
         _emit(job, {"ev": "error", "msg": "既没有云端凭证，也没有可回放的运行记录"})
         return
     data = json.loads(REPLAY.read_text(encoding="utf-8"))
+    done = replay_sample(data, sample)
+    info = dict(done.get("info", {}))
+    info.setdefault("kind", data.get("kind") or "ground")
+    cutout = done.get("cutout") or replay_input()
+    preview = {"ev": "preview", "cutout": cutout, "kind": info["kind"],
+               "display_layout": info.get("display_layout")}
     reason = "指定了 LIFE_MODE=replay" if MODE == "replay" else "未检测到云端凭证"
-    _emit(job, {"ev": "log", "msg": f"{reason}，回放上一次真实运行（同一技能、同一份产物）", "kind": "hi"})
+    _emit(job, {"ev": "log", "msg": f"{reason}，回放上一次真实运行（预制输入 + 同一份产物）", "kind": "hi"})
     previous = 0
-    for item in data.get("events", []):
+    events = data.get("events", [])
+    if sample == "winged":
+        events = [{"t": 850 * i, "data": {"ev": "stage", "id": key, "state": state}}
+                  for i, (key, state) in enumerate(
+                      (("cutout", "start"), ("prepare", "done"), ("generate", "start"), ("generate", "done")), 1)]
+    preview_sent = False
+    for item in events:
         payload = item.get("data", {})
-        # 回放档里也录了 done，但产物路径要重写成 work/<job>/deliver/ 之后才发，
-        # 所以这里跳过，统一放到末尾（否则前端会拿着旧路径去发布，文件还没就位）
         if payload.get("ev") in ("done", "error"):
             continue
         delay = min(1.5, max(0.0, (item.get("t", 0) - previous) / 1000.0 * 0.5))
         previous = item.get("t", previous)
         time.sleep(delay)
         _emit(job, payload)
-    done = data.get("done", {})
-    info = done.get("info", {})
-    staged = _stage_deliver(job, done.get("glb"), done.get("ply"))
-    _replay_report(job, info, staged)
+        if payload.get("id") == "prepare" and payload.get("state") == "done":
+            _emit(job, preview)
+            preview_sent = True
+        if payload.get("id") == "generate" and payload.get("state") == "done":
+            # 实体模型已就绪：给前端一个「提前显影」信号（显影素材是上面 preview 的抠图）
+            _emit(job, {"ev": "artifact", "kind": "glb", "path": done.get("glb")})
+    if not preview_sent:
+        _emit(job, preview)
     _emit(job, {"ev": "done",
-                "glb": staged.get("glb") or done.get("glb"),
-                "ply": staged.get("ply") or done.get("ply"),
-                "info": info, "replay": True})
+                "glb": done.get("glb"),
+                "info": info, "replay": True,
+                "cutout": cutout, "input": cutout})
 
 
 def run_publish(body):
@@ -353,6 +397,20 @@ class Handler(SimpleHTTPRequestHandler):
 
     def log_message(self, fmt, *args):  # 静音访问日志
         return
+
+    def end_headers(self):
+        """源码类文件一律不走缓存。
+
+        SimpleHTTPRequestHandler 只发 Last-Modified，浏览器会按「距上次修改的
+        10%」做启发式缓存：改完 js/css 刷新一下还是旧的，页面上看着像改动没生效。
+        模型（.glb）保持长缓存，它们带 ?v= 版本号。
+        """
+        buf = b"".join(getattr(self, "_headers_buffer", None) or [])
+        if b"Cache-Control" not in buf:
+            path = urlparse(self.path).path.lower()
+            if path in ("", "/") or path.endswith((".html", ".js", ".css", ".json", ".map")):
+                self.send_header("Cache-Control", "no-store, must-revalidate")
+        super().end_headers()
 
     def _json(self, code, payload):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -391,9 +449,9 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_header("Content-Type", mimetypes.guess_type(str(source))[0] or "application/octet-stream")
             self.send_header("Content-Encoding", "gzip")
             self.send_header("Content-Length", str(len(data)))
-            # 模型/点云动辄十几 MB，2M 带宽下每次重下太贵；给长缓存，
+            # 模型动辄十几 MB，2M 带宽下每次重下太贵；给长缓存，
             # 页面自身的 html/js 仍然 no-cache，改代码能立刻生效。
-            if clean.endswith((".glb", ".ply")):
+            if clean.endswith(".glb"):
                 self.send_header("Cache-Control", "public, max-age=604800")
                 try:
                     stamp = int(source.stat().st_mtime)
@@ -410,13 +468,19 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         path = urlparse(self.path).path
+        # 回放图谱只是本地演示数据：live 模式下也提供，别让开着回放标签页的人看到空图谱
+        if path == "/api/replay-catalog" and REPLAY.is_file():
+            return self._json(200, replay_catalog())
         if path.startswith("/api/") and path != "/api/health" and not self._authorized():
             return self._json(401, {"error": "需要访问口令"})
         if path == "/api/health":
-            return self._json(200, {"ready": True, "mode": "live" if live_mode() else "replay",
+            live = live_mode()
+            return self._json(200, {"ready": True, "mode": "live" if live else "replay",
                                     "requested": MODE, "credentials": cloud_gen.credential_source(),
                                     "provider": cloud_gen.effective_provider(),
                                     "tier": cloud_gen.gen_tier(),
+                                    # 回放时前端直接用这张预制照片，不碰相机
+                                    "input": "" if live else replay_input(),
                                     "skill": "insect-multiview-rig", "mock": MOCK.is_file()})
         match = re.fullmatch(r"/api/jobs/([0-9a-zA-Z\-]+)", path)
         if match:
@@ -478,27 +542,77 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(400, {"error": "invalid json"})
 
         if path == "/api/publish":
+            # 回放演示不落图谱：产物只留在本机，不登记 catalog。
+            # 真正放飞（新 job、非 replay）才允许追加一条，图谱才会多一只。
+            job_id = str(body.get("job") or "")
+            job = JOBS.get(job_id)
+            if job and (job.result or {}).get("replay"):
+                return self._json(200, {"skipped": True, "replay": True,
+                                        "message": "回放演示不写入图谱"})
             try:
                 return self._json(200, run_publish(body))
             except Exception as exc:  # noqa: BLE001
                 return self._json(400, {"error": str(exc)})
 
+        live = live_mode()
         job_id = time.strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:6]
         job = Job(job_id, WORK / job_id)
-        job.work.mkdir(parents=True, exist_ok=True)
+        # 回放不建 work/<job>/：不存照片、不复制模型，跑完什么都不留
+        if live:
+            job.work.mkdir(parents=True, exist_ok=True)
+            _write_observation_context(job.work, body.get("capturedAt"))
         JOBS[job_id] = job
 
-        frames = _decode_frames(job, body.get("frames") or []) if body.get("frames") else None
-        use_mock = bool(body.get("mock")) or not frames
-        if use_mock and not MOCK.is_file():
+        # 只有真实生成才解码上传帧；回放一律走预制输入，用户的照片不经手
+        frames = _decode_frames(job, body.get("frames") or []) if (live and body.get("frames")) else None
+        use_mock = (not live) or bool(body.get("mock")) or not frames
+        if live and use_mock and not MOCK.is_file():
             return self._json(400, {"error": "缺少 mock 照片 assets/mock/beetle_capture.png"})
 
-        live = live_mode()
         target = run_pipeline if live else run_replay
-        args = (job, frames) if live else (job,)
+        sample = "winged" if body.get("sample") == "winged" else "ground"
+        args = (job, frames) if live else (job, sample)
         threading.Thread(target=_guard, args=(target, args, job), daemon=True).start()
         return self._json(200, {"job": job_id, "mode": "live" if live else "replay",
-                                "mock": use_mock, "frames": len(frames or [])})
+                                "mock": use_mock, "frames": len(frames or []),
+                                "input": "" if live else replay_input()})
+
+
+def _write_observation_context(work, captured_at=None):
+    """采集即落观察环境（observation_context.json），识别阶段只回填不编造。
+
+    - 观察编号随任务数递增（ENCOUNTER-001、002…）
+    - 观察日期/发现时间取拍照时刻（前端传来），没传就用建任务时刻
+    - 地点/坐标/方式/灯诱/气象/生境按观察站预设值（用户示例）"""
+    moment = datetime.datetime.now()
+    if captured_at:
+        try:
+            moment = datetime.datetime.fromisoformat(str(captured_at))
+        except ValueError:
+            pass
+    serial = len([p for p in WORK.iterdir() if p.is_dir()])
+    context = {
+        "encounter_id": f"ENCOUNTER-{serial:03d}",
+        "date": moment.strftime("%Y.%m.%d"),
+        "time": moment.strftime("%H:%M:%S"),
+        "place": "xxxh公园·林缘灯诱点",
+        "coords": "35.6812°N, 139.7671°E",
+        "method": "夜间灯诱观察",
+        "light_source": "UV LED",
+        "wavelength_nm": 365,
+        "illuminance_lx": 120,
+        "ambient_light": "道路灯、建筑照明",
+        "temperature_c": 13,
+        "humidity_rh": 78,
+        "wind_ms": 1.8,
+        "rain_mm": 0,
+        "cloud": "多云",
+        "moon_phase": "盈凸月",
+        "vegetation": "常绿乔木、灌木",
+        "habitat": "城市公园林缘",
+    }
+    (work / "observation_context.json").write_text(
+        json.dumps(context, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def _guard(fn, args, job):

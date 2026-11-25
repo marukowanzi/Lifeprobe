@@ -1,409 +1,864 @@
 {
- "events": [
-  {
-   "t": 420,
-   "data": {
-    "ev": "stage",
-    "id": "select",
-    "label": "三图筛选",
-    "state": "start"
-   }
-  },
-  {
-   "t": 940,
-   "data": {
-    "ev": "log",
-    "msg": "X 轴原图 · 904×680 · 前景 20.1% · source_alpha",
-    "kind": "ok"
-   }
-  },
-  {
-   "t": 1460,
-   "data": {
-    "ev": "log",
-    "msg": "Y 轴原图 · 904×680 · 前景 20.1% · source_alpha",
-    "kind": "ok"
-   }
-  },
-  {
-   "t": 1980,
-   "data": {
-    "ev": "log",
-    "msg": "Z 轴原图 · 904×680 · 前景 20.1% · source_alpha",
-    "kind": "ok"
-   }
-  },
-  {
-   "t": 2500,
-   "data": {
-    "ev": "log",
-    "msg": "选中 X 轴 · 写入 input_manifest.json",
-    "kind": "hi"
-   }
-  },
-  {
-   "t": 2920,
-   "data": {
-    "ev": "stage",
-    "id": "select",
-    "state": "done",
-    "detail": "X 轴可用"
-   }
-  },
-  {
-   "t": 3080,
-   "data": {
-    "ev": "progress",
-    "p": 8
-   }
-  },
-  {
-   "t": 3500,
-   "data": {
-    "ev": "stage",
-    "id": "cutout",
-    "label": "去背抠图",
-    "state": "start"
-   }
-  },
-  {
-   "t": 4020,
-   "data": {
-    "ev": "log",
-    "msg": "图像编辑服务未接入，改用技能内置本地抠图（source_alpha / 用户 mask / rembg）",
-    "kind": ""
-   }
-  },
-  {
-   "t": 4540,
-   "data": {
-    "ev": "log",
-    "msg": "抠图完成 unknown_cutout.png · 1024² · 320 KB",
-    "kind": "ok"
-   }
-  },
-  {
-   "t": 4700,
-   "data": {
-    "ev": "progress",
-    "p": 16
-   }
-  },
-  {
-   "t": 4900,
-   "data": {
-    "ev": "artifact",
-    "kind": "contact_sheet",
-    "path": "/Users/maruko/WorkBuddy/2026-11-14-12-27-55/work/e2e/prepared/contact_sheet.jpg"
-   }
-  },
-  {
-   "t": 5420,
-   "data": {
-    "ev": "log",
-    "msg": "质检提醒：前景包围框触及图像边缘，源图可能已截断触角或腿",
-    "kind": ""
-   }
-  },
-  {
-   "t": 5940,
-   "data": {
-    "ev": "log",
-    "msg": "抠图质检通过 · 透明底 RGBA，前景占比 10.7%，背景 alpha=0，尺寸 unknown_cutout.png",
-    "kind": "ok"
-   }
-  },
-  {
-   "t": 6360,
-   "data": {
-    "ev": "stage",
-    "id": "cutout",
-    "state": "done",
-    "detail": "透明底 PNG 就绪"
-   }
-  },
-  {
-   "t": 6520,
-   "data": {
-    "ev": "progress",
-    "p": 18
-   }
-  },
-  {
-   "t": 6940,
-   "data": {
-    "ev": "stage",
-    "id": "prepare",
-    "label": "生成输入校验",
-    "state": "start"
-   }
-  },
-  {
-   "t": 7460,
-   "data": {
-    "ev": "log",
-    "msg": "prepared_manifest.json 已批准 · views=[] · 单图输入",
-    "kind": "ok"
-   }
-  },
-  {
-   "t": 7980,
-   "data": {
-    "ev": "log",
-    "msg": "干跑校验通过 · 1024×1024 · base64 427 KB",
-    "kind": "ok"
-   }
-  },
-  {
-   "t": 8400,
-   "data": {
-    "ev": "stage",
-    "id": "prepare",
-    "state": "done",
-    "detail": "单图输入合规"
-   }
-  },
-  {
-   "t": 8560,
-   "data": {
-    "ev": "progress",
-    "p": 26
-   }
-  },
-  {
-   "t": 8980,
-   "data": {
-    "ev": "stage",
-    "id": "generate",
-    "label": "单图生成 3D",
-    "state": "start"
-   }
-  },
-  {
-   "t": 9500,
-   "data": {
-    "ev": "log",
-    "msg": "复用已下载的 GLB · 37749 KB",
-    "kind": "ok"
-   }
-  },
-  {
-   "t": 9920,
-   "data": {
-    "ev": "stage",
-    "id": "generate",
-    "state": "done",
-    "detail": "已有 GLB"
-   }
-  },
-  {
-   "t": 10080,
-   "data": {
-    "ev": "progress",
-    "p": 66
-   }
-  },
-  {
-   "t": 10500,
-   "data": {
-    "ev": "stage",
-    "id": "inspect",
-    "label": "解剖结构与投影",
-    "state": "start"
-   }
-  },
-  {
-   "t": 11020,
-   "data": {
-    "ev": "log",
-    "msg": "模型包围盒 1.10 × 0.83 × 0.29",
-    "kind": ""
-   }
-  },
-  {
-   "t": 11440,
-   "data": {
-    "ev": "stage",
-    "id": "inspect",
-    "state": "done",
-    "detail": "六向投影已生成"
-   }
-  },
-  {
-   "t": 11600,
-   "data": {
-    "ev": "progress",
-    "p": 72
-   }
-  },
-  {
-   "t": 12020,
-   "data": {
-    "ev": "stage",
-    "id": "rig",
-    "label": "定位关节与 FK 蒙皮",
-    "state": "start"
-   }
-  },
-  {
-   "t": 12540,
-   "data": {
-    "ev": "log",
-    "msg": "躯干 253,351 点 · 附肢 146,649 点 · XY 剪影 · 400² · 躯干 63%",
-    "kind": ""
-   }
-  },
-  {
-   "t": 13060,
-   "data": {
-    "ev": "log",
-    "msg": "自动定位 49 个关节 · 6 条足链 · 2 条触角链",
-    "kind": "ok"
-   }
-  },
-  {
-   "t": 13580,
-   "data": {
-    "ev": "log",
-    "msg": "蒙皮完成 · 顶点 119,713 · 三角面 200,000 · 最多 2 骨/顶点（髋/股/胫/跗按本次模型几何取段）",
-    "kind": "ok"
-   }
-  },
-  {
-   "t": 14000,
-   "data": {
-    "ev": "stage",
-    "id": "rig",
-    "state": "done",
-    "detail": "49 关节"
-   }
-  },
-  {
-   "t": 14160,
-   "data": {
-    "ev": "progress",
-    "p": 84
-   }
-  },
-  {
-   "t": 14580,
-   "data": {
-    "ev": "stage",
-    "id": "validate",
-    "label": "绑定验证",
-    "state": "start"
-   }
-  },
-  {
-   "t": 15100,
-   "data": {
-    "ev": "log",
-    "msg": "验证通过 · skin/JOINTS_0/WEIGHTS_0/逆绑定矩阵 · 15° 变形测试 ok",
-    "kind": "ok"
-   }
-  },
-  {
-   "t": 15520,
-   "data": {
-    "ev": "stage",
-    "id": "validate",
-    "state": "done",
-    "detail": "passed"
-   }
-  },
-  {
-   "t": 15680,
-   "data": {
-    "ev": "progress",
-    "p": 90
-   }
-  },
-  {
-   "t": 16100,
-   "data": {
-    "ev": "stage",
-    "id": "pointcloud",
-    "label": "导出点云",
-    "state": "start"
-   }
-  },
-  {
-   "t": 16620,
-   "data": {
-    "ev": "log",
-    "msg": "点云 100,000 pts · 面积加权表面采样 · 荧光绿 #39FF14",
-    "kind": "ok"
-   }
-  },
-  {
-   "t": 17040,
-   "data": {
-    "ev": "stage",
-    "id": "pointcloud",
-    "state": "done",
-    "detail": "100,000 pts"
-   }
-  },
-  {
-   "t": 17200,
-   "data": {
-    "ev": "progress",
-    "p": 99
-   }
-  },
-  {
-   "t": 17360,
-   "data": {
-    "ev": "progress",
-    "p": 100
-   }
-  },
-  {
-   "t": 17560,
-   "data": {
+  "events": [
+    {
+      "t": 420,
+      "data": {
+        "ev": "stage",
+        "id": "select",
+        "label": "三图筛选",
+        "state": "start"
+      }
+    },
+    {
+      "t": 940,
+      "data": {
+        "ev": "log",
+        "msg": "X 轴原图 · 904×680 · 前景 20.1% · source_alpha",
+        "kind": "ok"
+      }
+    },
+    {
+      "t": 1460,
+      "data": {
+        "ev": "log",
+        "msg": "Y 轴原图 · 904×680 · 前景 20.1% · source_alpha",
+        "kind": "ok"
+      }
+    },
+    {
+      "t": 1980,
+      "data": {
+        "ev": "log",
+        "msg": "Z 轴原图 · 904×680 · 前景 20.1% · source_alpha",
+        "kind": "ok"
+      }
+    },
+    {
+      "t": 2500,
+      "data": {
+        "ev": "log",
+        "msg": "选中 X 轴 · 写入 input_manifest.json",
+        "kind": "hi"
+      }
+    },
+    {
+      "t": 2920,
+      "data": {
+        "ev": "stage",
+        "id": "select",
+        "state": "done",
+        "detail": "X 轴可用"
+      }
+    },
+    {
+      "t": 3080,
+      "data": {
+        "ev": "progress",
+        "p": 8
+      }
+    },
+    {
+      "t": 3500,
+      "data": {
+        "ev": "stage",
+        "id": "cutout",
+        "label": "去背抠图",
+        "state": "start"
+      }
+    },
+    {
+      "t": 4020,
+      "data": {
+        "ev": "log",
+        "msg": "图像编辑服务未接入，改用技能内置本地抠图（source_alpha / 用户 mask / rembg）",
+        "kind": ""
+      }
+    },
+    {
+      "t": 4540,
+      "data": {
+        "ev": "log",
+        "msg": "抠图完成 unknown_cutout.png · 1024² · 320 KB",
+        "kind": "ok"
+      }
+    },
+    {
+      "t": 4700,
+      "data": {
+        "ev": "progress",
+        "p": 16
+      }
+    },
+    {
+      "t": 4900,
+      "data": {
+        "ev": "artifact",
+        "kind": "contact_sheet",
+        "path": "/Users/maruko/WorkBuddy/2026-11-14-12-27-55/work/e2e/prepared/contact_sheet.jpg"
+      }
+    },
+    {
+      "t": 5420,
+      "data": {
+        "ev": "log",
+        "msg": "质检提醒：前景包围框触及图像边缘，源图可能已截断触角或腿",
+        "kind": ""
+      }
+    },
+    {
+      "t": 5940,
+      "data": {
+        "ev": "log",
+        "msg": "抠图质检通过 · 透明底 RGBA，前景占比 10.7%，背景 alpha=0，尺寸 unknown_cutout.png",
+        "kind": "ok"
+      }
+    },
+    {
+      "t": 6360,
+      "data": {
+        "ev": "stage",
+        "id": "cutout",
+        "state": "done",
+        "detail": "透明底 PNG 就绪"
+      }
+    },
+    {
+      "t": 6520,
+      "data": {
+        "ev": "progress",
+        "p": 18
+      }
+    },
+    {
+      "t": 6940,
+      "data": {
+        "ev": "stage",
+        "id": "prepare",
+        "label": "生成输入校验",
+        "state": "start"
+      }
+    },
+    {
+      "t": 7460,
+      "data": {
+        "ev": "log",
+        "msg": "prepared_manifest.json 已批准 · views=[] · 单图输入",
+        "kind": "ok"
+      }
+    },
+    {
+      "t": 7980,
+      "data": {
+        "ev": "log",
+        "msg": "干跑校验通过 · 1024×1024 · base64 427 KB",
+        "kind": "ok"
+      }
+    },
+    {
+      "t": 8400,
+      "data": {
+        "ev": "stage",
+        "id": "prepare",
+        "state": "done",
+        "detail": "单图输入合规"
+      }
+    },
+    {
+      "t": 8560,
+      "data": {
+        "ev": "progress",
+        "p": 26
+      }
+    },
+    {
+      "t": 8980,
+      "data": {
+        "ev": "stage",
+        "id": "generate",
+        "label": "单图生成 3D",
+        "state": "start"
+      }
+    },
+    {
+      "t": 9500,
+      "data": {
+        "ev": "log",
+        "msg": "复用已下载的 GLB · 37749 KB",
+        "kind": "ok"
+      }
+    },
+    {
+      "t": 9920,
+      "data": {
+        "ev": "stage",
+        "id": "generate",
+        "state": "done",
+        "detail": "已有 GLB"
+      }
+    },
+    {
+      "t": 10080,
+      "data": {
+        "ev": "progress",
+        "p": 66
+      }
+    },
+    {
+      "t": 10500,
+      "data": {
+        "ev": "stage",
+        "id": "inspect",
+        "label": "解剖结构与投影",
+        "state": "start"
+      }
+    },
+    {
+      "t": 11020,
+      "data": {
+        "ev": "log",
+        "msg": "模型包围盒 1.10 × 0.83 × 0.29",
+        "kind": ""
+      }
+    },
+    {
+      "t": 11440,
+      "data": {
+        "ev": "stage",
+        "id": "inspect",
+        "state": "done",
+        "detail": "六向投影已生成"
+      }
+    },
+    {
+      "t": 11600,
+      "data": {
+        "ev": "progress",
+        "p": 72
+      }
+    },
+    {
+      "t": 12020,
+      "data": {
+        "ev": "stage",
+        "id": "rig",
+        "label": "定位关节与 FK 蒙皮",
+        "state": "start"
+      }
+    },
+    {
+      "t": 12540,
+      "data": {
+        "ev": "log",
+        "msg": "躯干 253,351 点 · 附肢 146,649 点 · XY 剪影 · 400² · 躯干 63%",
+        "kind": ""
+      }
+    },
+    {
+      "t": 13060,
+      "data": {
+        "ev": "log",
+        "msg": "自动定位 49 个关节 · 6 条足链 · 2 条触角链",
+        "kind": "ok"
+      }
+    },
+    {
+      "t": 13580,
+      "data": {
+        "ev": "log",
+        "msg": "蒙皮完成 · 顶点 119,713 · 三角面 200,000 · 最多 2 骨/顶点（髋/股/胫/跗按本次模型几何取段）",
+        "kind": "ok"
+      }
+    },
+    {
+      "t": 14000,
+      "data": {
+        "ev": "stage",
+        "id": "rig",
+        "state": "done",
+        "detail": "49 关节"
+      }
+    },
+    {
+      "t": 14160,
+      "data": {
+        "ev": "progress",
+        "p": 84
+      }
+    },
+    {
+      "t": 14580,
+      "data": {
+        "ev": "stage",
+        "id": "validate",
+        "label": "绑定验证",
+        "state": "start"
+      }
+    },
+    {
+      "t": 15100,
+      "data": {
+        "ev": "log",
+        "msg": "验证通过 · skin/JOINTS_0/WEIGHTS_0/逆绑定矩阵 · 15° 变形测试 ok",
+        "kind": "ok"
+      }
+    },
+    {
+      "t": 15520,
+      "data": {
+        "ev": "stage",
+        "id": "validate",
+        "state": "done",
+        "detail": "passed"
+      }
+    },
+    {
+      "t": 15680,
+      "data": {
+        "ev": "progress",
+        "p": 90
+      }
+    },
+    {
+      "t": 16100,
+      "data": {
+        "ev": "stage",
+        "id": "pointcloud",
+        "label": "导出点云",
+        "state": "start"
+      }
+    },
+    {
+      "t": 16620,
+      "data": {
+        "ev": "log",
+        "msg": "点云 100,000 pts · 面积加权表面采样 · 荧光绿 #39FF14",
+        "kind": "ok"
+      }
+    },
+    {
+      "t": 17040,
+      "data": {
+        "ev": "stage",
+        "id": "pointcloud",
+        "state": "done",
+        "detail": "100,000 pts"
+      }
+    },
+    {
+      "t": 17200,
+      "data": {
+        "ev": "progress",
+        "p": 99
+      }
+    },
+    {
+      "t": 17360,
+      "data": {
+        "ev": "progress",
+        "p": 100
+      }
+    },
+    {
+      "t": 17560,
+      "data": {
+        "ev": "done",
+        "glb": "assets/models/beetle_rigged.glb",
+        "ply": "assets/models/beetle_pointcloud.ply",
+        "info": {
+          "joints": 49,
+          "points": "100,000",
+          "selected_axis": "X",
+          "wingspan": "0.99 u",
+          "bodyLength": "0.40 u",
+          "mass": "未称量",
+          "species": "天牛",
+          "latin": "Cerambycidae",
+          "chains": 8,
+          "captured_at": "2026-11-14T13:37:15Z",
+          "record": {
+            "name_zh": "天牛",
+            "scientific": "Cerambycidae",
+            "classification": [
+              "昆虫纲",
+              "鞘翅目",
+              "天牛科"
+            ],
+            "structures": [
+              "触角",
+              "前胸",
+              "闭合鞘翅"
+            ],
+            "encounter": {
+              "encounter_id": "ENCOUNTER-001",
+              "date": "2026.11.30",
+              "time": "20:12:08",
+              "place": "xxxh公园·林缘灯诱点",
+              "coords": "35.6812°N, 139.7671°E",
+              "method": "夜间灯诱观察",
+              "light_source": "UV LED",
+              "wavelength_nm": 365,
+              "illuminance_lx": 120,
+              "ambient_light": "道路灯、建筑照明",
+              "temperature_c": 13,
+              "humidity_rh": 78,
+              "wind_ms": 1.8,
+              "rain_mm": 0,
+              "cloud": "多云",
+              "moon_phase": "盈凸月",
+              "vegetation": "常绿乔木、灌木",
+              "habitat": "城市公园林缘"
+            }
+          },
+          "kind": "ground",
+          "display_layout": {
+            "kind": "ground",
+            "confidence": 1,
+            "head": [
+              0.525,
+              0.258
+            ],
+            "tail": [
+              0.532,
+              0.986
+            ],
+            "thorax": [
+              0.519,
+              0.376,
+              0.061,
+              0.086
+            ],
+            "abdomen": [
+              0.527,
+              0.729,
+              0.096,
+              0.269
+            ],
+            "legs": [
+              {
+                "side": "left",
+                "index": 1,
+                "confidence": 1,
+                "hip": [
+                  0.45354,
+                  0.375
+                ],
+                "knee": [
+                  0.33628,
+                  0.26324
+                ],
+                "foot": [
+                  0.21128,
+                  0.11912
+                ]
+              },
+              {
+                "side": "left",
+                "index": 2,
+                "confidence": 1,
+                "hip": [
+                  0.43695,
+                  0.46471
+                ],
+                "knee": [
+                  0.32854,
+                  0.52206
+                ],
+                "foot": [
+                  0.20354,
+                  0.60588
+                ]
+              },
+              {
+                "side": "left",
+                "index": 3,
+                "confidence": 1,
+                "hip": [
+                  0.43031,
+                  0.65882
+                ],
+                "knee": [
+                  0.33518,
+                  0.78676
+                ],
+                "foot": [
+                  0.23451,
+                  0.91618
+                ]
+              },
+              {
+                "side": "right",
+                "index": 1,
+                "confidence": 1,
+                "hip": [
+                  0.56748,
+                  0.38088
+                ],
+                "knee": [
+                  0.7146,
+                  0.31176
+                ],
+                "foot": [
+                  0.83518,
+                  0.20441
+                ]
+              },
+              {
+                "side": "right",
+                "index": 2,
+                "confidence": 1,
+                "hip": [
+                  0.59071,
+                  0.46471
+                ],
+                "knee": [
+                  0.72124,
+                  0.50147
+                ],
+                "foot": [
+                  0.85066,
+                  0.55441
+                ]
+              },
+              {
+                "side": "right",
+                "index": 3,
+                "confidence": 1,
+                "hip": [
+                  0.61173,
+                  0.65588
+                ],
+                "knee": [
+                  0.7135,
+                  0.76912
+                ],
+                "foot": [
+                  0.80642,
+                  0.87647
+                ]
+              }
+            ]
+          }
+        },
+        "replay": true,
+        "cutout": "assets/mock/beetle_capture.png"
+      }
+    },
+    {
+      "t": 18080,
+      "data": {
+        "ev": "log",
+        "msg": "成品：specimen_rigged.glb · specimen_pointcloud.ply · FK 49 关节 / 8 条附肢链",
+        "kind": "ok"
+      }
+    }
+  ],
+  "done": {
     "ev": "done",
     "glb": "assets/models/beetle_rigged.glb",
     "ply": "assets/models/beetle_pointcloud.ply",
     "info": {
-     "joints": 49,
-     "points": "100,000",
-     "selected_axis": "X",
-     "wingspan": "0.99 u",
-     "bodyLength": "0.40 u",
-     "mass": "未称量",
-     "species": "待鉴定",
-     "latin": "—",
-     "chains": 8,
-     "captured_at": "2026-11-14T13:37:15Z"
+      "joints": 49,
+      "points": "100,000",
+      "selected_axis": "X",
+      "wingspan": "0.99 u",
+      "bodyLength": "0.40 u",
+      "mass": "未称量",
+      "species": "天牛",
+      "latin": "Cerambycidae",
+      "chains": 8,
+      "captured_at": "2026-11-14T13:37:15Z",
+      "record": {
+        "name_zh": "天牛",
+        "scientific": "Cerambycidae",
+        "classification": [
+          "昆虫纲",
+          "鞘翅目",
+          "天牛科"
+        ],
+        "structures": [
+          "触角",
+          "前胸",
+          "闭合鞘翅"
+        ],
+        "encounter": {
+          "encounter_id": "ENCOUNTER-001",
+          "date": "2026.11.30",
+          "time": "20:12:08",
+          "place": "xxxh公园·林缘灯诱点",
+          "coords": "35.6812°N, 139.7671°E",
+          "method": "夜间灯诱观察",
+          "light_source": "UV LED",
+          "wavelength_nm": 365,
+          "illuminance_lx": 120,
+          "ambient_light": "道路灯、建筑照明",
+          "temperature_c": 13,
+          "humidity_rh": 78,
+          "wind_ms": 1.8,
+          "rain_mm": 0,
+          "cloud": "多云",
+          "moon_phase": "盈凸月",
+          "vegetation": "常绿乔木、灌木",
+          "habitat": "城市公园林缘"
+        },
+        "body_length_cm": [
+          3.5,
+          4.5
+        ]
+      },
+      "kind": "ground",
+      "display_layout": {
+        "kind": "ground",
+        "confidence": 1,
+        "head": [
+          0.525,
+          0.258
+        ],
+        "tail": [
+          0.532,
+          0.986
+        ],
+        "thorax": [
+          0.519,
+          0.376,
+          0.061,
+          0.086
+        ],
+        "abdomen": [
+          0.527,
+          0.729,
+          0.096,
+          0.269
+        ],
+        "legs": [
+          {
+            "side": "left",
+            "index": 1,
+            "confidence": 1,
+            "hip": [
+              0.45354,
+              0.375
+            ],
+            "knee": [
+              0.33628,
+              0.26324
+            ],
+            "foot": [
+              0.21128,
+              0.11912
+            ]
+          },
+          {
+            "side": "left",
+            "index": 2,
+            "confidence": 1,
+            "hip": [
+              0.43695,
+              0.46471
+            ],
+            "knee": [
+              0.32854,
+              0.52206
+            ],
+            "foot": [
+              0.20354,
+              0.60588
+            ]
+          },
+          {
+            "side": "left",
+            "index": 3,
+            "confidence": 1,
+            "hip": [
+              0.43031,
+              0.65882
+            ],
+            "knee": [
+              0.33518,
+              0.78676
+            ],
+            "foot": [
+              0.23451,
+              0.91618
+            ]
+          },
+          {
+            "side": "right",
+            "index": 1,
+            "confidence": 1,
+            "hip": [
+              0.56748,
+              0.38088
+            ],
+            "knee": [
+              0.7146,
+              0.31176
+            ],
+            "foot": [
+              0.83518,
+              0.20441
+            ]
+          },
+          {
+            "side": "right",
+            "index": 2,
+            "confidence": 1,
+            "hip": [
+              0.59071,
+              0.46471
+            ],
+            "knee": [
+              0.72124,
+              0.50147
+            ],
+            "foot": [
+              0.85066,
+              0.55441
+            ]
+          },
+          {
+            "side": "right",
+            "index": 3,
+            "confidence": 1,
+            "hip": [
+              0.61173,
+              0.65588
+            ],
+            "knee": [
+              0.7135,
+              0.76912
+            ],
+            "foot": [
+              0.80642,
+              0.87647
+            ]
+          }
+        ]
+      }
     },
-    "replay": true
-   }
+    "replay": true,
+    "cutout": "assets/mock/beetle_capture.png"
   },
-  {
-   "t": 18080,
-   "data": {
-    "ev": "log",
-    "msg": "成品：specimen_rigged.glb · specimen_pointcloud.ply · FK 49 关节 / 8 条附肢链",
-    "kind": "ok"
-   }
+  "kind": "ground",
+  "samples": {
+    "winged": {
+      "ev": "done",
+      "replay": true,
+      "glb": "assets/models/insect.glb",
+      "ply": "assets/models/insect.ply",
+      "cutout": "assets/mock/moth_cutout.png",
+      "info": {
+        "species": "月蛾",
+        "latin": "Actias luna",
+        "kind": "winged",
+        "display_layout": {
+          "kind": "winged",
+          "confidence": 1,
+          "head": [
+            0.54,
+            0.315
+          ],
+          "tail": [
+            0.38,
+            0.642
+          ],
+          "wing_roots": [
+            [
+              0.49,
+              0.337
+            ],
+            [
+              0.56,
+              0.365
+            ]
+          ],
+          "thorax": [
+            0.515,
+            0.363,
+            0.045,
+            0.054
+          ],
+          "abdomen": [
+            0.439,
+            0.51,
+            0.048,
+            0.136
+          ]
+        },
+        "record": {
+          "name_zh": "月蛾",
+          "scientific": "Actias luna",
+          "classification": [
+            "动物界",
+            "节肢动物门",
+            "昆虫纲",
+            "鳞翅目",
+            "天蚕蛾科",
+            "月蛾属"
+          ],
+          "confidence": 0.92,
+          "needs_review": false,
+          "features": [
+            "浅绿色翅膀",
+            "透明眼状斑",
+            "细长后翅尾突"
+          ],
+          "colors": [
+            "浅绿色",
+            "蓝绿色"
+          ],
+          "patterns": [
+            "四片翅膀具透明眼状斑",
+            "边缘带粉褐色或黄色色带"
+          ],
+          "structures": [
+            "前翅",
+            "后翅",
+            "头部",
+            "胸部",
+            "腹部",
+            "羽状触角",
+            "三对足"
+          ],
+          "wingspan_cm": [
+            7.5,
+            10.5
+          ],
+          "activity": "成虫主要在夜间活动",
+          "diet": "成虫不取食；幼虫取食植物叶片",
+          "lifecycle": [
+            "卵",
+            "幼虫",
+            "蛹",
+            "成虫"
+          ],
+          "behaviors": [
+            "具有趋光行为",
+            "成虫飞行能力较强",
+            "夜间活动"
+          ],
+          "notes": "月蛾的成虫没有功能性取食能力，主要依靠幼虫阶段积累的能量完成交配和繁殖。幼虫取食桦树、胡桃树、柿树和枫香树等叶片。",
+          "encounter": {
+            "encounter_id": "ENCOUNTER-001",
+            "date": "2026.11.30",
+            "time": "20:12:08",
+            "place": "xxxh公园·林缘灯诱点",
+            "coords": "35.6812°N, 139.7671°E",
+            "method": "夜间灯诱观察",
+            "light_source": "UV LED",
+            "wavelength_nm": 365,
+            "illuminance_lx": 120,
+            "ambient_light": "道路灯、建筑照明",
+            "temperature_c": 13,
+            "humidity_rh": 78,
+            "wind_ms": 1.8,
+            "rain_mm": 0,
+            "cloud": "多云",
+            "moon_phase": "盈凸月",
+            "vegetation": "常绿乔木、灌木",
+            "habitat": "城市公园林缘"
+          }
+        }
+      }
+    }
   }
- ],
- "done": {
-  "ev": "done",
-  "glb": "assets/models/beetle_rigged.glb",
-  "ply": "assets/models/beetle_pointcloud.ply",
-  "info": {
-   "joints": 49,
-   "points": "100,000",
-   "selected_axis": "X",
-   "wingspan": "0.99 u",
-   "bodyLength": "0.40 u",
-   "mass": "未称量",
-   "species": "待鉴定",
-   "latin": "—",
-   "chains": 8,
-   "captured_at": "2026-11-14T13:37:15Z"
-  },
-  "replay": true
- }
 }
