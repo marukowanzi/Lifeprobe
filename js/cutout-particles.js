@@ -1,5 +1,5 @@
 /**
- * 抠图 → 2.5D 粒子（所有出口共用的一份采样）
+ * 抠图 → 粒子（所有出口共用的一份采样）
  * ---------------------------------------------------------------
  * 上游给的是 work/<job>/incoming/X.png：一张带 alpha 的抠图。
  * 这里做三件事：
@@ -24,31 +24,86 @@ const easing = (value) => {
   return t * t * (3 - 2 * t);
 };
 
-function legBinding(leg, span, inside) {
+/** 腿的几何准备：吸附膝/足到虫体像素，拆成股节(hip→knee)/胫节(knee→foot)两段。 */
+function legGeom(leg, span, inside) {
   const radius = span * 0.068;
-  const visibleNear = ([x, y]) => [[0, 0], [-2, 0], [2, 0], [0, -2], [0, 2]]
-    .some(([dx, dy]) => inside(Math.round(x) + dx, Math.round(y) + dy));
-  if (!visibleNear(leg.knee) || !visibleNear(leg.foot)) return null;
-  const segments = [[leg.hip, leg.knee], [leg.knee, leg.foot]].map(([[x, y], [endX, endY]]) => {
+  // 程序量出的坐标允许有一点误差：先吸附到最近的虫体像素（半宽权重半径内）再判可见
+  const snap = ([x, y]) => {
+    if (inside(Math.round(x), Math.round(y))) return [x, y];
+    // 搜索半径要覆盖腿的弯折。腿很细，膝/足点常落在管状 alpha 之外；
+    // 之前取 0.5 倍半径（约 13px）会把偏移稍大的整条腿判废。
+    const reach = Math.max(4, Math.round(radius * 0.9));
+    let best = null;
+    let bestD = Infinity;
+    for (let dy = -reach; dy <= reach; dy++) {
+      for (let dx = -reach; dx <= reach; dx++) {
+        const px = Math.round(x) + dx;
+        const py = Math.round(y) + dy;
+        const dist = dx * dx + dy * dy;
+        if (dist < bestD && inside(px, py)) { bestD = dist; best = [px, py]; }
+      }
+    }
+    return best;
+  };
+  // 吸不住就沿 hip→目标方向回退，把伸到空白处的膝/足裁到真实腿长。
+  // 方向来自几何量测，即使末端偏出虫体，这条射线仍然穿过腿。
+  const trace = (hip, target) => {
+    const [hx, hy] = hip;
+    const dx = target[0] - hx, dy = target[1] - hy;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len, uy = dy / len;
+    for (let d = Math.round(len * 1.15); d >= 3; d -= 2) {
+      const px = Math.round(hx + ux * d), py = Math.round(hy + uy * d);
+      if (inside(px, py)) return [px, py];
+    }
+    return null;
+  };
+  const knee = snap(leg.knee) || trace(leg.hip, leg.knee);
+  const foot = snap(leg.foot) || trace(leg.hip, leg.foot);
+  if (!knee || !foot) return null;
+  const segs = [[leg.hip, knee], [knee, foot]].map(([[x, y], [endX, endY]]) => {
     const dx = endX - x, dy = endY - y;
     return { x, y, dx, dy, len: Math.hypot(dx, dy) };
   });
-  if (segments.some(s => s.len < 2)) return null;
-  const totalLength = segments[0].len + segments[1].len;
-  const sign = (leg.index + (leg.side === 'left' ? 0 : 1)) % 2 ? 1 : -1;
+  if (segs.some(s => s.len < 2)) return null;
+  return {
+    segs, radius, knee, foot, hip: leg.hip, side: leg.side, index: leg.index,
+    total: segs[0].len + segs[1].len,
+    sign: (leg.index + (leg.side === 'left' ? 0 : 1)) % 2 ? 1 : -1
+  };
+}
+
+/** 腿几何 → signed weight（crawl 用，保留原有整体摆动观感与 walking 判定）。 */
+function legWeight(geom) {
   return (x, y) => {
-    let nearest = radius, weight = 0, offset = 0;
-    for (const s of segments) {
+    let nearest = geom.radius, weight = 0, offset = 0;
+    for (const s of geom.segs) {
       const t = clamp01(((x - s.x) * s.dx + (y - s.y) * s.dy) / (s.len * s.len));
       const distance = Math.hypot(x - s.x - s.dx * t, y - s.y - s.dy * t);
       if (distance < nearest) {
         nearest = distance;
-        weight = easing((offset + t * s.len) / totalLength) * (1 - easing(distance / radius));
+        weight = easing((offset + t * s.len) / geom.total) * (1 - easing(distance / geom.radius));
       }
       offset += s.len;
     }
-    return weight * sign;
+    return weight * geom.sign;
   };
+}
+
+/** 找离 (x,y) 最近的腿段，返回 { legId, seg }（seg: 0=股节, 1=胫节），供分段刚性运动用。 */
+function nearestLeg(geoms, x, y) {
+  let best = null;
+  let bestD = Infinity;
+  for (let li = 0; li < geoms.length; li++) {
+    const g = geoms[li];
+    for (let si = 0; si < g.segs.length; si++) {
+      const s = g.segs[si];
+      const t = clamp01(((x - s.x) * s.dx + (y - s.y) * s.dy) / (s.len * s.len));
+      const d = Math.hypot(x - s.x - s.dx * t, y - s.y - s.dy * t);
+      if (d < g.radius && d < bestD) { bestD = d; best = { legId: li, seg: si }; }
+    }
+  }
+  return best;
 }
 
 /* ------------------------------------------------------------ 颜色小工具 */
@@ -193,12 +248,15 @@ export function sampleCutout(cut, opts = {}) {
   const cy = (minY + maxY) / 2;
   const span = Math.max(1, maxX - minX, maxY - minY) / 2;
   const layout = opts.layout || {};
-  const roots = layout.wing_roots?.map(([x]) => (x - cx) / span).sort((a, b) => a - b);
   const shellRegions = [layout.thorax, layout.abdomen].filter(Boolean);
   const inside = (x, y) => x >= 0 && y >= 0 && x < w && y < h && mask[y * w + x] === 1;
-  const legBindings = kind === 'ground' && opts.bindCrawl
-    ? (layout.legs || []).map(leg => legBinding(leg, span, inside)).filter(Boolean) : [];
+  const legGeoms = kind === 'ground' && opts.bindCrawl
+    ? (layout.legs || []).map(leg => legGeom(leg, span, inside)).filter(Boolean) : [];
+  const legBindings = legGeoms.map(legWeight);
   const strideWeights = legBindings.length ? new Float32Array(w * h) : null;
+  // 分段刚性：每个像素记录最近腿段（legId / 股节或胫节），供帧投影按关节角旋转
+  const legIdMap = legGeoms.length ? new Int8Array(w * h).fill(-1) : null;
+  const legSegMap = legGeoms.length ? new Int8Array(w * h).fill(-1) : null;
 
   let candidates = 0;
   for (let i = 0; i < mask.length; i++) candidates += mask[i];
@@ -231,6 +289,11 @@ export function sampleCutout(cut, opts = {}) {
           absolute += Math.abs(weight);
         }
         strideWeights[y * w + x] = signed / Math.max(1, absolute);
+        const hit = nearestLeg(legGeoms, x, y);
+        if (hit) {
+          legIdMap[y * w + x] = hit.legId;
+          legSegMap[y * w + x] = hit.seg;
+        }
       }
     }
   }
@@ -243,6 +306,8 @@ export function sampleCutout(cut, opts = {}) {
   const wingRoots = [];
   const flexibility = [];
   const crawl = [];
+  const legIds = [];
+  const legSegs = [];
   const parts = [];
   const edges = [];
   const borders = [];
@@ -333,6 +398,14 @@ export function sampleCutout(cut, opts = {}) {
 
   const PROBE = 3; // 边缘散粒的邻域半径
   const coreX = layout.head && layout.tail ? (layout.head[0] + layout.tail[0]) / 2 : cx;
+
+  // 身体半宽（数据驱动）：优先用胸/腹椭圆（rig 已换算成像素），缺则兜底。
+  // 翅膀铰点取身体边缘，不再信任可能偏外的 wing_roots（猫头鹰蛾的 0.25/0.75 就偏外）。
+  const bodyHalfPx = Math.max(
+    layout.thorax ? layout.thorax[2] : 0,
+    layout.abdomen ? layout.abdomen[2] : 0
+  );
+  const bodyHalfN = Math.max(0.04, Math.min(0.45, bodyHalfPx / span)) || 0.08;
   const groundShells = shellRegions.length ? shellRegions
     : [[cx + bx * span, cy - by * span, brx * span, bry * span]];
   if (kind === 'ground' && opts.artistic && layout.head && layout.thorax) {
@@ -353,13 +426,24 @@ export function sampleCutout(cut, opts = {}) {
     const nx = (xx - cx) / span;
     const ny = (cy - yy) / span;
 
+    // 身体轴 / 铰点：铰点在身体边缘（数据驱动），翅膜从边缘向外长，
+    // 不再把整段翅膜按 wing_roots 切成两半、绕错误轴卷折。
     const torsoX = layout.head && layout.tail ? (layout.head[0] + layout.tail[0]) / 2 : cx;
-    const left = xx < torsoX;
-    const root = roots?.[left ? 0 : 1] ?? (left ? -0.045 : 0.045);
-    const torsoY = layout.head && layout.tail
-      ? yy >= layout.head[1] && yy <= layout.tail[1]
-      : ny < 0.52 && ny > -0.60;
-    const torsoBlend = torsoY ? clamp01((0.16 - Math.abs(xx - torsoX) / span) / 0.10) : 0;
+    const bodyAxisX = (torsoX - cx) / span;
+    const lateral = (xx - torsoX) / span;
+    const side = lateral >= 0 ? 1 : -1;
+    const root = bodyAxisX + side * bodyHalfN;
+    // 身体区域沿 y 也要羽化：head/tail 若是硬边界，尾部翅膜会在边界处
+    // 被整片标成翅膀卷起，与不动的身体之间裂开一道硬缝（宽翅蛾尾部尤其明显）。
+    const headY = layout.head ? layout.head[1] : cy - 0.52 * span;
+    const tailY = layout.tail ? layout.tail[1] : cy + 0.60 * span;
+    // 羽化带按身体半宽封顶：极短腹（head/tail 太近）或极窄身时，
+    // 两端羽化带不会互相吃掉身体区；无 thorax/abdomen 时退回相对尺度。
+    const feather = Math.max(6, Math.min(0.10 * span, Math.max(8, 1.5 * bodyHalfPx)));
+    const torsoY = easing((yy - (headY - feather)) / feather)
+      * easing(((tailY + feather) - yy) / feather);
+    const dist = Math.abs(lateral) / Math.max(bodyHalfN, 1e-3);
+    const torsoBlend = torsoY * (1 - easing((dist - 0.9) / 0.7));
 
     // 假厚度 + 解析法线（比查表便宜，也不会在边界抖）
     let nz, dzx, dzy;
@@ -494,7 +578,11 @@ export function sampleCutout(cut, opts = {}) {
 
     wingRoots.push(root);
     flexibility.push(flex);
-    if (strideWeights) crawl.push(strideWeights[yy * w + xx]);
+    if (strideWeights) {
+      crawl.push(strideWeights[yy * w + xx]);
+      legIds.push(legIdMap[yy * w + xx]);
+      legSegs.push(legSegMap[yy * w + xx]);
+    }
     if (isEdge) borders.push(nx + (rand() - 0.5) * 0.003, ny + (rand() - 0.5) * 0.003, nz + 0.01);
   };
 
@@ -534,6 +622,14 @@ export function sampleCutout(cut, opts = {}) {
     wingRoots: new Float32Array(wingRoots),
     flexibility: new Float32Array(flexibility),
     crawl: new Float32Array(crawl),
+    legIds: legIds.length ? new Int8Array(legIds) : null,
+    legSegs: legSegs.length ? new Int8Array(legSegs) : null,
+    legs: legGeoms.map(g => ({
+      side: g.side, index: g.index,
+      hip: [(g.hip[0] - cx) / span, (cy - g.hip[1]) / span],
+      knee: [(g.knee[0] - cx) / span, (cy - g.knee[1]) / span],
+      foot: [(g.foot[0] - cx) / span, (cy - g.foot[1]) / span]
+    })),
     parts: new Float32Array(parts),
     edges: new Float32Array(edges),
     borders: new Float32Array(borders)

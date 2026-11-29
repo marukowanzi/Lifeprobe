@@ -95,6 +95,28 @@ def ensure_network():
         os.environ["no_proxy"] = "*"
 
 
+# 轮询时连续几次网络失败才转成 pending（交给 bridge 自动续查），而不是判任务失败
+NETWORK_RETRIES = int(os.environ.get("GEN_NETWORK_RETRIES") or 6)
+
+
+def _is_network_error(exc):
+    """这个失败算不算「网络抖动」——算的话重查就好，云端任务没死。
+
+    RuntimeError 是 _post 自己包的业务错误（HTTP 4xx/5xx、响应体带 error），
+    重试没意义；其余 OSError 系（SSL EOF、连接重置、读写超时）都按抖动处理。
+    """
+    if isinstance(exc, RuntimeError):
+        return False
+    try:
+        import requests
+
+        if isinstance(exc, requests.exceptions.RequestException):
+            return True
+    except ImportError:
+        pass
+    return isinstance(exc, OSError)
+
+
 def _session():
     """腾讯云接口用的 requests 会话；本机代理没开时直连。"""
     import requests
@@ -438,11 +460,30 @@ def generate(work, manifest_path, face_count=DEFAULT_FACE_COUNT, resume_job=None
     say(ev="log", msg="等待云端返回（通常 1–5 分钟）")
     deadline, started, last = time.time() + max_poll, time.time(), ""
     status = state.get("status", "SUBMITTED")
+    network_fails = 0
     while True:
         try:
             result = backend.query(job_id)
+            network_fails = 0
         except SystemExit:
             raise RuntimeError("云端查询返回错误，任务保留，可稍后用同一任务 ID 继续查询")
+        except Exception as exc:  # noqa: BLE001
+            # 轮询撞上网络抖动（SSL EOF / 连接被重置）不能judge任务失败：云端的任务还在跑。
+            # 之前一次 SSLEOFError 就让整条流水线报错退出，用户看到的是「生成到 32% 然后加载失败」。
+            if not _is_network_error(exc):
+                raise
+            network_fails += 1
+            if network_fails >= NETWORK_RETRIES:
+                state["status"] = "NETWORK"
+                gm.atomic_json(state_path, state)
+                say(ev="pending", job_id=job_id, status="NETWORK",
+                    msg=f"连续 {network_fails} 次查询失败（{type(exc).__name__}），稍后自动续查")
+                return {"status": "PENDING", "job_id": job_id}
+            wait = min(30, 3 * network_fails)
+            say(ev="log", msg=f"查询抖动（{type(exc).__name__}），{wait}s 后重查 "
+                              f"（{network_fails}/{NETWORK_RETRIES}）")
+            time.sleep(wait)
+            continue
         status = str(result.get("Status") or result.get("JobStatusCode") or "UNKNOWN").upper()
         code = {"1": "QUEUED", "2": "PROCESSING", "4": "FAIL", "5": "DONE",
                 "COMPLETED": "DONE", "FAILED": "FAIL", "QUEUED": "QUEUED",

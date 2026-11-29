@@ -29,6 +29,7 @@ let relScene = null;    // 07 发布：2.5D 粒子（抠图采样）
 let published = false;  // 本轮是否已发布成功
 let autoPublish = false; // 05 直接点「发布」：进 07 后立刻走发布流程
 let capturedAt = '';    // 拍照时刻：档案卡的观察日期/发现时间就用它
+let draftName = '';     // 本次标本的展示名（品种 · 序号），05 与 07 共用
 
 /** 本地时刻 → 「YYYY-MM-DDTHH:MM:SS」，给观察记录用 */
 function stampNow() {
@@ -37,25 +38,31 @@ function stampNow() {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
 }
 
+/** 「YYYY-MM-DDTHH:MM:SS」/「YYYY-MM-DD」→「YYYY.MM.DD HH:MM」，放归铭牌用 */
+function formatWhen(raw) {
+  const s = String(raw || '').trim();
+  const m = s.match(/^(\d{4})[-./](\d{2})[-./](\d{2})(?:[T ](\d{2}):(\d{2}))?/);
+  if (!m) return s || '—';
+  return `${m[1]}.${m[2]}.${m[3]}${m[4] ? ` ${m[4]}:${m[5]}` : ''}`;
+}
+
 /* 桥接模式：采集屏始终是真实相机；replay 时只有生成/扫描盒/放飞走预制输入，
    实拍的照片不上传、不落盘 */
 let devMode = 'live';
 let replayInput = '';
-let modeTask = null;
 
-function ensureMode() {
-  if (!modeTask) {
-    modeTask = probeMode().then((h) => {
-      if (h && h.mode === 'replay') {
-        devMode = 'replay';
-        replayInput = h.input || './assets/mock/beetle_capture.png';
-      } else {
-        devMode = 'live';
-      }
-      return devMode;
-    });
+async function ensureMode() {
+  // 每次都重新探测：bridge 重启切换 live/replay 后，开着的页面必须跟上。
+  // 之前结果被缓存在 modeTask 里永不更新，bridge 切成 live 后页面仍发
+  // mock:true，导致 live 流水线用 mock 照片跑、出来的永远是 mock 标本。
+  const h = await probeMode();
+  if (h && h.mode === 'replay') {
+    devMode = 'replay';
+    replayInput = h.input || './assets/mock/beetle_capture.png';
+  } else {
+    devMode = 'live';
   }
-  return modeTask;
+  return devMode;
 }
 
 /* ------------------------------------------------------------ 屏切换 */
@@ -581,6 +588,7 @@ async function runScan() {
 
   scanning = true;
   result = null;
+  draftName = '';
   go('scanning');
 
   const pct = $('#scan-pct');
@@ -593,12 +601,12 @@ async function runScan() {
   if (pct) pct.textContent = '0';
   if (state) state.textContent = 'agent 工作中';
   resetScanSteps();
-  if (title) title.textContent = '开始扫描';
+  if (title) title.textContent = '正在生成数字身影 ......';
   if (sub) sub.textContent = '透明观察盒';
   if (hint) hint.textContent = '射线正在采集昆虫与观察盒的表面';
   if (next) {
     next.disabled = true;
-    next.innerHTML = '扫描中<em>↗</em>';
+    next.innerHTML = '生成中<em>↗</em>';
     next.setAttribute('data-action', '');
   }
 
@@ -698,7 +706,14 @@ mountModelScreen(modelScreen);
 
 async function enterModel() {
   ensureForest($('#cv-forest'));
-  fillModelScreen(modelScreen, result?.info);
+  // 展示名（品种 · 序号）：05 标题与 07 铭牌共用；回放先把上一轮演示记录清掉，序号才从 001 起
+  let name = current?.name || '';
+  if (!name && result) {
+    if (result.info?.replay) store.dropDemoSpecimens();
+    draftName = draftName || autoName(result.info);
+    name = draftName;
+  }
+  fillModelScreen(modelScreen, result?.info, name);
   if (!result) return;
   try {
     if (!viewer) viewer = new SpecimenViewer($('#cv-model'));
@@ -748,10 +763,10 @@ function varietyOf(spec) {
 }
 
 function autoName(info) {
-  // 命名规则：品种 + 序号（同一品种在本地收藏里的第几只），如「绿尾大蚕蛾1号」
+  // 命名规则：品种 · 三位序号（同一品种在本地收藏里的第几只），如「天牛 · 001」
   const variety = varietyOf(info);
   const same = store.mine().filter((s) => varietyOf(s) === variety).length;
-  return `${variety}${same + 1}号`;
+  return `${variety} · ${String(same + 1).padStart(3, '0')}`;
 }
 
 /** 形态（winged/ground）：档案给了 kind 就直接用，没有才按分类词面推断 */
@@ -767,7 +782,8 @@ function confirmName() {
   // 回放 / 占位流程是演示：库里只留这一条，新的一轮覆盖上一轮，
   // 所以每次演示进来都是「品种1号」；真实生成的记录不受影响
   if (replay) store.dropDemoSpecimens();
-  const name = autoName(info);
+  const name = draftName || autoName(info);
+  draftName = '';
   current = store.add({
     name,
     replay,
@@ -787,13 +803,31 @@ function confirmName() {
 }
 
 /* ------------------------------------------------------------ 07 发布 */
+/** 07 放归页的三行铭牌：名字大一号，相遇时间 / 体长小一号 */
+function fillReleaseCard() {
+  const card = $('#rel-card');
+  if (!card) return;
+  const rec = (result?.info?.record) || {};
+  const cmText = (v) => (Array.isArray(v) && v.length === 2 ? `${v[0]}～${v[1]}cm`
+    : (typeof v === 'number' && v > 0 ? `${v}cm` : ''));
+  const size = cmText(rec.body_length_cm) || cmText(rec.wingspan_cm) || '';
+  const when = capturedAt || current?.date || rec.encounter?.date || '';
+  $('#rel-card-name').textContent = current?.name || '—';
+  $('#rel-card-when').textContent = when ? `相遇于：${formatWhen(when)}` : '相遇于：—';
+  const sizeEl = $('#rel-card-size');
+  sizeEl.textContent = size ? `体长：${size}` : '';
+  sizeEl.hidden = !size;
+  card.hidden = !current;
+}
+
 async function enterRelease() {
   ensureForest($('#cv-release-forest'));
   const btn = $('#btn-release');
   const open = $('#rel-open');
   const status = $('#rel-status');
-  $('#rel-title').textContent = current ? `${current.name} 已经准备好了` : '它已经准备好了';
-  btn.querySelector('span').textContent = published ? '去看图谱' : '发 布';
+  $('#rel-title').textContent = '让生命回归自然';
+  fillReleaseCard();
+  btn.querySelector('span').textContent = '确认放归';
   // 这一屏只留一个主按钮：状态行、打开图谱、再看看、再放一只都不出现
   open.classList.add('hidden');
   // 发布成功后保留「再放一只」：展台要能重新开始，不能只靠刷新
@@ -860,7 +894,7 @@ async function doRelease() {
   // 回放演示：只在本地演一遍，不写 catalog。图谱里只会多出「真的放飞」的那几只
   if (current.replay) {
     published = true;
-    btn.querySelector('span').textContent = '演示完成 · 去看图谱';
+    btn.querySelector('span').textContent = '确认放归';
     btn.disabled = false;
     $('#rel-again').classList.remove('hidden');
     return;
@@ -883,7 +917,7 @@ async function doRelease() {
     console.info('[publish]', out);
   } catch (e) {
     console.error(e);
-    btn.querySelector('span').textContent = '发 布';
+    btn.querySelector('span').textContent = '确认放归';
     btn.disabled = false;
     // 只有在出错时才把提示露出来，正常流程屏幕上不多一行字
     status.classList.remove('hidden');
@@ -897,6 +931,7 @@ function restart() {
   result = null;
   published = false;
   autoPublish = false;
+  draftName = '';
   shotCount = 0;
   shooting = false;
   capturedFrames = null;
@@ -909,7 +944,7 @@ function restart() {
   $('#rel-status').classList.add('hidden');
   $('#rel-open').classList.add('hidden');
   $('#rel-again').classList.add('hidden');
-  $('#btn-release').querySelector('span').textContent = '发 布';
+  $('#btn-release').querySelector('span').textContent = '确认放归';
   // 再放一只 = 把观察罩打开、放下一只，所以要回到 02 入罩，
   // 不是回到 01 的开场动画（那等于把整站重来一遍）。
   go('place');

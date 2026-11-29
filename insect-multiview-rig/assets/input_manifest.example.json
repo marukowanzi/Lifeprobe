@@ -1,8 +1,0 @@
-{
-  "candidates": [
-    {"axis": "X", "path": "/data/specimen/camera_x.jpg", "assessment": {"valid": true}},
-    {"axis": "Y", "path": "/data/specimen/camera_y.jpg"},
-    {"axis": "Z", "path": "/data/specimen/camera_z.jpg"}
-  ],
-  "selected_axis": "X"
-}

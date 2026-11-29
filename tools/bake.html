@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>bake frames</title>
+<style>body{background:#0d1117;color:#c9d4dd;font:12px/1.5 ui-monospace,monospace;margin:0;padding:12px}pre{white-space:pre-wrap}</style>
+</head>
+<body>
+<pre id="log"></pre>
+<script type="importmap">
+{
+  "imports": {
+    "three": "/lib-external/three/three.module.js",
+    "three/addons/": "/lib-external/three/addons/"
+  }
+}
+</script>
+<script type="module">
+/* 由 tools/bake_frames.py 用无头 Chrome 打开：读 /config → 跑正式 buildSprite → 逐帧回传。
+   这里刻意不重写渲染逻辑，直接 import 图谱端同一份模块，保证预烘焙帧与现场烘焙完全一致。 */
+const out = document.getElementById('log');
+const say = (m) => {
+  out.textContent += m + '\n';
+  fetch('/log', { method: 'POST', body: m }).catch(() => {});
+};
+
+async function main() {
+  const cfg = await (await fetch('/config', { cache: 'no-store' })).json();
+  say(`config kind=${cfg.kind} frameCount=${cfg.frameCount || 'auto'} cutout=${cfg.cutout}`);
+
+  const mod = await import('/js/garden-2d.js');
+  const t0 = performance.now();
+  const { frames, walking } = await mod.buildSprite(
+    cfg.cutout, cfg.kind, cfg.layout || {}, cfg.frameCount || undefined
+  );
+  say(`baked ${frames.length} frames · walking=${walking} · ${Math.round(performance.now() - t0)}ms`);
+  if (!frames.length) throw new Error('buildSprite 没有产出帧');
+
+  /* buildSprite 固定出 1024²，但图谱里一只标本实际只有 120~220px。
+     直接拿 1024 去降采样会让散粒糊成噪点、细腿断线（drawImage 默认低质量滤波）。
+     这里先按目标尺寸做一次高质量重采样：既比现场缩放清晰，文件也小一个量级。 */
+  const target = cfg.frameSize || 512;
+  const type = cfg.mime || 'image/jpeg';
+  const quality = cfg.quality || 0.9;
+  for (let i = 0; i < frames.length; i++) {
+    let src = frames[i];
+    if (target && target !== src.width) {
+      const scaled = document.createElement('canvas');
+      scaled.width = scaled.height = target;
+      const sctx = scaled.getContext('2d');
+      sctx.imageSmoothingEnabled = true;
+      sctx.imageSmoothingQuality = 'high';
+      sctx.drawImage(src, 0, 0, target, target);
+      src = scaled;
+    }
+    const url = src.toDataURL(type, quality);
+    const res = await fetch(`/frame?i=${i}`, { method: 'POST', body: url });
+    if (!res.ok) throw new Error(`frame ${i} → HTTP ${res.status}`);
+  }
+  say('done');
+  await fetch('/done', { method: 'POST' });
+}
+
+main().catch(async (err) => {
+  const text = (err && (err.stack || err.message)) || String(err);
+  say('error ' + text.split('\n')[0]);
+  await fetch('/error', { method: 'POST', body: text }).catch(() => {});
+});
+</script>
+</body>
+</html>

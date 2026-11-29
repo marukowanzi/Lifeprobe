@@ -31,7 +31,7 @@ if [ "$MODE" = "gallery" ]; then
     js/specimen.js js/species.js js/viewport.js
     js/model-screen.js js/forest-bg.js js/lightbox.js js/idle-preset.js
     assets/model-forest.png assets/lightbox/enclosure.bin
-    js/eco-insects.js js/ecology-bg.js js/catalog.js
+    js/ecology-bg.js js/catalog.js
     lib-external
   )
   if [ -d assets/media ]; then
@@ -46,6 +46,11 @@ if [ "$MODE" = "gallery" ]; then
     echo "    （catalog 里还有本地模型路径，一并打包）"
   else
     echo "    （模型全在 COS，只打包 catalog.json）"
+  fi
+  # 预烘焙帧同理：清单里还有 frames/ 相对路径，就说明帧没上 COS，得一起带走
+  if grep -q '"frames/' dist/gallery/catalog.json && [ -d dist/gallery/frames ]; then
+    MODEL_ARGS+=(-C "$PWD/dist/gallery" frames)
+    echo "    （catalog 里还有本地帧路径，一并打包 frames/）"
   fi
 
   tar --exclude='__pycache__' \

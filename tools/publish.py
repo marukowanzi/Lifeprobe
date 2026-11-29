@@ -75,14 +75,16 @@ def load_report(job):
 
 def source_files(job):
     deliver = job / "deliver"
-    glb = deliver / "specimen_rigged.glb"
-    if not glb.is_file():
-        alt = job / "insect_rigged_candidate.glb"
-        if alt.is_file():
-            glb = alt
-        else:
-            raise SystemExit(f"{job} 里没有 GLB 产物")
-    return glb
+    # 瘦身版优先：--prune 之后 work/ 里只留这份（原始 45MB 已清掉），
+    # 重新发布（改名、改参数）仍然能取值，不必重新生成。
+    for name in ("specimen_rigged.glb", "specimen_rigged.slim.glb"):
+        candidate = deliver / name
+        if candidate.is_file():
+            return candidate
+    alt = job / "insect_rigged_candidate.glb"
+    if alt.is_file():
+        return alt
+    raise SystemExit(f"{job} 里没有 GLB 产物")
 
 
 # ---------------------------------------------------------------- 位置
@@ -277,6 +279,11 @@ def main():
     cli.add_argument("--max-side", type=int, default=1024, help="贴图最长边，默认 1024")
     cli.add_argument("--quality", type=int, default=85, help="JPEG 质量，默认 85")
     cli.add_argument("--no-slim", action="store_true", help="跳过瘦身，直接拷原文件")
+    cli.add_argument("--bake", action="store_true",
+                     help="把抠图预烘焙成 canvas2D 帧（用本机 Chrome 跑一遍正式渲染），"
+                          "图谱端就不必现场采样粒子")
+    cli.add_argument("--prune", action="store_true",
+                     help="发布后把 work/ 里的原始大文件换成瘦身版（省硬盘，仍可改名重发）")
     cli.add_argument("--upload", action="store_true",
                      help="传到 COS，catalog 里写完整 URL（需要 COS_SECRET_ID/COS_SECRET_KEY/COS_BUCKET）")
     args = cli.parse_args()
@@ -293,7 +300,10 @@ def main():
     models.mkdir(parents=True, exist_ok=True)
 
     glb_dst = models / f"{job_id}.glb"
-    info = slim(glb_src, glb_dst, args.max_side, args.quality, not args.no_slim)
+    # 源已经是瘦身版时不再压一次：重复 JPEG 编码只会掉质量，不会更小
+    already_slim = glb_src.name.endswith(".slim.glb")
+    info = slim(glb_src, glb_dst, args.max_side, args.quality,
+                not (args.no_slim or already_slim))
 
     # 抠图：2.5D 粒子的唯一来源（04 扫描 / 07 放生 / 08 花园都用它）
     cut_dst = None
@@ -342,6 +352,27 @@ def main():
 
     span_text, len_text = real_size(job, report)
     species = args.species or report.get("species") or (previous or {}).get("species") or "待鉴定"
+    kind = report.get("kind") or (previous or {}).get("kind") or specimen_kind(job, species)
+    layout = report.get("display_layout") or (previous or {}).get("display_layout") or {}
+
+    # 预烘焙 canvas2D 帧：图谱端直接 drawImage，省掉浏览器里的粒子采样与像素累加。
+    # 复用 js/garden-2d.js 的 buildSprite（无头 Chrome 跑一遍），与现场烘焙同一份结果。
+    frames_ref = []
+    if args.bake:
+        if cut_dst and Path(cut_dst).is_file():
+            import bake_frames
+            frames_dir = out / "frames" / job_id
+            try:
+                produced = bake_frames.bake(cut_dst, kind, layout, 0, frames_dir)
+                frames_ref = [f"frames/{job_id}/{p.name}" for p in produced]
+                print(f"[publish] 预烘焙 {len(produced)} 帧 · {frames_dir}", file=sys.stderr)
+            except SystemExit as exc:
+                print(f"[publish] 预烘焙失败，图谱端将现场烘焙：{exc}", file=sys.stderr)
+            except Exception as exc:  # noqa: BLE001
+                print(f"[publish] 预烘焙异常，图谱端将现场烘焙：{exc}", file=sys.stderr)
+        else:
+            print("[publish] 没有抠图，跳过预烘焙", file=sys.stderr)
+
     item = {
         "id": job_id,
         "name": args.name or (previous or {}).get("name") or "未命名",
@@ -360,7 +391,10 @@ def main():
         "pos": pos,
         # 2.5D 粒子的来源（抠图）与形态分类：有翅扇翅 / 不飞爬行
         "cutout": cut_ref,
-        "kind": report.get("kind") or (previous or {}).get("kind") or specimen_kind(job, species),
+        "kind": kind,
+        # 预烘焙帧：清单相对路径，图谱端按 catalog base 解析；空数组则现场烘焙。
+        # 没带 --bake 时沿用上次的帧（改名重发不该重烤；抠图换了再带 --bake）
+        "frames": frames_ref or (previous or {}).get("frames") or [],
         # 头方向（模型本地坐标单位向量）：贴灯箱时把头转到朝上
         "head_axis": report.get("head_axis") or (previous or {}).get("head_axis"),
     }
@@ -370,6 +404,19 @@ def main():
 
     items = [it for it in items if it.get("id") != job_id]
     items.insert(0, item)
+
+    # 帧也传 COS：公网页只读清单 + 图片，模型和帧都走对象存储，不吃服务器带宽
+    if args.upload and frames_ref:
+        frame_paths = [out / rel for rel in frames_ref]
+        try:
+            uploaded_frames = cos.upload(frame_paths, prefix=f"frames/{job_id}/")
+        except cos.CosError as exc:
+            raise SystemExit(f"上传帧失败：{exc}")
+        frames_ref = [uploaded_frames.get(p.name, rel) for p, rel in zip(frame_paths, frames_ref)]
+        # 重烤后文件名不变，不加内容指纹会被 COS / CDN 的缓存挡在旧图上
+        frames_ref = [versioned(ref, p) for ref, p in zip(frames_ref, frame_paths)]
+        item["frames"] = frames_ref
+
     catalog["items"] = items
     catalog["version"] = CATALOG_VERSION
     import datetime
@@ -386,6 +433,27 @@ def main():
                                         cache_control="public, max-age=60").get(catalog_path.name, "")
         except cos.CosError as exc:
             raise SystemExit(f"上传 COS 失败：{exc}")
+
+    # 本地不必留原始件：45MB 里 99% 是 2048 PNG 贴图，公网用的只有瘦身版。
+    # 把瘦身版拷回 deliver/ 再删原始件，之后改名重发仍能取到源，硬盘省一个数量级。
+    if args.prune:
+        deliver = job / "deliver"
+        slim_copy = deliver / "specimen_rigged.slim.glb"
+        freed = 0.0
+        try:
+            if glb_dst.is_file():
+                shutil.copyfile(glb_dst, slim_copy)
+            for stale in (deliver / "specimen_rigged.glb",
+                          deliver / "specimen_rigged.glb.gz",
+                          job / "generation" / "generated.glb"):
+                if stale.is_file() and stale.name != slim_copy.name:
+                    freed += stale.stat().st_size
+                    stale.unlink()
+        except OSError as exc:
+            print(f"[publish] 清理失败：{exc}", file=sys.stderr)
+        if freed:
+            print(f"[publish] 清理原始件 {freed / 1048576:.1f} MB，保留 {slim_copy.name}",
+                  file=sys.stderr)
 
     result = {
         "item": item,

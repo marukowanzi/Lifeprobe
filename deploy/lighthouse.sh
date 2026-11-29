@@ -9,7 +9,7 @@
 #     bash deploy/lighthouse.sh '你的访问口令' [端口]
 #
 # 做的事：装系统依赖 → 建 .venv → 装 Python 依赖 → 写 systemd 服务 → 开机自启。
-# 建议镜像：Ubuntu 24.04（自带 Python 3.12，符合 SKILL.md 的 3.11–3.13 要求）。
+# 建议镜像：Ubuntu 24.04（自带 Python 3.12，符合 3.11–3.13 要求）。
 set -euo pipefail
 
 ACCESS_KEY="${1:-}"

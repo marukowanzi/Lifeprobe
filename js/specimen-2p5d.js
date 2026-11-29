@@ -48,7 +48,9 @@ const VERT_WINGED = /* glsl */`
   }
 `;
 
-/* 发布页的翅面沿用 01-specimen.html 的连续卷折、尾端摆动和稀疏拖尾。 */
+/* 发布页的翅面沿用 01-specimen.html 的连续卷折、尾端摆动和稀疏拖尾。
+   铰点 aWingRoot 由 cutout-particles.js 按身体半宽数据驱动（不再信任
+   可能偏外的 wing_roots），猫头鹰蛾这类宽翅不会被切成两半、绕错轴卷折。 */
 const VERT_RELEASE_WINGED = /* glsl */`
   attribute vec3 aColor;
   attribute float aSeed, aWing, aEdge, aWingRoot;
@@ -62,7 +64,8 @@ const VERT_RELEASE_WINGED = /* glsl */`
     float side = sign(p.x - aWingRoot);
     float span = abs(p.x - aWingRoot);
     float strength = 0.32 + 0.68 * (0.5 + 0.5 * sin(t * 0.63));
-    float outer = smoothstep(0.06, 0.95, span) * aWing;
+    // 翅根起步推迟：0.16 以内完全贴住身体面，避免翅根微抬在身体两侧露出细缝
+    float outer = smoothstep(0.16, 0.95, span) * aWing;
     float wave = sin(p.y * 4.2 + span * 3.4 - t * 1.2);
     float bend = (0.16 + sin(t * 0.74) * 0.18 + wave * strength * 0.74) * outer;
     bend += sin(p.y * 6.0 - t * 0.9) * strength * 0.24 * outer;

@@ -95,12 +95,12 @@ export function mountModelScreen(screen) {
   screen.insertAdjacentHTML('afterbegin', MARKUP);
 }
 
-export function fillModelScreen(screen, info) {
+export function fillModelScreen(screen, info, displayName) {
   const rec = (info && info.record) || {};
   const enc = rec.encounter || {};
 
   const nameEl = screen.querySelector('#m-name');
-  if (nameEl) nameEl.textContent = (rec.name_zh || (info && info.species)) || '待鉴定';
+  if (nameEl) nameEl.textContent = displayName || (rec.name_zh || (info && info.species)) || '待鉴定';
 
   const num = (v) => (v === null || v === undefined ? null : String(v).trim());
   const plain = (v) => (num(v) === null || num(v) === '' ? '—' : num(v));

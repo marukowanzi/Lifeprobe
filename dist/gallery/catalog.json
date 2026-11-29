@@ -1,247 +1,17 @@
 {
   "version": 1,
-  "updated": "2026-11-26T02:59:07",
+  "updated": "2026-11-30T00:23:46",
   "items": [
     {
-      "id": "20261126-025433-3aef8b",
-      "name": "未命名标本2号",
-      "owner": "11",
-      "species": "待鉴定",
-      "latin": "—",
-      "date": "2026-11-26",
-      "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261126-025433-3aef8b.glb?v=519811b98e",
-      "span": "1.00 u",
-      "len": "0.63 u",
-      "mass": "未称量",
-      "joints": 0,
-      "animation": {
-        "scope": "full"
-      },
-      "record": {
-        "name_zh": null,
-        "scientific": null,
-        "classification": [],
-        "confidence": null,
-        "needs_review": null,
-        "features": [],
-        "wingspan_cm": [],
-        "body_length_cm": [],
-        "colors": [],
-        "patterns": [],
-        "structures": [],
-        "special_features": null,
-        "activity": null,
-        "diet": null,
-        "lifecycle": [],
-        "reproduction": null,
-        "behaviors": [],
-        "lifespan": null,
-        "habitat_types": [],
-        "seasonality": null,
-        "habitat_relation": null,
-        "notes": null,
-        "encounter": {}
-      },
-      "display_layout": {},
-      "pos": {
-        "x": 0.408,
-        "y": -0.083,
-        "z": 0.415
-      },
-      "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261126-025433-3aef8b.png?v=27af17021b",
-      "kind": "ground",
-      "head_axis": [
-        0.0,
-        1.0,
-        0.0
-      ]
-    },
-    {
-      "id": "20261126-014632-a9cb65",
-      "name": "猫头鹰蛾1号",
-      "owner": "11",
-      "species": "猫头鹰蛾",
-      "latin": "Automeris io",
-      "date": "2026-11-26",
-      "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261126-014632-a9cb65.glb?v=2a4cf14d26",
-      "span": "5–7.5 cm",
-      "len": "3.9 cm",
-      "mass": "未称量",
-      "joints": 0,
-      "animation": {
-        "preset": "idle",
-        "wing": {
-          "present": true,
-          "count": 4,
-          "hz": 12.0,
-          "amp": 0.9
-        },
-        "leg": {
-          "hz": 0.9,
-          "amp": 0.8,
-          "gait": "tripod"
-        },
-        "antenna": {
-          "style": "feathery",
-          "hz": 1.5,
-          "amp": 1.0
-        },
-        "abdomen": {
-          "breath_hz": 0.25
-        },
-        "notes": "参数由分类/形态/行为规则推导，可在发布前覆盖",
-        "scope": "full"
-      },
-      "record": {
-        "name_zh": "猫头鹰蛾",
-        "scientific": "Automeris io",
-        "classification": [
-          "动物界",
-          "节肢动物门",
-          "昆虫纲",
-          "鳞翅目",
-          "天蚕蛾科",
-          "猫头鹰蛾属"
-        ],
-        "confidence": 0.95,
-        "needs_review": false,
-        "features": [
-          "前翅黄褐色带深色斑纹",
-          "后翅具大型眼状斑",
-          "眼斑中心黑色，外围黄橙环带",
-          "身体绒毛状"
-        ],
-        "wingspan_cm": [
-          5.0,
-          7.5
-        ],
-        "body_length_cm": [
-          2.5,
-          3.5
-        ],
-        "colors": [
-          "黄褐色",
-          "紫红色",
-          "黑色",
-          "橙黄色"
-        ],
-        "patterns": [
-          "后翅眼状斑",
-          "前翅不规则深色斑点",
-          "眼斑周围紫红色晕圈"
-        ],
-        "structures": [
-          "前翅",
-          "后翅",
-          "头部",
-          "胸部",
-          "腹部",
-          "羽状触角",
-          "三对足"
-        ],
-        "special_features": "待核实",
-        "activity": "成虫主要在夜间活动",
-        "diet": "成虫不取食；幼虫取食多种植物叶片",
-        "lifecycle": [
-          "卵",
-          "幼虫",
-          "蛹",
-          "成虫"
-        ],
-        "reproduction": "有性繁殖，雌蛾释放信息素吸引雄蛾",
-        "behaviors": [
-          "趋光行为",
-          "静止时展开后翅展示眼斑威慑天敌"
-        ],
-        "lifespan": "通常约一周",
-        "habitat_types": [
-          "林地",
-          "灌木丛",
-          "花园",
-          "城市公园"
-        ],
-        "seasonality": "一年一代或多代，依地区而定",
-        "habitat_relation": "幼虫取食多种阔叶植物；成虫趋光，常在灯下被发现",
-        "notes": "后翅眼斑是典型的防御机制，用于吓退捕食者。本种广泛分布于北美，是常见灯诱蛾类。",
-        "encounter": {
-          "encounter_id": "ENCOUNTER-012",
-          "date": "2026.11.26",
-          "time": "01:46:31",
-          "place": "xxxh公园·林缘灯诱点",
-          "coords": "35.6812°N, 139.7671°E",
-          "method": "夜间灯诱观察",
-          "light_source": "UV LED",
-          "wavelength_nm": 365,
-          "illuminance_lx": 120,
-          "ambient_light": "道路灯、建筑照明",
-          "temperature_c": 13,
-          "humidity_rh": 78,
-          "wind_ms": 1.8,
-          "rain_mm": 0,
-          "cloud": "多云",
-          "moon_phase": "盈凸月",
-          "vegetation": "常绿乔木、灌木",
-          "habitat": "城市公园林缘"
-        }
-      },
-      "display_layout": {
-        "kind": "winged",
-        "confidence": 0.98,
-        "head": [
-          0.5,
-          0.38
-        ],
-        "tail": [
-          0.5,
-          0.68
-        ],
-        "wing_roots": [
-          [
-            0.28,
-            0.45
-          ],
-          [
-            0.72,
-            0.45
-          ]
-        ],
-        "thorax": [
-          0.5,
-          0.5,
-          0.15,
-          0.1
-        ],
-        "abdomen": [
-          0.5,
-          0.65,
-          0.12,
-          0.08
-        ],
-        "legs": []
-      },
-      "pos": {
-        "x": 0.049,
-        "y": 0.248,
-        "z": -0.435
-      },
-      "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261126-014632-a9cb65.png?v=84f66ad5e8",
-      "kind": "winged",
-      "head_axis": [
-        0.0,
-        1.0,
-        0.0
-      ]
-    },
-    {
-      "id": "20261126-012436-990c4a",
-      "name": "拟步甲1号",
-      "owner": "11",
-      "species": "拟步甲",
-      "latin": "—",
-      "date": "2026-11-26",
-      "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261126-012436-990c4a.glb?v=95d40610eb",
-      "span": "1.8–2.4 cm",
-      "len": "1.8–2.4 cm",
+      "id": "20261130-001603-e8da7d",
+      "name": "皮蠹 · 001",
+      "owner": "未署名",
+      "species": "皮蠹",
+      "latin": "Dermestes maculatus",
+      "date": "2026-11-30",
+      "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261130-001603-e8da7d.glb?v=c79007abf8",
+      "span": "1–1.4 cm",
+      "len": "1–1.4 cm",
       "mass": "未称量",
       "joints": 0,
       "animation": {
@@ -269,73 +39,350 @@
         "scope": "full"
       },
       "record": {
-        "name_zh": "拟步甲",
-        "scientific": null,
+        "name_zh": "皮蠹",
+        "scientific": "Dermestes maculatus",
         "classification": [
           "动物界",
           "节肢动物门",
           "昆虫纲",
           "鞘翅目",
-          "拟步甲科"
+          "皮蠹科",
+          "皮蠹属"
         ],
         "confidence": 0.85,
-        "needs_review": true,
+        "needs_review": false,
         "features": [
-          "黑色鞘翅",
-          "体表粗糙",
-          "触角丝状",
-          "六足对称分布"
+          "椭圆形体",
+          "黑色与黄褐色相间",
+          "鞘翅上有黑色斑点"
         ],
         "wingspan_cm": [],
         "body_length_cm": [
-          1.8,
-          2.4
+          1.0,
+          1.4
         ],
         "colors": [
           "黑色",
-          "深灰褐色"
+          "黄褐色"
         ],
         "patterns": [
-          "鞘翅表面具细微刻点",
-          "无明显斑纹"
+          "鞘翅中部黄褐色带黑色斑点",
+          "前后部黑色"
         ],
         "structures": [
-          "鞘翅",
           "头部",
           "胸部",
           "腹部",
-          "丝状触角",
-          "三对足"
+          "鞘翅",
+          "六足",
+          "触角"
         ],
         "special_features": "待核实",
-        "activity": "成虫多在夜间活动",
-        "diet": "多为植食性或腐食性，部分种类取食枯叶或有机碎屑",
+        "activity": "成虫和幼虫均可活动，常见于干燥有机物环境",
+        "diet": "成虫取食干燥动物物质、皮毛、标本；幼虫取食类似物质及谷物",
         "lifecycle": [
           "卵",
           "幼虫",
           "蛹",
           "成虫"
         ],
-        "reproduction": "有性繁殖，雌虫产卵于土壤或腐殖质中",
+        "reproduction": "有性繁殖，雌虫产卵于食物源附近",
         "behaviors": [
-          "趋光行为",
-          "爬行缓慢",
-          "常栖息于阴暗潮湿处"
+          "趋光性弱",
+          "喜干燥环境"
         ],
-        "lifespan": "数周至数月不等",
+        "lifespan": "数周至数月，视环境条件",
         "habitat_types": [
-          "林地",
-          "灌丛",
-          "城市公园",
-          "腐殖土环境"
+          "仓库",
+          "博物馆",
+          "干燥有机物堆积处",
+          "动物标本室"
         ],
-        "seasonality": "全年可见，温暖季节活跃",
-        "habitat_relation": "幼虫多栖于土壤或落叶层；成虫常在夜间被灯光吸引",
-        "notes": "本种为常见拟步甲科昆虫，体色深黑，鞘翅覆盖腹部，无明显翅展外露。常见于城市绿地及林缘灯诱点。",
+        "seasonality": "全年可发生，温暖季节更活跃",
+        "habitat_relation": "幼虫为重要仓储害虫，可危害皮毛、标本、谷物等",
+        "notes": "皮蠹成虫体长约1–1.4厘米，鞘翅具明显黑黄斑纹，常见于储存物中，是标本和皮毛制品的重要害虫。",
         "encounter": {
-          "encounter_id": "ENCOUNTER-011",
-          "date": "2026.11.26",
-          "time": "01:24:35",
+          "encounter_id": "ENCOUNTER-007",
+          "date": "2026.11.30",
+          "time": "00:09:06",
+          "place": "xxxh公园·林缘灯诱点",
+          "coords": "35.6812°N, 139.7671°E",
+          "method": "夜间灯诱观察",
+          "light_source": "UV LED",
+          "wavelength_nm": 365,
+          "illuminance_lx": 120,
+          "ambient_light": "道路灯、建筑照明",
+          "temperature_c": 13,
+          "humidity_rh": 78,
+          "wind_ms": 1.8,
+          "rain_mm": 0,
+          "cloud": "多云",
+          "moon_phase": "盈凸月",
+          "vegetation": "常绿乔木、灌木",
+          "habitat": "城市公园林缘"
+        }
+      },
+      "display_layout": {
+        "kind": "ground",
+        "confidence": 0.9,
+        "head": [
+          0.5,
+          0.25
+        ],
+        "tail": [
+          0.5,
+          0.75
+        ],
+        "wing_roots": null,
+        "thorax": [
+          0.5,
+          0.4,
+          0.2,
+          0.15
+        ],
+        "abdomen": [
+          0.5,
+          0.6,
+          0.25,
+          0.2
+        ],
+        "legs": [
+          {
+            "side": "left",
+            "confidence": 0.9,
+            "hip": [
+              0.3808,
+              0.4361
+            ],
+            "knee": [
+              0.353,
+              0.477
+            ],
+            "foot": [
+              0.2772,
+              0.5451
+            ],
+            "index": 1
+          },
+          {
+            "side": "left",
+            "confidence": 0.9,
+            "hip": [
+              0.3545,
+              0.5811
+            ],
+            "knee": [
+              0.3018,
+              0.6577
+            ],
+            "foot": [
+              0.2587,
+              0.7314
+            ],
+            "index": 2
+          },
+          {
+            "side": "right",
+            "confidence": 0.9,
+            "hip": [
+              0.65,
+              0.3305
+            ],
+            "knee": [
+              0.7015,
+              0.2788
+            ],
+            "foot": [
+              0.7528,
+              0.2369
+            ],
+            "index": 1
+          },
+          {
+            "side": "right",
+            "confidence": 0.9,
+            "hip": [
+              0.6578,
+              0.4802
+            ],
+            "knee": [
+              0.6884,
+              0.5691
+            ],
+            "foot": [
+              0.7269,
+              0.6167
+            ],
+            "index": 2
+          },
+          {
+            "side": "right",
+            "confidence": 0.9,
+            "hip": [
+              0.6493,
+              0.6179
+            ],
+            "knee": [
+              0.6815,
+              0.7073
+            ],
+            "foot": [
+              0.7004,
+              0.7919
+            ],
+            "index": 3
+          },
+          {
+            "side": "left",
+            "index": 3,
+            "confidence": 0.6,
+            "hip": [
+              0.5,
+              0.55
+            ],
+            "knee": [
+              0.45,
+              0.65
+            ],
+            "foot": [
+              0.4,
+              0.75
+            ]
+          }
+        ],
+        "source": "model+geometry"
+      },
+      "pos": {
+        "x": 0.408,
+        "y": -0.083,
+        "z": 0.415
+      },
+      "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261130-001603-e8da7d.png?v=f2df84d6e0",
+      "kind": "ground",
+      "frames": [
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261130-001603-e8da7d/00.jpg?v=f3e7eef260",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261130-001603-e8da7d/01.jpg?v=20471fcf5d",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261130-001603-e8da7d/02.jpg?v=127efe23a1",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261130-001603-e8da7d/03.jpg?v=ecee604958",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261130-001603-e8da7d/04.jpg?v=c85ff4cd3e",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261130-001603-e8da7d/05.jpg?v=b7ee2a66b2",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261130-001603-e8da7d/06.jpg?v=a963484a73",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261130-001603-e8da7d/07.jpg?v=6a6af6af95",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261130-001603-e8da7d/08.jpg?v=9e4ae187ef",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261130-001603-e8da7d/09.jpg?v=fc8ed007c9",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261130-001603-e8da7d/10.jpg?v=3653f79a11",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261130-001603-e8da7d/11.jpg?v=cb90d27b79",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261130-001603-e8da7d/12.jpg?v=01ad48fa7e",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261130-001603-e8da7d/13.jpg?v=c0f6123aa8"
+      ],
+      "head_axis": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "20261129-164743-d7ef50",
+      "name": "云斑天牛 · 001",
+      "owner": "未署名",
+      "species": "云斑天牛",
+      "latin": "Batocera lineolata",
+      "date": "2026-11-29",
+      "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261129-164743-d7ef50.glb?v=15e2d013a1",
+      "span": "3.2–5.1 cm",
+      "len": "3.2–5.1 cm",
+      "mass": "未称量",
+      "joints": 0,
+      "animation": {
+        "preset": "idle",
+        "wing": {
+          "present": true,
+          "count": 2,
+          "hz": 18.0,
+          "amp": 0.9
+        },
+        "leg": {
+          "hz": 1.3,
+          "amp": 0.8,
+          "gait": "tripod"
+        },
+        "antenna": {
+          "style": "filiform",
+          "hz": 1.5,
+          "amp": 1.0
+        },
+        "abdomen": {
+          "breath_hz": 0.25
+        },
+        "notes": "参数由分类/形态/行为规则推导，可在发布前覆盖",
+        "scope": "full"
+      },
+      "record": {
+        "name_zh": "云斑天牛",
+        "scientific": "Batocera lineolata",
+        "classification": [
+          "动物界",
+          "节肢动物门",
+          "昆虫纲",
+          "鞘翅目",
+          "天牛科",
+          "天牛属"
+        ],
+        "confidence": 0.85,
+        "needs_review": false,
+        "features": [
+          "长触角",
+          "鞘翅具细密刻点",
+          "体色棕褐带云斑"
+        ],
+        "wingspan_cm": [],
+        "body_length_cm": [
+          3.2,
+          5.1
+        ],
+        "colors": [
+          "棕褐色",
+          "深褐色"
+        ],
+        "patterns": [
+          "鞘翅具细密点刻",
+          "体表略带金属光泽"
+        ],
+        "structures": [
+          "鞘翅",
+          "头部",
+          "胸部",
+          "腹部",
+          "长触角",
+          "三对足"
+        ],
+        "special_features": "雄虫触角通常更长",
+        "activity": "成虫多在白天活动，具趋光性",
+        "diet": "成虫取食嫩枝树皮；幼虫蛀食木质部",
+        "lifecycle": [
+          "卵",
+          "幼虫",
+          "蛹",
+          "成虫"
+        ],
+        "reproduction": "有性繁殖，雌虫产卵于树皮裂缝",
+        "behaviors": [
+          "攀爬树干",
+          "趋光行为"
+        ],
+        "lifespan": "约1–2个月",
+        "habitat_types": [
+          "阔叶林",
+          "果园",
+          "城市绿化带"
+        ],
+        "seasonality": "一年1–2代，以幼虫越冬",
+        "habitat_relation": "幼虫危害杨树、柳树、榆树等；成虫常在树干上活动",
+        "notes": "云斑天牛是重要的林木害虫，幼虫蛀干导致树木衰弱甚至死亡。成虫具强趋光性，常在灯下被发现。",
+        "encounter": {
+          "encounter_id": "ENCOUNTER-015",
+          "date": "2026.11.29",
+          "time": "16:47:42",
           "place": "xxxh公园·林缘灯诱点",
           "coords": "35.6812°N, 139.7671°E",
           "method": "夜间灯诱观察",
@@ -356,289 +403,441 @@
       "display_layout": {
         "kind": "ground",
         "confidence": 0.95,
-        "head": null,
-        "tail": null,
+        "head": [
+          0.5,
+          0.38
+        ],
+        "tail": [
+          0.5,
+          0.82
+        ],
         "wing_roots": null,
         "thorax": [
           0.5,
           0.45,
           0.15,
-          0.08
+          0.1
         ],
         "abdomen": [
           0.5,
-          0.62,
+          0.65,
           0.12,
-          0.1
+          0.25
         ],
         "legs": [
           {
             "side": "left",
-            "index": 1,
             "confidence": 0.9,
             "hip": [
-              0.38,
-              0.48
+              0.4441,
+              0.4356
             ],
             "knee": [
-              0.32,
-              0.55
+              0.346,
+              0.3698
             ],
             "foot": [
-              0.28,
-              0.62
-            ]
+              0.2631,
+              0.3009
+            ],
+            "index": 1
           },
           {
             "side": "left",
-            "index": 2,
-            "confidence": 0.85,
+            "confidence": 0.9,
             "hip": [
-              0.42,
-              0.52
+              0.4168,
+              0.5277
             ],
             "knee": [
-              0.36,
-              0.6
+              0.3205,
+              0.5624
             ],
             "foot": [
-              0.33,
-              0.68
-            ]
+              0.2565,
+              0.6035
+            ],
+            "index": 2
           },
           {
             "side": "left",
-            "index": 3,
-            "confidence": 0.8,
-            "hip": [
-              0.46,
-              0.56
-            ],
-            "knee": [
-              0.4,
-              0.64
-            ],
-            "foot": [
-              0.37,
-              0.7
-            ]
-          },
-          {
-            "side": "right",
-            "index": 1,
             "confidence": 0.9,
             "hip": [
-              0.62,
-              0.48
+              0.4282,
+              0.6578
             ],
             "knee": [
-              0.68,
-              0.55
+              0.3476,
+              0.7247
             ],
             "foot": [
-              0.72,
-              0.62
-            ]
+              0.2798,
+              0.7925
+            ],
+            "index": 3
           },
           {
             "side": "right",
-            "index": 2,
-            "confidence": 0.85,
+            "confidence": 0.9,
             "hip": [
-              0.58,
-              0.52
+              0.5891,
+              0.4663
             ],
             "knee": [
-              0.64,
-              0.6
+              0.6617,
+              0.4336
             ],
             "foot": [
-              0.67,
-              0.68
-            ]
+              0.7737,
+              0.3468
+            ],
+            "index": 1
           },
           {
             "side": "right",
-            "index": 3,
-            "confidence": 0.8,
+            "confidence": 0.9,
             "hip": [
-              0.54,
-              0.56
+              0.596,
+              0.4976
             ],
             "knee": [
-              0.6,
-              0.64
+              0.6997,
+              0.5285
             ],
             "foot": [
-              0.63,
-              0.7
-            ]
+              0.7913,
+              0.5646
+            ],
+            "index": 2
+          },
+          {
+            "side": "right",
+            "confidence": 0.9,
+            "hip": [
+              0.6136,
+              0.6509
+            ],
+            "knee": [
+              0.688,
+              0.7115
+            ],
+            "foot": [
+              0.7508,
+              0.7732
+            ],
+            "index": 3
           }
-        ]
+        ],
+        "source": "model+geometry"
       },
-      "pos": {
-        "x": -0.768,
-        "y": -0.149,
-        "z": -0.106
-      },
-      "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261126-012436-990c4a.png?v=de6de9b142",
-      "kind": "ground",
-      "head_axis": [
-        -1.0,
-        0.0,
-        0.0
-      ]
-    },
-    {
-      "id": "20261122-235023-9c1d16",
-      "name": "天牛1号",
-      "owner": "未署名",
-      "species": "天牛",
-      "latin": "Cerambycidae",
-      "date": "2026-11-22",
-      "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261122-235023-9c1d16.glb?v=bfbf2def89",
-      "ply": "",
-      "span": "0.99 u",
-      "len": "0.40 u",
-      "mass": "未称量",
-      "points": "100,000",
-      "joints": 49,
-      "animation": null,
       "pos": {
         "x": 0.049,
         "y": 0.248,
         "z": -0.435
       },
-      "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261122-235023-9c1d16.png?v=03db04c1ee",
+      "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261129-164743-d7ef50.png?v=1bb82ddfa9",
       "kind": "ground",
+      "frames": [
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-164743-d7ef50/00.jpg?v=3fc39ad70e",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-164743-d7ef50/01.jpg?v=e22712f561",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-164743-d7ef50/02.jpg?v=6edd5f022c",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-164743-d7ef50/03.jpg?v=e646aa11b6",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-164743-d7ef50/04.jpg?v=5c278de4f6",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-164743-d7ef50/05.jpg?v=966c73a676",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-164743-d7ef50/06.jpg?v=f15cfe8288",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-164743-d7ef50/07.jpg?v=980c79b1ad",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-164743-d7ef50/08.jpg?v=efe02f295b",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-164743-d7ef50/09.jpg?v=5440816093",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-164743-d7ef50/10.jpg?v=8c107a2579",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-164743-d7ef50/11.jpg?v=7bd2173969",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-164743-d7ef50/12.jpg?v=6e906836c5",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-164743-d7ef50/13.jpg?v=8035a18ce5"
+      ],
+      "head_axis": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "id": "20261129-232455-c68360",
+      "name": "日本金龟子 · 001",
+      "owner": "未署名",
+      "species": "日本金龟子",
+      "latin": "Popillia japonica",
+      "date": "2026-11-29",
+      "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261129-232455-c68360.glb?v=5421fbfe4f",
+      "span": "1.2–1.5 cm",
+      "len": "1.2–1.5 cm",
+      "mass": "未称量",
+      "joints": 0,
+      "animation": {
+        "preset": "idle",
+        "wing": {
+          "present": true,
+          "count": 2,
+          "hz": 18.0,
+          "amp": 0.9
+        },
+        "leg": {
+          "hz": 1.3,
+          "amp": 0.8,
+          "gait": "tripod"
+        },
+        "antenna": {
+          "style": "filiform",
+          "hz": 1.5,
+          "amp": 1.0
+        },
+        "abdomen": {
+          "breath_hz": 0.25
+        },
+        "notes": "参数由分类/形态/行为规则推导，可在发布前覆盖",
+        "scope": "full"
+      },
+      "record": {
+        "name_zh": "日本金龟子",
+        "scientific": "Popillia japonica",
+        "classification": [
+          "动物界",
+          "节肢动物门",
+          "昆虫纲",
+          "鞘翅目",
+          "金龟子科",
+          "丽金龟属"
+        ],
+        "confidence": 0.95,
+        "needs_review": false,
+        "features": [
+          "金属绿色头部与前胸背板",
+          "铜褐色鞘翅具纵向刻点",
+          "鳃叶状触角"
+        ],
+        "wingspan_cm": [],
+        "body_length_cm": [
+          1.2,
+          1.5
+        ],
+        "colors": [
+          "金属绿",
+          "铜褐",
+          "古铜色"
+        ],
+        "patterns": [
+          "鞘翅具密集纵向刻线",
+          "前胸背板具细密点刻"
+        ],
+        "structures": [
+          "头部",
+          "前胸背板",
+          "鞘翅",
+          "六足",
+          "触角"
+        ],
+        "special_features": "雄虫触角鳃叶部较雌虫更发达",
+        "activity": "成虫白天活动，喜阳光充足环境",
+        "diet": "成虫取食多种植物叶片、花和果实；幼虫取食植物根系",
+        "lifecycle": [
+          "卵",
+          "幼虫",
+          "蛹",
+          "成虫"
+        ],
+        "reproduction": "雌虫在土壤中产卵，幼虫发育后化蛹",
+        "behaviors": [
+          "趋光性弱",
+          "群聚取食",
+          "飞行能力中等"
+        ],
+        "lifespan": "约30–45天",
+        "habitat_types": [
+          "草坪",
+          "花园",
+          "果园",
+          "林缘开阔地"
+        ],
+        "seasonality": "一年一代，成虫5–9月活跃",
+        "habitat_relation": "幼虫为地下害虫，危害植物根系；成虫为多食性植食者",
+        "notes": "日本金龟子为重要农业害虫，原产东亚，现已入侵北美等地，对多种经济作物和观赏植物造成严重危害。",
+        "encounter": {
+          "encounter_id": "ENCOUNTER-005",
+          "date": "2026.11.29",
+          "time": "23:24:52",
+          "place": "xxxh公园·林缘灯诱点",
+          "coords": "35.6812°N, 139.7671°E",
+          "method": "夜间灯诱观察",
+          "light_source": "UV LED",
+          "wavelength_nm": 365,
+          "illuminance_lx": 120,
+          "ambient_light": "道路灯、建筑照明",
+          "temperature_c": 13,
+          "humidity_rh": 78,
+          "wind_ms": 1.8,
+          "rain_mm": 0,
+          "cloud": "多云",
+          "moon_phase": "盈凸月",
+          "vegetation": "常绿乔木、灌木",
+          "habitat": "城市公园林缘"
+        }
+      },
       "display_layout": {
         "kind": "ground",
-        "confidence": 1,
+        "confidence": 0.98,
         "head": [
-          0.52051,
-          0.34668
+          0.5,
+          0.25
         ],
         "tail": [
-          0.5293,
-          0.79883
+          0.5,
+          0.75
         ],
+        "wing_roots": null,
         "thorax": [
-          0.51562,
-          0.4209,
-          0.05121,
-          0.05431
+          0.5,
+          0.4,
+          0.25,
+          0.15
         ],
         "abdomen": [
-          0.52246,
-          0.64453,
-          0.08059,
-          0.16989
+          0.5,
+          0.65,
+          0.28,
+          0.18
         ],
         "legs": [
           {
             "side": "left",
-            "index": 1,
-            "confidence": 1,
+            "confidence": 0.9,
             "hip": [
-              0.46094,
-              0.4209
+              0.3757,
+              0.347
             ],
             "knee": [
+              0.3606,
+              0.2929
+            ],
+            "foot": [
+              0.2738,
+              0.2145
+            ],
+            "index": 1
+          },
+          {
+            "side": "left",
+            "confidence": 0.9,
+            "hip": [
               0.3623,
-              0.34961
+              0.4181
+            ],
+            "knee": [
+              0.2921,
+              0.4869
             ],
             "foot": [
-              0.25781,
-              0.25879
-            ]
+              0.2286,
+              0.5499
+            ],
+            "index": 2
           },
           {
             "side": "left",
-            "index": 2,
-            "confidence": 1,
+            "confidence": 0.9,
             "hip": [
-              0.44727,
-              0.47754
+              0.3334,
+              0.5994
             ],
             "knee": [
-              0.35645,
-              0.51367
+              0.3154,
+              0.7334
             ],
             "foot": [
-              0.25098,
-              0.56641
-            ]
-          },
-          {
-            "side": "left",
-            "index": 3,
-            "confidence": 1,
-            "hip": [
-              0.44141,
-              0.59961
+              0.2879,
+              0.8542
             ],
-            "knee": [
-              0.36133,
-              0.68066
-            ],
-            "foot": [
-              0.27734,
-              0.7627
-            ]
+            "index": 3
           },
           {
             "side": "right",
-            "index": 1,
-            "confidence": 1,
+            "confidence": 0.9,
             "hip": [
-              0.55664,
-              0.42383
+              0.6044,
+              0.3412
             ],
             "knee": [
-              0.67969,
-              0.38086
+              0.626,
+              0.2964
             ],
             "foot": [
-              0.78125,
-              0.3125
-            ]
+              0.7125,
+              0.2142
+            ],
+            "index": 1
           },
           {
             "side": "right",
-            "index": 2,
-            "confidence": 1,
+            "confidence": 0.9,
             "hip": [
-              0.57617,
-              0.47754
+              0.6218,
+              0.4142
             ],
             "knee": [
-              0.68555,
-              0.5
+              0.6924,
+              0.4853
             ],
             "foot": [
-              0.79395,
-              0.53418
-            ]
+              0.7568,
+              0.5498
+            ],
+            "index": 2
           },
           {
             "side": "right",
-            "index": 3,
-            "confidence": 1,
+            "confidence": 0.9,
             "hip": [
-              0.59375,
-              0.59766
+              0.6464,
+              0.6093
             ],
             "knee": [
-              0.67969,
-              0.66992
+              0.6727,
+              0.7377
             ],
             "foot": [
-              0.75684,
-              0.7373
-            ]
+              0.6993,
+              0.8564
+            ],
+            "index": 3
           }
-        ]
-      }
+        ],
+        "source": "model+geometry"
+      },
+      "pos": {
+        "x": 0.408,
+        "y": -0.083,
+        "z": 0.415
+      },
+      "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261129-232455-c68360.png?v=cd2709885f",
+      "kind": "ground",
+      "frames": [
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-232455-c68360/00.jpg?v=6fa6e98907",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-232455-c68360/01.jpg?v=f919556bca",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-232455-c68360/02.jpg?v=05c91f956d",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-232455-c68360/03.jpg?v=18f8ffde24",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-232455-c68360/04.jpg?v=e46513bf22",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-232455-c68360/05.jpg?v=b8ec96514b",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-232455-c68360/06.jpg?v=2bb46f0a80",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-232455-c68360/07.jpg?v=bf09851549",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-232455-c68360/08.jpg?v=e77610d325",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-232455-c68360/09.jpg?v=98c36f13b0",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-232455-c68360/10.jpg?v=daca6c865c",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-232455-c68360/11.jpg?v=a590e29ad9",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-232455-c68360/12.jpg?v=a9ee2b6157",
+        "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-232455-c68360/13.jpg?v=d11beaf4dd"
+      ],
+      "head_axis": [
+        -1.0,
+        0.0,
+        0.0
+      ]
     }
   ]
 }

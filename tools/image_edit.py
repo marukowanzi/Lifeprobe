@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""生成式图像编辑去背（SKILL.md 第 2 步）：选中原图 → 编辑模型 → 本地提取 alpha。
+"""生成式图像编辑去背（抠图第 2 步）：选中原图 → 编辑模型 → 本地提取 alpha。
 
 为什么还要在本地提 alpha：TokenHub 现有的图像编辑模型（minimax-image-h3 /
 hidream-image-o1-1.5-edit）都不返回透明通道，也没有 background 参数。所以让模型把
@@ -50,7 +50,7 @@ MODELS = {
     "hidream-image-o1-1.5-edit": ("/v1/wand/hidream-image/images/edits", "hidream"),
 }
 
-# SKILL.md 里的去背指令 + 绿幕要求（模型不返回 alpha，只能靠背景色反解）
+# 去背指令 + 绿幕要求（模型不返回 alpha，只能靠背景色反解）
 PROMPT = (
     "提取图片中的昆虫，去除透明盒、手和其他背景，输出只保留昆虫主体的图。"
     "严格保持虫体本身的颜色、明暗和纹理，不要给虫体加绿色反光、滤镜或色偏；"

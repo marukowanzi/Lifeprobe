@@ -305,15 +305,18 @@ def replay_catalog():
     born = getattr(stat, "st_birthtime", None) or stat.st_mtime
     generated_at = datetime.datetime.fromtimestamp(born).strftime("%Y-%m-%dT%H:%M:%SZ")
     items = []
-    serial = {}     # 命名与 live 链路同规则：品种 + 序号（天牛1号）
+    serial = {}     # 命名与 live 链路同规则：品种 · 三位序号（天牛 · 001）
     for sample in ("ground", "winged"):
         done = replay_sample(data, sample)
+        # 回放整体换成同一只标本时（两个槽位同 glb），图谱只登记一条
+        if any(i["glb"] == done.get("glb") for i in items):
+            continue
         info = done["info"]
         species = info["species"]
         serial[species] = serial.get(species, 0) + 1
         span, length = _replay_size(info)
         items.append({**info, "id": f"replay-{sample}",
-                      "name": f"{species}{serial[species]}号",
+                      "name": f"{species} · {serial[species]:03d}",
                       # 铭牌/档案卡读的是 dist 清单同款字段：date/span/len，
                       # 回放数据里叫 captured_at / wingspan / bodyLength，这里对齐
                       "date": info.get("captured_at") or generated_at,
@@ -373,6 +376,15 @@ def run_publish(body):
     cmd += ["--work", str(WORK / job_id)] if job_id else ["--latest"]
     if body.get("upload"):
         cmd.append("--upload")     # 模型传 COS，catalog 里写完整 URL
+    # 预烘焙 canvas2D 帧（默认开）：图谱端直接 drawImage，不再现场采样。
+    # 用的是本机 Chrome 跑同一份 buildSprite，失败只警告、不影响发布。
+    # 没有 Chrome 的机器上设 PUBLISH_BAKE=0 关掉。
+    if (os.environ.get("PUBLISH_BAKE") or "1").strip().lower() not in ("0", "false", "off", "no"):
+        cmd.append("--bake")
+    # 发布后清掉 work/ 里的原始大文件（默认开）：45MB 的原始 GLB 没必要留，
+    # 瘦身版会拷回 deliver/，改名重发仍可用。PUBLISH_PRUNE=0 可关。
+    if (os.environ.get("PUBLISH_PRUNE") or "1").strip().lower() not in ("0", "false", "off", "no"):
+        cmd.append("--prune")
     for key, flag in (("name", "--name"), ("owner", "--owner"),
                       ("species", "--species"), ("latin", "--latin")):
         value = str(body.get(key) or "").strip()

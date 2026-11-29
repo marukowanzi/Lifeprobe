@@ -1,7 +1,7 @@
 /**
  * 08 花园 · 标本层（Canvas2D）
  * ---------------------------------------------------------------
- * 标本不再用点云/GLB，而是走和 04 / 07 同一条链路的「抠图 → 2.5D 粒子」：
+ * 标本不再用点云/GLB，而是把抠图采样成粒子、用 Canvas2D 绘制成「扩散点云」：
  *   有翅（蛾/蝶）—— 沿 Hermite 路径放飞，1/distance 透视缩小变暗；
  *                    翅面按左右半幅开合扇动，身体不动。
  *   不飞（甲虫等）—— 贴地爬行：横向缓移（两端自然减速像停一下）、
@@ -20,9 +20,29 @@ import { stagePoint } from './viewport.js';
 
 const TAU = Math.PI * 2;
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+/** 「YYYY-MM-DDTHH:MM」/「YYYY-MM-DD」→「YYYY.MM.DD HH:MM」 */
+const fmtWhen = (raw) => {
+  const s = String(raw || '').trim();
+  const m = s.match(/^(\d{4})[-./](\d{2})[-./](\d{2})(?:[T ](\d{2}):(\d{2}))?/);
+  if (!m) return s || '—';
+  return `${m[1]}.${m[2]}.${m[3]}${m[4] ? ` ${m[4]}:${m[5]}` : ''}`;
+};
+/** 尺寸统一成「3.5～4.5cm」这种紧凑写法 */
+const fmtSize = (raw) => String(raw || '')
+  .replace(/\s*cm\s*$/i, 'cm')
+  .replace(/[-–—]/g, '～')
+  .replace(/\s+/g, '');
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const smooth = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const hash = (n) => { const v = Math.sin(n * 127.1 + 31.7) * 43758.5453; return v - Math.floor(v); };
+/** 点到线段 ab 的最近距离（归一化坐标用） */
+const segDist = (px, py, ax, ay, bx, by) => {
+  const dx = bx - ax, dy = by - ay;
+  const len2 = dx * dx + dy * dy || 1;
+  let t = ((px - ax) * dx + (py - ay) * dy) / len2;
+  t = t < 0 ? 0 : t > 1 ? 1 : t;
+  return Math.hypot(px - (ax + dx * t), py - (ay + dy * t));
+};
 
 const SPRITE = 512;                 // 颗粒贴图边长（最大放大 2.4 倍也够用）
 const CRAWL_BAND = [0.60, 0.90];    // 爬行区：画面高度的这一带，越靠下越近
@@ -31,41 +51,153 @@ const MAX_ZOOM = 2.4;
 
 /** 同一张抠图只采一次：重进页面、重复发布都复用 */
 const SPRITES = new Map();
+/** 预烘焙帧（tools/bake_frames.py 产出）：命中就不必再采粒子，进页面直接播 */
+const BAKED = new Map();
 
-const FRAME_SIZE = 416;
+const FRAME_SIZE = 1024;
 const WALK_FRAMES = 14;
 const WING_FRAMES = 12;
 
-async function buildSprite(url, kind, layout) {
+/**
+ * 步行帧数按物种分配（可选）。当前无覆盖，全部走默认 WALK_FRAMES=14；
+ * 需要时往数组里加 [正则(中文种名|拉丁科名), 帧数] 即可，未命中仍走默认。
+ */
+const WALK_FRAMES_BY_TAXON = [];
+export function walkFramesFor(spec) {
+  if (!spec) return undefined;
+  const hay = `${spec.species || ''} ${spec.latin || ''}`;
+  for (const [re, n] of WALK_FRAMES_BY_TAXON) if (re.test(hay)) return n;
+  return undefined;
+}
+
+/** 烘焙标本的粒子帧序列（花园标本层与 tools 预览页共用）。
+ *  @param frameCount 可选：ground 物种的步行帧数（由 walkFramesFor 按物种给出）。 */
+export async function buildSprite(url, kind, layout, frameCount) {
   const d = await loadParticles(url, {
-    kind, maxPoints: kind === 'ground' ? 34000 : 68000,
-    maxSide: 740, layout, alignWings: kind === 'winged',
+    kind, maxPoints: kind === 'ground' ? 260000 : 520000,
+    maxSide: 1024, layout, alignWings: kind === 'winged',
     requireTransparency: true, fillDensity: true, randomize: true,
     artistic: true, bindCrawl: kind === 'ground'
   });
   const winged = kind === 'winged';
   const walking = !winged && d.crawl.some(weight => Math.abs(weight) > 0.10);
-  const count = winged ? WING_FRAMES : walking ? WALK_FRAMES : 1;
-  const radius = FRAME_SIZE * 0.455;
-  const center = FRAME_SIZE / 2;
-  const styles = new Array(d.count);
-  const diameters = new Float32Array(d.count);
+  const count = winged ? WING_FRAMES
+    : (Number.isInteger(frameCount) && frameCount > 1) ? frameCount
+    : walking ? WALK_FRAMES : 1;
+  const SIZE = FRAME_SIZE;
+  const radius = SIZE * 0.455;
+  const center = SIZE / 2;
+
+  // 每粒子的最终颜色 / 透明度 / 软点半径（对齐 02-ecology 的扩散点云质感）
+  const cr = new Uint8ClampedArray(d.count);
+  const cg = new Uint8ClampedArray(d.count);
+  const cb = new Uint8ClampedArray(d.count);
+  const opa = new Float32Array(d.count);
+  const rad = new Float32Array(d.count);
   for (let i = 0; i < d.count; i++) {
     const k = i * 3;
     const seed = d.seeds[i];
-    styles[i] = `rgba(${(d.colors[k] * 255) | 0},${(d.colors[k + 1] * 255) | 0},${(d.colors[k + 2] * 255) | 0},${(0.45 + seed * 0.50).toFixed(2)})`;
-    diameters[i] = 1.0 + 0.60 * seed;
+    cr[i] = (d.colors[k] * 255) | 0;
+    cg[i] = (d.colors[k + 1] * 255) | 0;
+    cb[i] = (d.colors[k + 2] * 255) | 0;
+    opa[i] = 0.78 + seed * 0.22;
+    rad[i] = 0.58 + seed * 0.34;
   }
 
-  // 每一帧在同一张贴图上投影完整的粒子形体，身体与附肢没有独立图层接缝。
+  // 每帧把粒子投影到同一张 ImageData，用高斯软点 + alpha 累加：
+  // 密集重叠后是连续细腻的鳞粉质感，不再是稀疏的硬方块麻点。
+  // 之后叠加 halo 光晕（模糊发光）与 fringe 边缘散粒，对齐 02-ecology 的成片质感。
   const frames = [];
+  // 粒子密度网格（每帧重建）：fringe 散粒靠它区分「实心身体轮廓」和「细长附肢」。
+  // 腿/触角/大颚两侧全是背景，径向撒粒会拉成放射状光刺；实心轮廓（翅缘/鞘翅缘）
+  // 径向内是成片虫体。粒子密度在虫体内部是均匀的，窗口计数差只来自不透明面积。
+  const CELL = 12;
+  const gridCols = Math.ceil(SIZE / CELL);
+  const density = new Uint16Array(gridCols * gridCols);
+  let densityMax = 0;
+  const solidInward = (ex, ey) => {
+    const vx = center - ex, vy = center - ey;
+    const len = Math.hypot(vx, vy) || 1;
+    const ux = vx / len, uy = vy / len;
+    let solid = 0;
+    for (const t of [8, 16, 24, 32]) {
+      const gx = (ex + ux * t) / CELL | 0;
+      const gy = (ey + uy * t) / CELL | 0;
+      let sum = 0;
+      for (let row = Math.max(0, gy - 1); row <= Math.min(gridCols - 1, gy + 1); row++) {
+        for (let col = Math.max(0, gx - 1); col <= Math.min(gridCols - 1, gx + 1); col++) {
+          sum += density[row * gridCols + col];
+        }
+      }
+      // 窗口满计数 ≈ 9×densityMax（身体内部 36×36 全实心）；细附肢窗口只有零头。
+      // 注意量级：densityMax 是单 cell 计数，阈值必须按窗口尺度放大。
+      if (sum >= densityMax * 4.5) solid++;
+    }
+    return solid >= 2;
+  };
+  // 细密度网格（cell=FINE）：几何真边界判定——窗口不透明面积低于 ~55% 即边界带。
+  // ground 的 edges 是「轮廓附近 diffuse 随机带」（2.5D 渲染器故意用它做雾化，
+  // 不能改语义），但拿来做散粒源会又密又白（轮廓光粒子混入），径向梳成平行线束；
+  // 这里在渲染端自算真轮廓当源点，和 winged 的真轮廓线同质感。
+  const FINE = 6;
+  const fineCols = Math.ceil(SIZE / FINE);
+  const fine = new Uint16Array(fineCols * fineCols);
+  let finePeak = 0;
+  const isBoundary = (px, py) => {
+    const gx = px / FINE | 0, gy = py / FINE | 0;
+    let sum = 0;
+    for (let row = Math.max(0, gy - 1); row <= Math.min(fineCols - 1, gy + 1); row++) {
+      for (let col = Math.max(0, gx - 1); col <= Math.min(fineCols - 1, gx + 1); col++) {
+        sum += fine[row * fineCols + col];
+      }
+    }
+    return sum < finePeak * 5.0;   // 满窗 ≈ 9×finePeak（全实心）
+  };
+  // 腿部补绑：cutout 采样只把「距腿段 < 半径」的像素绑到腿，腿边缘/羽化的散粒会漏掉。
+  // 它们不跟随摆动就「粘」在原地、看起来像腿断裂/一截脱节。这里按最近腿段补绑
+  // （阈值 0.10 归一化），真正远离腿的触角/重叠附肢（>0.10）仍保持静止——保守不动。
+  const legId2 = d.legIds ? Int8Array.from(d.legIds) : null;
+  const legSeg2 = d.legIds && d.legSegs ? Int8Array.from(d.legSegs) : null;
+  if (legId2 && legSeg2 && d.legs && d.legs.length) {
+    const R2 = 0.10 * 0.10;
+    for (let i = 0; i < d.count; i++) {
+      if (legId2[i] >= 0) continue;
+      const px = d.positions[i * 3], py = d.positions[i * 3 + 1];
+      let best = -1, bestD = R2, bestSeg = 0;
+      for (let li = 0; li < d.legs.length; li++) {
+        const leg = d.legs[li];
+        for (let si = 0; si < 2; si++) {
+          const a = si === 0 ? leg.hip : leg.knee;
+          const b = si === 0 ? leg.knee : leg.foot;
+          const dx = b[0] - a[0], dy = b[1] - a[1];
+          const len2 = dx * dx + dy * dy || 1;
+          let t = ((px - a[0]) * dx + (py - a[1]) * dy) / len2;
+          t = t < 0 ? 0 : t > 1 ? 1 : t;
+          const ex = px - (a[0] + dx * t), ey = py - (a[1] + dy * t);
+          const dd = ex * ex + ey * ey;
+          if (dd < bestD) { bestD = dd; best = li; bestSeg = si; }
+        }
+      }
+      if (best >= 0) { legId2[i] = best; legSeg2[i] = bestSeg; }
+    }
+  }
+  const framePts = new Float32Array(d.count * 2);
   for (let frame = 0; frame < count; frame++) {
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = FRAME_SIZE;
-    const ctx = canvas.getContext('2d');
+    const core = document.createElement('canvas');
+    core.width = core.height = SIZE;
+    const ctx = core.getContext('2d');
+    const img = ctx.createImageData(SIZE, SIZE);
+    const data = img.data;
     const phase = frame * TAU / count;
     const step = Math.sin(phase);
     const fold = 0.23 + 0.18 * Math.cos(phase);
+    // ground 呼吸：身体强度随相位轻微起伏，别像静态贴片
+    const breath = 1 + 0.06 * Math.sin(phase);
+    const edgePts = [];
+    density.fill(0);
+    densityMax = 0;
+    fine.fill(0);
+    finePeak = 0;
     for (let i = 0; i < d.count; i++) {
       const k = i * 3;
       let x = d.positions[k], y = d.positions[k + 1];
@@ -73,34 +205,185 @@ async function buildSprite(url, kind, layout) {
       if (winged) {
         const root = d.wingRoots[i];
         const fromRoot = x - root;
-        // 绕身体长轴折叠：x 用 cos 投影（长度守恒），不再线性压扁；
-        // 立起的高度按小系数映射到 y，模拟 3/4 俯视下的翅面后掠。
-        // 这样宽翅（如猫头鹰蛾）只会后掠，不会被横向压扁 / 纵向拉扯。
-        const fold2 = fold * d.wings[i] * Math.min(1, Math.abs(fromRoot) * 2.5);
-        x = root + fromRoot * Math.cos(fold2 * 1.35);
-        y += depth * 0.20 + Math.abs(fromRoot) * Math.sin(fold2 * 1.35) * 0.25;
+        // 铰点在身体边缘（数据驱动），单调随离铰距离增大而折叠，宽翅只后掠不卷；
+        // 折叠量平滑插值到 1（smoothstep 式），避免翅根处突然拐折。
+        const ramp = Math.min(1, Math.max(0, (Math.abs(fromRoot) - 0.02) / 0.38));
+        const fold2 = fold * d.wings[i] * (ramp * ramp * (3 - 2 * ramp));
+        x = root + fromRoot * Math.cos(fold2 * 1.1);
+        y += depth * 0.12 + Math.abs(fromRoot) * Math.sin(fold2 * 1.1) * 0.22;
+        // 身体待机呼吸，中间别像贴片
+        const body = 1 - d.wings[i];
+        y += Math.sin(phase) * 0.006 * body;
+        x *= 1 + 0.012 * Math.sin(phase) * body;
       } else {
-        const weight = d.crawl[i] || 0;
-        y += depth * 0.17 + weight * step * 0.105;
-        x += Math.sign(x) * Math.max(0, weight * Math.cos(phase)) * 0.045;
+        // ground：分段刚性。腿粒子按所属腿段的关节角旋转（股节绕髋、胫节绕膝），
+        // 身体粒子不动——整体平移交给 Garden2d._placeGround。
+        const lid = legId2 ? legId2[i] : -1;
+        const leg = lid >= 0 ? (d.legs && d.legs[lid]) : null;
+        if (leg) {
+          const seg = legSeg2 ? legSeg2[i] : 0;
+          // 三角步态：前/中/后足按 index 交替，左右反相
+          const ph = phase + (((leg.index + (leg.side === 'left' ? 0 : 1)) % 2) ? Math.PI : 0);
+          // 非对称步态：摆动相（前摆抬腿）快、支撑相（后蹬）慢，二次谐波拉出顿挫
+          const swing = Math.sin(ph) + 0.42 * Math.sin(ph * 2);
+          const hx = leg.hip[0], hy = leg.hip[1];
+          const kx0 = leg.knee[0], ky0 = leg.knee[1];
+          const fx = leg.foot[0], fy = leg.foot[1];
+          // 摆动只作用于「沿腿伸出、且贴着腿中心线」的粒子：腿根、以及被误绑成腿的
+          // 身体边缘块都不跟转，否则会被扫出身体、拉出一道断裂。
+          const fdx = fx - hx, fdy = fy - hy;
+          const flen2 = fdx * fdx + fdy * fdy || 1;
+          const along = clamp01(((x - hx) * fdx + (y - hy) * fdy) / flen2);
+          const perp = Math.min(segDist(x, y, hx, hy, kx0, ky0), segDist(x, y, kx0, ky0, fx, fy));
+          const gate = (along * along * (3 - 2 * along)) * (1 - clamp01((perp - 0.022) / 0.05));
+          // 角度幅度按「缩到 180px 还看得见」定：原来的 0.075 在生态空间里太小
+          const th1 = 0.10 * swing * gate;                  // 股节绕髋
+          const th2 = 0.060 * Math.sin(ph + 0.55) * gate;   // 胫节绕膝
+          if (seg === 0) {
+            const vx = x - hx, vy = y - hy;
+            const c = Math.cos(th1), s = Math.sin(th1);
+            x = hx + vx * c - vy * s;
+            y = hy + vx * s + vy * c;
+          } else {
+            // 膝关节先随股节转到新位置
+            const kdx = kx0 - hx, kdy = ky0 - hy;
+            const c1 = Math.cos(th1), s1 = Math.sin(th1);
+            const nkx = hx + kdx * c1 - kdy * s1;
+            const nky = hy + kdx * s1 + kdy * c1;
+            // 胫节粒子绕新膝旋转；关节处平滑——膝盖附近的粒子只随股节转角（≈th1），
+            // 越靠近足端才逐渐叠上 th2，避免股节/胫节在膝关节硬折拉出裂缝
+            const vx = x - kx0, vy = y - ky0;
+            const segLen = Math.hypot(fx - kx0, fy - ky0) || 1;
+            const blend = clamp01(Math.hypot(vx, vy) / segLen);
+            const a = th1 + th2 * (blend * blend * (3 - 2 * blend));
+            const c2 = Math.cos(a), s2 = Math.sin(a);
+            x = nkx + vx * c2 - vy * s2;
+            y = nky + vx * s2 + vy * c2;
+          }
+        }
+        y += depth * 0.17;
       }
-      ctx.fillStyle = styles[i];
-      ctx.fillRect(center + x * radius, center - y * radius, diameters[i], diameters[i]);
+      const px = center + x * radius;
+      const py = center - y * radius;
+      framePts[i * 2] = px;
+      framePts[i * 2 + 1] = py;
+      const cell = (py / CELL | 0) * gridCols + (px / CELL | 0);
+      density[cell]++;
+      if (density[cell] > densityMax) densityMax = density[cell];
+      const fcell = (py / FINE | 0) * fineCols + (px / FINE | 0);
+      fine[fcell]++;
+      if (fine[fcell] > finePeak) finePeak = fine[fcell];
+      // 腿粒子不参与 fringe 散粒；winged 无 legIds 不受影响
+      if (winged && d.edges[i] > 0.6) {
+        edgePts.push(px, py, cr[i], cg[i], cb[i]);
+      }
     }
+
+    // 第二遍：统一从 framePts 绘制 core；ground 用几何真边界（细密度窗口
+    // 不透明面积 < ~55%）当散粒源，替代 ground 的 edges 雾化随机带。
+    for (let i = 0; i < d.count; i++) {
+      const px = framePts[i * 2], py = framePts[i * 2 + 1];
+      if (!winged && !(legId2 && legId2[i] >= 0) && isBoundary(px, py)) {
+        edgePts.push(px, py, cr[i], cg[i], cb[i]);
+      }
+      const sig = rad[i] * rad[i] * 0.8;
+      const a0 = opa[i] * (winged ? 1 : breath);
+      const ix0 = Math.round(px), iy0 = Math.round(py);
+      for (let oy = -1; oy <= 1; oy++) {
+        const yy = iy0 + oy;
+        if (yy < 0 || yy >= SIZE) continue;
+        for (let ox = -1; ox <= 1; ox++) {
+          const xx = ix0 + ox;
+          if (xx < 0 || xx >= SIZE) continue;
+          const dx = xx - px, dy = yy - py;
+          const a = a0 * Math.exp(-(dx * dx + dy * dy) / sig);
+          if (a < 0.015) continue;
+          const idx = (yy * SIZE + xx) * 4;
+          const oldA = data[idx + 3] / 255;
+          const newA = a + oldA * (1 - a);
+          data[idx] = (cr[i] * a + data[idx] * oldA * (1 - a)) / newA;
+          data[idx + 1] = (cg[i] * a + data[idx + 1] * oldA * (1 - a)) / newA;
+          data[idx + 2] = (cb[i] * a + data[idx + 2] * oldA * (1 - a)) / newA;
+          data[idx + 3] = newA * 255;
+        }
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+
+    // 合成帧：先叠 halo 光晕与 fringe 散粒（lighter 发光），再盖 core 主体。
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = SIZE;
+    const fctx = canvas.getContext('2d');
+    fctx.globalCompositeOperation = 'lighter';
+    fctx.filter = 'blur(12px)';
+    fctx.globalAlpha = 0.72;
+    fctx.drawImage(core, 0, 0);
+    fctx.filter = 'none';
+    const edgeN = edgePts.length / 5;
+    for (let n = 0; n < 4000 && edgeN; n++) {
+      const j = ((Math.random() * edgeN) | 0) * 5;
+      const ex = edgePts[j], ey = edgePts[j + 1];
+      // 未绑定 ID 的细附肢（触角/大颚/粗腿残留）：径向内撞不到实心身体 → 不撒散粒
+      if (!winged && !solidInward(ex, ey)) continue;
+      // 径向撒粒加角度抖动：不严格沿径向平行线束，扇面更有机
+      const ang = Math.atan2(ey - center, ex - center) + (Math.random() - 0.5) * 0.9;
+      // 两段式：实心身体轮廓与 winged 同款大距离扩散（光雾 + 帧间闪烁）；
+      // 细附肢（触角/腿）只允许贴边短绒毛，不产生横飞长刺
+      const solid = winged || solidInward(ex, ey);
+      const dist = (solid ? 8 : 2) + Math.pow(Math.random(), 1.6) * (solid ? 67 : 5);
+      const fade = 1 - dist / 108;
+      if (fade <= 0) continue;
+      const er = Math.min(255, edgePts[j + 2] * 1.5) | 0;
+      const eg = Math.min(255, edgePts[j + 3] * 1.5) | 0;
+      const eb = Math.min(255, edgePts[j + 4] * 1.5) | 0;
+      const fx = ex + Math.cos(ang) * dist;
+      const fy = ey + Math.sin(ang) * dist;
+      fctx.globalAlpha = (0.40 + Math.random() * 0.5) * fade;
+      fctx.fillStyle = `rgb(${er},${eg},${eb})`;
+      fctx.beginPath();
+      fctx.arc(fx, fy, 0.9 + Math.random() * 1.4, 0, TAU);
+      fctx.fill();
+    }
+    fctx.globalCompositeOperation = 'source-over';
+    fctx.globalAlpha = 1;
+    fctx.drawImage(core, 0, 0);
+
     frames.push(canvas);
   }
   return { frames, walking };
 }
 
-function spriteFor(url, kind, layout) {
-  const key = `${kind}|${url}|${JSON.stringify(layout || null)}`;
+function spriteFor(url, kind, layout, frames) {
+  const key = `${kind}|${url}|${JSON.stringify(layout || null)}|${frames ?? ''}`;
   let p = SPRITES.get(key);
   if (!p) {
-    p = buildSprite(url, kind, layout).catch((e) => {
+    p = buildSprite(url, kind, layout, frames).catch((e) => {
       SPRITES.delete(key);
       throw e;
     });
     SPRITES.set(key, p);
+  }
+  return p;
+}
+
+/**
+ * 预烘焙帧：publish 时已由 tools/bake_frames.py 用同一套 buildSprite 烤好，
+ * 这里只把位图取回来，零采样、零像素累加，进页面即可播。
+ * 失败由调用方决定是否回退现场烘焙。
+ */
+function framesFor(urls) {
+  const key = urls.join('|');
+  let p = BAKED.get(key);
+  if (!p) {
+    p = Promise.all(urls.map((src) => new Promise((resolve, reject) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error(`预烘焙帧载入失败：${src}`));
+      img.src = src;
+    }))).then((frames) => ({ frames, walking: frames.length > 1 }));
+    p.catch(() => BAKED.delete(key));
+    BAKED.set(key, p);
   }
   return p;
 }
@@ -159,6 +442,10 @@ export class Garden2d {
     this.dpr = dpr;
     this.canvas.width = Math.round(w * dpr);
     this.canvas.height = Math.round(h * dpr);
+    // 帧比实际显示大，降采样质量决定散粒是「细腻」还是「噪点」。
+    // 赋值 canvas.width 会重置 2D 状态，所以每次 resize 都要重设。
+    this.ctx.imageSmoothingEnabled = true;
+    this.ctx.imageSmoothingQuality = 'high';
     // 和 eco-insects 用同一套视口缩放，两层里的标本大小才对得上
     this.unit = Math.max(0.55, Math.min(w, h) / 887 * (h / w > 1.4 ? 1 : 1.5));
     this._clampView();
@@ -330,10 +617,21 @@ export class Garden2d {
       const data = usable[i];
       const kind = data.kind === 'winged' ? 'winged' : 'ground';
       let sprite = null;
+      const baked = Array.isArray(data.frames) && data.frames.length ? data.frames : null;
       try {
-        if (data.cutout) sprite = await spriteFor(data.cutout, kind, data.display_layout);
+        // 预烘焙帧优先：只是取位图，不做粒子采样与像素累加，首屏几乎立刻出图
+        if (baked) sprite = await framesFor(baked);
+        else if (data.cutout) sprite = await spriteFor(data.cutout, kind, data.display_layout, walkFramesFor(data));
       } catch (e) {
-        console.warn('[garden] 抠图贴图生成失败：', data.name, e);
+        console.warn('[garden] 标本帧载入失败：', data.name, e);
+      }
+      // 预烘焙帧缺失或损坏时退回现场烘焙：慢，但不至于让标本空着
+      if (!sprite && baked && data.cutout) {
+        try {
+          sprite = await spriteFor(data.cutout, kind, data.display_layout, walkFramesFor(data));
+        } catch (e) {
+          console.warn('[garden] 回退现场烘焙失败：', data.name, e);
+        }
       }
       if (!sprite && !data.glb) continue;
       this.items.push(this._makeItem(data, kind, sprite, i, usable.length));
@@ -399,7 +697,7 @@ export class Garden2d {
         cy: band,
         cx: 0.32 + hash(i + 3) * 0.36,
         range: 0.10 + hash(i + 9) * 0.12,
-        speed: 0.10 + hash(i + 13) * 0.08,
+        speed: 0.15 + hash(i + 13) * 0.09,
         phase: hash(i + 17) * TAU,
         base: 0.5 + hash(i + 21) * 0.3,
         t0: hash(i + 41) * 10
@@ -414,16 +712,16 @@ export class Garden2d {
     el.className = 'specimen-tag';
     const name = document.createElement('b');
     const species = d.species || '';
-    // 命名就用清单里的名字（天牛1号这种「品种+序号」），别改回物种名
+    // 命名就用清单里的名字（天牛 · 001 这种「品种 · 序号」），别改回物种名
     const title = (d.name || '').trim() || species || '未命名';
     const sp = species && species !== title && !title.startsWith(species) ? `（${species}）` : '';
     name.textContent = `${title}${sp}`;
     el.append(name);
-    // 日期字段正式清单叫 date，回放数据叫 captured_at，两个都认
+    // 日期字段正式清单叫 date，回放数据叫 captured_at，两个都认；有钟点就一并带上
     const day = d.date || d.captured_at || '';
     if (day) {
       const when = document.createElement('span');
-      when.textContent = `发现时间 ${String(day).slice(0, 10).replace(/-/g, '.')}`;
+      when.textContent = `相遇于：${fmtWhen(day)}`;
       el.append(when);
     }
     // 尺寸字段同理：span/len 之外，回放数据叫 wingspan / bodyLength。
@@ -433,7 +731,7 @@ export class Garden2d {
     const cm = /\d\s*cm/.test(raw) ? raw : raw.endsWith('u') ? '' : raw;
     if (cm) {
       const size = document.createElement('span');
-      size.textContent = `尺寸 ${cm}`;
+      size.textContent = `体长：${fmtSize(cm)}`;
       el.append(size);
     }
     this.labels.appendChild(el);
@@ -621,7 +919,7 @@ export class Garden2d {
     const range = it.range * this.w;
     const depth = smooth(CRAWL_BAND[0], CRAWL_BAND[1], it.cy);
     const near = 0.55 + depth * 0.9;
-    const size = SPRITE * 0.46 * this.unit * near * (it.base / 0.65);
+    const size = SPRITE * 0.56 * this.unit * near * (it.base / 0.65);
     const arc = Math.min(size * 0.23, this.h * 0.049);
     const x = it.cx * this.w + Math.sin(angle) * range;
     const y = it.cy * this.h + Math.cos(angle) * arc;
@@ -632,7 +930,9 @@ export class Garden2d {
     it.walkPoint = [x, y];
     return {
       x, y, size, alpha: 1, p: 1, roll,
-      phase: frozen ? 0 : (it.walkDistance || 0) / (size * 0.165),
+      // 步频：距离驱动会随移动速度掉到 2~3 帧/秒（看着像静止），
+      // 分母收紧后最慢也在 5 帧/秒，接近预览页 120ms 一帧的观感
+      phase: frozen ? 0 : (it.walkDistance || 0) / (size * 0.105),
       shadow: 0.16 + depth * 0.10,
       on: true
     };

@@ -30,6 +30,7 @@ sys.path.insert(0, str(SCRIPTS))
 import numpy as np  # noqa: E402
 from PIL import Image, ImageOps  # noqa: E402
 
+import autorig  # noqa: E402
 import cloud_gen  # noqa: E402
 import identify  # noqa: E402
 import image_edit  # noqa: E402
@@ -65,8 +66,7 @@ MOCK_IMAGE = ROOT / "assets" / "mock" / "beetle_capture.png"
 AXES = ("X", "Y", "Z")
 # 区间顺序与 main() 的 stages 一致（identify 已提前）；generate 是大头占一半以上
 PROGRESS = {"cutout": (0, 12), "prepare": (12, 18), "identify": (18, 26),
-            "generate": (26, 82), "inspect": (82, 90), "rig": (90, 94),
-            "validate": (94, 96), "animate": (96, 98)}
+            "generate": (26, 82), "inspect": (82, 90)}
 
 
 # ---------------------------------------------------------------- 事件
@@ -370,9 +370,12 @@ def stage_generate(ctx):
 def stage_inspect(ctx):
     stage("inspect", "解剖结构与投影")
     out = ctx["work"] / "inspection"
-    if not out.exists():
+    # 判据看产物别看目录：identify 阶段的几何布局也会往 inspection/ 里写
+    # （display_layout.json + layout/），目录先存在就跳过生成的话，下面必炸 FileNotFoundError。
+    projection = out / "projection.json"
+    if not projection.is_file():
         run([SCRIPTS / "inspect_model.py", "--model", ctx["generated"], "--out", out])
-    meta = json.loads((out / "projection.json").read_text(encoding="utf-8"))
+    meta = json.loads(projection.read_text(encoding="utf-8"))
     bounds = meta["bounds"]
     span = np.subtract(bounds[1], bounds[0])
     log(f"模型包围盒 {span[0]:.2f} × {span[1]:.2f} × {span[2]:.2f}")
@@ -385,217 +388,126 @@ def stage_inspect(ctx):
     stage_done("inspect", "六向投影已生成")
 
 
-# ---------------------------------------------------------------- 6 FK 绑定
-def _prune_empty_chains(config_path, error_text):
-    """剔除「一个顶点都没分到」的附肢链，再降级重试。
-
-    真实照片生成的模型常有细足与躯干粘连：投影凸包把足根整段吞进躯干区，
-    那几条链的关节就永远拿不到顶点。与其整只放弃，不如把这几条链去掉，
-    并把 anatomy 改成实际条数，让其余附肢正常蒙皮。
-    """
-    match = re.search(r"Nonterminal joints without influence:\s*\[([^\]]*)\]", error_text)
-    if not match:
-        return False
-    names = set(re.findall(r"'([^']+)'", match.group(1)))
-    path = Path(config_path)
-    config = json.loads(path.read_text(encoding="utf-8"))
-    dropped = [c["name"] for c in config["chains"] if names & set(c["joints"])]
-    if not dropped:
-        return False
-    doomed = {j for c in config["chains"] if c["name"] in dropped for j in c["joints"]}
-    config["chains"] = [c for c in config["chains"] if c["name"] not in dropped]
-    config["joints"] = [j for j in config["joints"] if j["name"] not in doomed]
-    config["anatomy"] = {"leg_chains": sum(1 for c in config["chains"] if c.get("kind") == "leg"),
-                         "antenna_chains": sum(1 for c in config["chains"] if c.get("kind") == "antenna")}
-    path.write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")
-    log(f"降级：剔除 {len(dropped)} 条无法蒙皮的附肢链（{', '.join(dropped)}）", "hi")
-    return True
+# ---------------------------------------------------------------- 2D 几何布局
+# tools/autorig.py 按抠图像素量出躯干 / 足 / 触角，纯本地、不调模型。这里把它接进
+# live 流水线：模型给的 display_layout 缺字段时用它补，整份缺失时直接顶上。
+# 少了这一步，识别低置信（identify.py 会把 display_layout 判空）或没配 key 时，
+# 前端显影和预烘焙帧都拿不到布局，腿只能按默认位置摆。
+GROUND_HINTS = re.compile(r"鞘翅|甲虫|天牛|象甲|步甲|金龟|beetle|weevil|coleoptera", re.I)
+WINGED_HINTS = re.compile(r"鳞翅|蛾|蝶|moth|butterfl|lepidopter|蜻蜓|dragonfl", re.I)
+LAYOUT_FIELDS = ("head", "tail", "wing_roots", "thorax", "abdomen")
 
 
-def stage_rig(ctx):
-    stage("rig", "定位关节与 FK 蒙皮")
-    import autorig
-
-    config = ctx["work"] / "rig_config.json"
-    candidate = ctx["work"] / "insect_rigged_candidate.glb"
-    report = ctx["work"] / "rig_report.json"
-
-    # 识别已前置：绑骨前就拿到 winged/ground，据此决定是否给翅膀上链。
-    # 识别失败/跳过时 kind 为空，autorig 退回纯几何启发式（现状）。
-    obs = ctx.get("observation") or {}
-    layout = obs.get("display_layout") or {}
-    kind = layout.get("kind") or ""
-    ctx["kind"] = kind
-    if kind:
-        log(f"识别判定：{'有翅 winged' if kind == 'winged' else '无翅 ground'}，绑骨按此分支", "")
-
-    def skin():
-        """按现有 config 蒙皮；失败抛 RuntimeError（带脚本 stderr 尾巴）。"""
-        for stale in (candidate, report):
-            if stale.exists():
-                stale.unlink()
-        return run([SCRIPTS / "rig_model.py", "--model", ctx["generated"], "--config", config,
-                    "--out", candidate, "--report", report])
-
-    summary, out, last, probe = None, None, None, None
-
-    # ---- A. 模型做判断：读附肢候选表 + 六向投影，决定哪些簇拼成足/触角、哪端是头
-    # 几何只负责"有哪些候选"，语义判断交给模型；不合规会被 rig_plan.check 打回，
-    # 蒙皮失败则把报错回喂给它再试一轮。拿不到方案就整体回落到 B。
+def _cutout_path(ctx):
+    """本地抠图绝对路径。autorig 要读像素，不能用 cutout_url 那种站内 URL。"""
+    manifest = ctx.get("prepared_manifest")
+    if not manifest or not Path(manifest).is_file():
+        return None
     try:
-        import rig_plan
-    except Exception:  # noqa: BLE001
-        rig_plan = None
-    if rig_plan is not None and rig_plan.available():
-        try:
-            probe = autorig.analyze(ctx["generated"], emit=log, kind=kind)
-            brief = autorig.summarize(probe)
-            log(f"候选附肢簇 {len(brief['clusters'])} 条（长度/粗细已按 span 归一化）· "
-                f"交给模型判断结构与头端")
-            plan, meta, error = None, {}, None
-            for round_index in (1, 2):
-                try:
-                    plan, meta = rig_plan.propose(brief, ctx.get("inspection"),
-                                                  feedback=error, previous=plan, kind=kind)
-                except RuntimeError as exc:
-                    error = str(exc)
-                    log(f"第 {round_index} 轮方案不可用：{error}"[:200], "hi")
-                    continue
-                log(f"模型方案 · {len(plan['legs'])} 足 / {len(plan['antennae'])} 触角 · "
-                    f"head {plan['head_end']} · 置信度 {meta.get('confidence', 0):.2f} · "
-                    f"{meta.get('seconds')}s / {meta.get('tokens')} tok", "ok")
-                try:
-                    if config.exists():
-                        config.unlink()
-                    summary = autorig.build_config(ctx["generated"], config, emit=log,
-                                                   plan=plan, ctx=probe)
-                    out = skin()
-                    # 模型的动画意图单独存一份，animate 阶段照着它烘焙关键帧
-                    if plan.get("motion"):
-                        (ctx["work"] / "motion.json").write_text(
-                            json.dumps(plan["motion"], ensure_ascii=False, indent=2),
-                            encoding="utf-8")
-                    break
-                except Exception as exc:  # noqa: BLE001 —— 方案这条路崩了也不该拖垮整只
-                    error, last = str(exc), exc
-                    log(f"模型方案没通过：{error}"[:200], "hi")
-        except Exception as exc:              # noqa: BLE001 —— analyze 本身没过（躯干分不出等）
-            last = exc
-            log(f"几何分析没通过（{str(exc)[:120]}），改用分区参数重试", "hi")
-
-    # ---- B. 几何启发式兜底：模型不可用、置信度过低、或两轮方案都过不了
-    # 分辨率也进重试：200 万面级别的高模在 400² 剪影里细足会糊成一簇，
-    # 提高分辨率反而能重新分出足与触角（pro 3.1 模型就是这么救回来的）。
-    if out is None:
-        attempts = [(0.025, 0.97, 400), (0.025, 0.97, 500), (0.02, 0.9, 600), (0.03, 1.0, 600)]
-        for index, (body_ratio, region_scale, resolution) in enumerate(attempts, 1):
-            try:
-                # 第一组参数与 analyze 的默认值一致，直接复用已算好的几何，省一次采样
-                reuse = probe if (index == 1 and probe is not None
-                                  and abs(body_ratio - 0.025) < 1e-9 and resolution == 400) else None
-                summary = autorig.build_config(ctx["generated"], config, emit=log,
-                                               body_ratio=body_ratio, region_scale=region_scale,
-                                               resolution=resolution, ctx=reuse, kind=kind)
-                if index == 1:
-                    log(f"自动定位 {summary['joint_count']} 个关节 · {summary['legs']} 条足链 · "
-                        f"{summary['antennae']} 条触角链", "ok")
-                out = skin()
-                break
-            except RuntimeError as exc:
-                last = exc
-                log(f"第 {index} 次分区参数未通过蒙皮校验，换参数重试：{exc}"[:180])
-    # 参数试完仍失败，且原因是「关节没分到顶点」时，按链降级再试
-    for _ in range(3):
-        if out is not None or not config.exists() or not _prune_empty_chains(config, str(last)):
-            break
-        try:
-            out = skin()
-        except RuntimeError as exc:
-            last = exc
-            log(f"降级后仍未通过：{exc}"[:180])
-    if out is None:
-        raise RuntimeError(f"自动绑定失败：{last}")
-    summary = summary or {}
-    chains = json.loads(Path(config).read_text(encoding="utf-8")).get("chains", [])
-    log(f"实际绑定：{len(chains)} 条附肢链（选链来源 {summary.get('source', 'heuristic')}）")
-    log(f"蒙皮完成 · 顶点 {out.get('vertex_count', 0):,} · 三角面 {out.get('triangle_count', 0):,} · "
-        f"最多 2 骨/顶点（髋/股/胫/跗按本次模型几何取段）", "ok")
-    ctx["candidate"] = candidate
-    stage_done("rig", f"{summary.get('joint_count', 0)} 关节")
+        path = Path(json.loads(Path(manifest).read_text(encoding="utf-8"))["primary"]["path"])
+    except (json.JSONDecodeError, KeyError, TypeError):
+        return None
+    return path if path.is_file() else None
 
 
-# ---------------------------------------------------------------- 7 验证
-def stage_validate(ctx):
-    """绑定验证。结构性问题（权重未归一/逆绑定矩阵错）才中断；
-    个别附肢的压力测试超标时降级动画，而不是把整个标本判死。"""
-    stage("validate", "绑定验证")
-    report = ctx["work"] / "validation.json"
-    if report.exists():
-        report.unlink()
-    config = json.loads((ctx["work"] / "rig_config.json").read_text(encoding="utf-8"))
-    chain_defs = config.get("chains", [])
-    chains = [chain["name"] for chain in chain_defs]
-    # 翅膀不做动画：其变形测试失败是预期的，单独标记静态（进 disabled_chains），
-    # 但不计入决定「整只是否 static」的失败数，避免拖累足/触角的待机动画。
-    wing_names = {chain["name"] for chain in chain_defs if chain.get("kind") == "wing"}
-    out = run([SCRIPTS / "validate_rig.py", "--model", ctx["candidate"],
-               "--config", ctx["work"] / "rig_config.json", "--report", report,
-               "--allow-degrade"])
+def _taxon_kind(obs):
+    """模型没给 kind 时按分类文本兜底：鞘翅目看不到膜翅，鳞翅目看得见。
 
-    failed = out.get("failed_chains") or []
-    non_wing_failed = [f for f in failed if f not in wing_names]
-    if not failed:
-        scope = {"scope": "full", "disabled_chains": []}
-        log(f"验证通过 · skin/JOINTS_0/WEIGHTS_0/逆绑定矩阵 · 15° 变形测试 {len(out.get('tests', []))} 项", "ok")
-        stage_done("validate", "passed")
-    else:
-        # 翅膀失败不计入 static 判定；足/触角：少量抖动 → 只关这几条，大面积 → 整只静态
-        if not non_wing_failed:
-            scope_name = "partial"          # 只有翅膀失败：翅膀静态，其余照常
-        else:
-            scope_name = "partial" if len(non_wing_failed) <= max(2, len(chains) // 4) else "static"
-        scope = {"scope": scope_name, "disabled_chains": failed}
-        detail = "、".join(failed)
-        if scope_name == "partial":
-            log(f"验证降级 · {len(non_wing_failed) or len(failed)}/{len(chains)} 条附肢未过压力测试"
-                f"（{detail}）→ 这些链静态，其余保留待机动画", "hi")
-            stage_done("validate", f"降级：{len(failed)} 链静态")
-        else:
-            log(f"验证降级 · {len(non_wing_failed)}/{len(chains)} 条附肢未过压力测试（{detail}）→ "
-                f"整只改为静态展示，不做动画", "hi")
-            stage_done("validate", "降级：静态")
-
-    ctx["animation_scope"] = scope
-    ctx["validation"] = report
-
-
-# ---------------------------------------------------------------- 7.5 动画
-def stage_animate(ctx):
-    """把模型在 rig_plan 里给的动画意图烘焙成关键帧，写进 GLB 的 animations。
-
-    只在有绑定产物时跑；静态兜底没有骨骼，直接跳过。没有 motion.json 时
-    回退到 observation.json 的 animation 参数块，再没有就用默认待机。
+    autorig 自己也会猜（_guess_kind），但那是按躯干占比推的，甲虫常被推成有翅；
+    有物种名就先信物种名，比形态启发稳。
     """
-    stage("animate", "烘焙动画")
-    candidate = ctx.get("candidate")
-    if not candidate or not Path(candidate).is_file():
-        log("无绑定产物，跳过动画烘焙")
-        return
-    work = ctx["work"]
-    out = work / "insect_animated.glb"
-    cmd = [TOOLS / "animate.py", "--model", candidate,
-           "--config", work / "rig_config.json", "--out", out]
-    if (work / "motion.json").is_file():
-        cmd += ["--motion", work / "motion.json"]
-    if (work / "observation.json").is_file():
-        cmd += ["--observation", work / "observation.json"]
-    result = run(cmd)
-    # 动画版单独记一个 ctx["glb"] 交付用；candidate 保持未动画版
-    ctx["glb"] = out
-    ctx["baked_clips"] = result.get("clip_names", [])
-    log(f"烘焙 {result.get('clips')} 条动画 · {result.get('channels')} 条通道 · "
-        f"{'、'.join(result.get('clip_names', []))}", "ok")
-    stage_done("animate", f"{result.get('clips')} clips")
+    taxon = (obs or {}).get("taxon") or {}
+    text = " ".join(str(x) for x in [taxon.get("name_zh"), taxon.get("scientific"),
+                                     *(taxon.get("classification") or [])] if x)
+    if GROUND_HINTS.search(text):
+        return "ground"
+    if WINGED_HINTS.search(text):
+        return "winged"
+    return ""
+
+
+def geometry_layout(ctx, kind=""):
+    """跑一次本地几何定位，返回 display_layout；失败只告警，不中断流水线。"""
+    if (os.environ.get("AUTORIG") or "1").strip().lower() in ("0", "false", "off", "no"):
+        return {}
+    image = _cutout_path(ctx)
+    if image is None:
+        return {}
+    debug = Path(ctx["work"]) / "inspection" / "layout"
+    try:
+        return autorig.build_layout(
+            str(image), kind=kind,
+            emit=lambda *a: log("[几何] " + " ".join(map(str, a))),
+            debug_dir=str(debug))
+    except Exception as exc:  # noqa: BLE001
+        log(f"几何定位跳过 · {exc}", "hi")
+        return {}
+
+
+def merge_layout(model, geometry):
+    """躯干字段模型优先、缺了用几何补；腿反过来——几何有就整份用几何的。
+
+    kind 对不上时不混：腿是按 ground 剪影量出来的折线，贴到 winged 上只会错位。
+
+    腿为什么不信模型：视觉模型给的是「摆拍示意」——左右严格镜像、hip 落在体侧，
+    长度普遍短 20~25%（云斑天牛实测：模型 0.15~0.17，像素量的 0.18~0.23）。
+    ground 的摆动是绕 hip 把腿粒子转到新关节角，腿被画短了，远端粒子就落在
+    gate 的 perp 阈值外不跟转，画面上一截腿死活不肯走、像粘在图层上。
+    几何那侧是沿剪影中心线量到足尖的，长度对，所以腿一律取几何。
+    """
+    if not model:
+        return dict(geometry or {})
+    if not geometry or model.get("kind") != geometry.get("kind"):
+        return dict(model)
+
+    merged = dict(model)
+    filled = [key for key in LAYOUT_FIELDS if not merged.get(key) and geometry.get(key)]
+    for key in filled:
+        merged[key] = geometry[key]
+
+    geo_legs = geometry.get("legs") or []
+    if geo_legs:
+        # 几何漏量的腿（重叠、被躯干挡住）才拿模型的补位，按 (side, index) 去重
+        seen = {(leg.get("side"), leg.get("index")) for leg in geo_legs if isinstance(leg, dict)}
+        fill = [leg for leg in (merged.get("legs") or [])
+                if isinstance(leg, dict) and (leg.get("side"), leg.get("index")) not in seen]
+        merged["legs"] = list(geo_legs) + fill
+        filled.append("legs")
+
+    if filled:
+        merged["source"] = "model+geometry"
+    return merged
+
+
+def apply_layout(ctx):
+    """几何定位 → 并进 display_layout → 落盘。前端显影、预烘焙、catalog 都只认这一份。"""
+    obs = ctx.get("observation") or {}
+    model = obs.get("display_layout") or {}
+    geometry = geometry_layout(ctx, model.get("kind") or _taxon_kind(obs))
+    merged = merge_layout(model, geometry)
+    if not merged:
+        return {}
+    ctx["geometry_layout"] = merged
+
+    try:
+        target = Path(ctx["work"]) / "inspection" / "display_layout.json"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(merged, ensure_ascii=False, indent=2), encoding="utf-8")
+    except OSError as exc:
+        log(f"布局落盘失败 · {exc}", "hi")
+
+    if obs and merged != model:
+        obs["display_layout"] = merged
+        ctx["observation"] = obs
+        try:
+            (Path(ctx["work"]) / "observation.json").write_text(
+                json.dumps(obs, ensure_ascii=False, indent=2), encoding="utf-8")
+        except OSError as exc:
+            log(f"观察记录回写失败 · {exc}", "hi")
+
+    log(f"2D 几何布局 · kind={merged.get('kind')} · 腿 {len(merged.get('legs') or [])} 条 · "
+        f"来源 {merged.get('source') or '模型'}", "ok")
+    return merged
 
 
 def _emit_identify_preview(ctx):
@@ -615,14 +527,19 @@ def stage_identify(ctx):
     flag = (os.environ.get("IDENTIFY") or "1").strip().lower()
     if flag in ("0", "false", "off", "no"):
         log("识别与观察记录已跳过（IDENTIFY=0）")
+        # 识别关掉不等于不要布局：几何定位纯本地，前端显影照样要它
+        apply_layout(ctx)
         return
     if obs_path.is_file():
         ctx["observation"] = json.loads(obs_path.read_text(encoding="utf-8"))
         log("识别记录已存在，跳过重复计费")
+        apply_layout(ctx)
         _emit_identify_preview(ctx)
         return
     if not (os.environ.get("TOKENHUB_API_KEY") or "").strip():
         log("识别跳过：缺少 TOKENHUB_API_KEY", "hi")
+        # 没 key 也要有腿：这正是本地几何存在的意义
+        apply_layout(ctx)
         return
 
     stage("identify", "识别与观察记录")
@@ -654,8 +571,11 @@ def stage_identify(ctx):
         except OSError:
             pass
         log(f"识别失败，记录留空：{last_error}", "hi")
+        # 模型挂了但抠图还在：几何布局兜住显影，别让整只标本没有腿
+        apply_layout(ctx)
         return
     ctx["observation"] = obs
+    apply_layout(ctx)
     taxon = obs["taxon"]
     note = f"{taxon.get('name_zh') or '待鉴定'} · 置信度 {round(float(taxon.get('confidence') or 0), 2)}"
     if obs["provenance"].get("needs_review"):
@@ -806,7 +726,8 @@ def deliver(ctx):
         anim["disabled_chains"] = scope["disabled_chains"]
     if anim["scope"] == "static":
         anim["preset"] = "static"
-    layout = (obs or {}).get("display_layout") or {}
+    # 识别缺失时（IDENTIFY=0 / 没 key / 模型失败）退到本地几何布局，report 与 catalog 才不留空
+    layout = (obs or {}).get("display_layout") or ctx.get("geometry_layout") or {}
     taxon_text = " ".join([species, latin, *(taxon.get("classification") or [])])
     wing_chain = any(chain.get("kind") == "wing" for chain in config.get("chains", []))
     visible_wings = not re.search(r"鞘翅|coleoptera|甲虫|天牛|beetle|weevil", taxon_text, re.I) and (
@@ -826,8 +747,7 @@ def deliver(ctx):
         "static_fallback": static_mode,
         "head_axis": head_axis,
         "stages": ["cutout", "prepare", "generate", "inspect"]
-                  + (["identify"] if obs else [])
-                  + ([] if static_mode else ["rig", "validate", "animate"]),
+                  + (["identify"] if obs else []),
         "baked_clips": baked,
         "notes": ["GLB 内嵌 PBR 纹理与 FK 骨骼"
                   if not static_mode else "GLB 内嵌 PBR 纹理；骨骼绑定未通过，改为静态展示",
@@ -878,6 +798,13 @@ def resume_context(ctx):
     if report.is_file():
         try:
             ctx["baked_clips"] = json.loads(report.read_text(encoding="utf-8")).get("baked_clips", [])
+        except json.JSONDecodeError:
+            pass
+    # 从 generate 之后续跑会跳过 identify：把上次的几何布局读回来，report 才不会丢 layout
+    layout_file = work / "inspection" / "display_layout.json"
+    if layout_file.is_file():
+        try:
+            ctx["geometry_layout"] = json.loads(layout_file.read_text(encoding="utf-8"))
         except json.JSONDecodeError:
             pass
     # 复跑时沿用上次的动画降级结论，免得从 animate 续跑就把「静态」忘了
@@ -931,9 +858,6 @@ def main():
 
     stages = [("cutout", stage_cutout), ("prepare", stage_prepare),
               ("identify", stage_identify), ("generate", stage_generate), ("inspect", stage_inspect)]
-    # 绑骨骼及其后续（rig/validate/animate）暂时跳过：目前只需 3D 模型 + 2.5D 展示，
-    # 骨骼动画用不上。以后要恢复时，把下面三行加回 stages 列表末尾即可。
-    #           ("rig", stage_rig), ("validate", stage_validate), ("animate", stage_animate)]
     if args.start_at:
         names = [name for name, _ in stages]
         if args.start_at not in names:

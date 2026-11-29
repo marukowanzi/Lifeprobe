@@ -54,7 +54,7 @@ async function boot() {
         const species = it.species || it.name || '未命名';
         const n = (serial.get(species) || 0) + 1;
         serial.set(species, n);
-        const name = /\d+\s*号$/.test(it.name || '') ? it.name : `${species}${n}号`;
+        const name = /·\s*\d+$|\d+\s*号$/.test(it.name || '') ? it.name : `${species} · ${String(n).padStart(3, '0')}`;
         const today = new Date().toISOString().slice(0, 10);
         return {
           ...it,
@@ -89,11 +89,15 @@ async function boot() {
   };
   garden.start();
   tryGardenVideo();
-  // 抠图 → 2.5D 粒子：有翅扇翅飞行，不飞贴地爬行。
+  // 抠图 → Canvas2D 扩散点云：有翅扇翅飞行，不飞贴地爬行。
   // 清单里的路径相对 catalog.json，先按 base 解析成能直接加载的 URL
-  await garden.setSpecimens(items.map((it) => (
-    it.cutout ? { ...it, cutout: assetUrl(it.cutout, base) } : it
-  )));
+  await garden.setSpecimens(items.map((it) => {
+    const out = { ...it };
+    if (it.cutout) out.cutout = assetUrl(it.cutout, base);
+    // 预烘焙帧也是清单相对路径（frames/<id>/00.jpg），一并按 base 解析
+    if (Array.isArray(it.frames) && it.frames.length) out.frames = it.frames.map((f) => assetUrl(f, base));
+    return out;
+  }));
 
   // 支持 #<id> 直接定位到某只标本：只点亮，别把卡片弹出来
   const want = decodeURIComponent(location.hash.slice(1));
@@ -164,7 +168,7 @@ async function openDetail(item) {
   if (!item?.glb || loadingDetail) return;
   const layer = $('#detail-layer');
   const loading = $('#detail-loading');
-  fillModelScreen(detailScreen, { species: item.species || item.name, record: item.record, capturedAt: item.date });
+  fillModelScreen(detailScreen, { species: item.species || item.name, record: item.record, capturedAt: item.date }, item.name);
   layer.hidden = false;
   layer.classList.add('on');
   loading.classList.add('on');
@@ -207,7 +211,7 @@ document.addEventListener('click', (e) => {
     closeDetail();
     return;
   }
-  if (e.target.closest('#sheet') || e.target.closest('.label-node')) return;
+  if (e.target.closest('#sheet') || e.target.closest('.specimen-tag')) return;
   if (e.target.closest('#detail-layer')) return;
   // 图谱是只读的：点空白处只收起档案卡，不放飞任何东西
   closeSheet();

@@ -58,7 +58,7 @@ tar -xzf /tmp/gallery.tar.gz -C /var/www/life-probe   # 解压即站点
 
 | 模式 | 触发条件 | 行为 |
 | --- | --- | --- |
-| 真实生成 | 设了 `TENCENTCLOUD_SECRET_ID` / `TENCENTCLOUD_SECRET_KEY`（或 `TOKENHUB_API_KEY`） | 每次拍照都真的调混元 3D（腾讯云 API 直连），再本地绑定、导出点云 |
+| 真实生成 | 设了 `TENCENTCLOUD_SECRET_ID` / `TENCENTCLOUD_SECRET_KEY`（或 `TOKENHUB_API_KEY`） | 每次拍照都真的调混元 3D（腾讯云 API 直连），再本地去背、导出无骨骼 GLB |
 | 真实生成（沿用 COS 密钥） | 只设了 `COS_SECRET_ID` / `COS_SECRET_KEY` | COS 与 ai3d 是同一套腾讯云密钥，缺 `TENCENTCLOUD_*` 时自动顶上 |
 | 回放 | 什么凭证都没有，或显式 `LIFE_MODE=replay` | 回放 `assets/jobs/replay.json`（上一次真实运行的事件与产物）；采集屏仍是真实相机，但照片不上传、不落 `work/`，观察盒 / 生成 / 放飞全部用预制输入与产物 |
 
@@ -89,32 +89,19 @@ tar -xzf /tmp/gallery.tar.gz -C /var/www/life-probe   # 解压即站点
 - **置信度门槛**：`< 0.55` 名称降级为“疑似”；不到物种级或 `< 0.7` 标记 `needs_review`，记录里写“需人工复核”。
 - **动画参数**：`observation.json` 里的 `animation` 块由分类/形态/行为按规则推导（翅数/翅频、步频、触角类型、腹部呼吸），不依赖模型逐帧生成动作。
 - 一次识别约 10 秒、按 token 计费（几分钱）；`IDENTIFY=0` 可关闭，已存在 `observation.json` 时自动跳过、不重复计费。
-
-### 绑定方案（定位关节）
-
-`rig` 阶段先用几何算出附肢候选簇，再让视觉模型看图决定「哪几条簇是一条足」：
-
-| 变量 | 默认 | 说明 |
-|---|---|---|
-| `RIG_MODEL` | `hy-vision-2.0-instruct` | 读候选表 + 六向投影的模型 |
-| `RIG_TIMEOUT` | `180` | 方案接口超时（一次约 5 秒 / 4–5k token） |
-
-- **模型只做选择，不写坐标**：它输出的是「用哪几个 cluster id 拼一条足、head 在 +x 还是 −x」，关节位置全部由 `autorig` 从几何取，方案必须通过 `rig_plan.check` 的硬约束才会被执行。
-- **允许残肢降级**：老规则凑不齐 6 足 + 2 触角就整只判死，新的方案可以只绑 4–6 条足、0–2 条触角，`anatomy` 写实际条数。
-- **闭环**：蒙皮或 `validate_rig.py` 报错会把错误文本回喂给模型重试一轮；仍不行就回落老的分区参数重试，最后才是静态展示。没有 `TOKENHUB_API_KEY` 时整条路径直接跳过。
+- **2D 几何布局是本地算的**：识别之后自动跑 `tools/autorig.py`，按抠图像素量出躯干、六条腿的 hip/knee/foot、触角与头尾（纯本地，约 0.5 秒，不调模型）。躯干字段模型优先、缺了用几何补；**腿反过来，几何有就整份用几何的**——模型给的是左右镜像的摆拍示意，长度普遍短两成，短腿会让远端粒子绑不上、画面上像粘住不走。整份缺失（置信 < 0.6、没 Key、识别失败、`IDENTIFY=0`）时整个布局都用几何的。落盘在 `work/<job>/inspection/display_layout.json`，`AUTORIG=0` 关闭。
 
 ## 一次生成实际发生了什么
 
-`tools/skill_pipeline.py` 按技能文档顺序调用 `insect-multiview-rig/scripts/` 里的脚本：
+`tools/skill_pipeline.py` 按固定顺序调用 `insect-multiview-rig/scripts/` 里的脚本：
 
 1. **三图筛选** — X / Y / Z 三个机位选第一张可用的，写 `input_manifest.json`
 2. **去背抠图** — 默认走生成式图像编辑：`tools/image_edit.py` 把选中图交给 TokenHub 的 `minimax-image-h3`（或 `hidream-image-o1-1.5-edit`），要求虫体居中、纯绿幕背景，再在本地按背景色反解软 alpha、去绿溢色，产出 1024² 透明底 PNG；`CUTOUT_MODE=local` 或没有 TokenHub Key 时回退 `prepare_images.py`（源图 alpha / mask / rembg）
 3. **输入校验** — 批准 `prepared_manifest.json`，干跑 `prepare_manifest` 校验 alpha / 尺寸 / 传输预算
 4. **单图生成 3D** — 混元 3D 3.1，Normal + PBR + 6 万面（`FACE_COUNT` 可改），下载后校验 GLB
 5. **结构投影** — `inspect_model.py` 出六向正投影与包围盒
-6. **定位关节** — 两段式：`tools/autorig.py` 先按面积采样点云 → 剪影开运算分出躯干与附肢 → 每簇求中心线，得到一张「附肢候选表」；再交给 `tools/rig_plan.py` 里的视觉模型读候选表 + 六向投影，判断哪几条簇拼成同一条足、哪两条是触角、哪端是头。模型只做**选择**不写坐标，方案不合规或蒙皮失败会把报错回喂重试一轮；拿不到方案（无 Key / 置信度过低 / 两轮都不过）自动回落几何启发式
-7. **FK 蒙皮** — `rig_model.py`，最多两骨影响、关节父序、逆绑定矩阵
-8. **绑定验证** — `validate_rig.py`，含 15° 铰接变形测试
+
+（绑骨骼 / FK 蒙皮 / 绑定验证 / 动画烘焙已废弃：目前只做 3D 模型 + 2.5D 粒子展示，交付无骨骼的静态 GLB。）
 
 第 4 步换成自拍的真实照片也一样跑，只要照片够清晰、背景干净。
 
@@ -133,14 +120,13 @@ js/specimen.js          模型查看（生成端与图谱端共用）
 js/store.js             生成端本地草稿（localStorage）
 tools/bridge.py         静态托管 + /api/forge + SSE + /api/publish
 tools/publish.py        发布：瘦身 GLB → 写 dist/gallery/ → 登记 catalog.json
-tools/skill_pipeline.py 技能流水线编排（8 个阶段）
+tools/skill_pipeline.py 技能流水线编排（5 个阶段）
 tools/slim_glb.py       GLB 贴图降采样（publish 内部调用）
-tools/autorig.py        按模型几何算附肢候选簇，组装并写出 rig_config.json
-tools/rig_plan.py       视觉模型读候选表 + 六向投影，给出绑定方案（只选簇，不算坐标）
+tools/autorig.py        按抠图像素做 2D 几何定位，产出 display_layout
 tools/cloud_gen.py      图生 3D 提交 / 查询 / 下载（复用官方网关与校验）
 tools/record_replay.py  把一次真实运行录成回放档
 tools/make_assets.py    生成占位模型的脚本
-insect-multiview-rig/   技能本体（脚本 + 参考文档）
+insect-multiview-rig/   技能运行时脚本（prepare/generate/glb/inspect 四件）
 assets/mock/            mock 拍摄照片（三轴原图）
 assets/models/          占位模型 + 最近一次真实成品
 assets/jobs/            回放档

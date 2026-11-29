@@ -8,6 +8,10 @@
 /work/
 # 发布产物：模型已经在 COS 上，catalog.json 留着记录发布历史
 /dist/gallery/models/
+# 预烘焙帧：和模型一样已经传 COS，本地只是烘焙时的落点
+/dist/gallery/frames/
+# canvas2D 动画预览页：单文件内嵌 base64 帧，一页几十 MB，属于调试产物
+/dist/preview/
 # bridge 首次访问时生成的 gzip 缓存
 *.gz
 *.log

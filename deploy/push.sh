@@ -7,8 +7,13 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-REMOTE="${REMOTE:-ubuntu@120.53.143.253}"
 BUNDLE="${BUNDLE:-/tmp/gallery.tar.gz}"
+
+if [ -z "${REMOTE:-}" ]; then
+  echo "必须指定目标服务器，例如："
+  echo "  REMOTE=ubuntu@<公网IP> bash deploy/push.sh"
+  exit 1
+fi
 
 if [ ! -f dist/gallery/catalog.json ]; then
   echo "本地还没有发布过标本。先在生成端点「发布」，或："

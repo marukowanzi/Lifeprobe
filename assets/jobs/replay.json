@@ -1,4 +1,432 @@
 {
+  "input": "work/20261128-234203-a672f3/incoming/X.png",
+  "kind": "winged",
+  "done": {
+    "ev": "done",
+    "glb": "work/20261128-234203-a672f3/deliver/specimen_rigged.glb",
+    "info": {
+      "joints": 0,
+      "chains": 0,
+      "points": "—",
+      "selected_axis": "X",
+      "wingspan": "1.03 u",
+      "bodyLength": "0.64 u",
+      "mass": "未称量",
+      "species": "猫头鹰蛾",
+      "latin": "Automeris io",
+      "capturedAt": "2026-11-28T23:42:03",
+      "captured_at": "2026-11-28T23:42:03",
+      "kind": "winged",
+      "animation": {
+        "preset": "idle",
+        "wing": {
+          "present": true,
+          "count": 4,
+          "hz": 12.0,
+          "amp": 0.9
+        },
+        "leg": {
+          "hz": 0.9,
+          "amp": 0.8,
+          "gait": "tripod"
+        },
+        "antenna": {
+          "style": "feathery",
+          "hz": 1.5,
+          "amp": 1.0
+        },
+        "abdomen": {
+          "breath_hz": 0.25
+        },
+        "notes": "参数由分类/形态/行为规则推导，可在发布前覆盖",
+        "scope": "full"
+      },
+      "head_axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "layout": {
+        "kind": "winged",
+        "confidence": 0.98,
+        "head": [
+          0.5,
+          0.38
+        ],
+        "tail": [
+          0.5,
+          0.68
+        ],
+        "wing_roots": [
+          [
+            0.25,
+            0.45
+          ],
+          [
+            0.75,
+            0.45
+          ]
+        ],
+        "thorax": [
+          0.5,
+          0.45,
+          0.15,
+          0.1
+        ],
+        "abdomen": [
+          0.5,
+          0.58,
+          0.12,
+          0.15
+        ],
+        "legs": []
+      },
+      "display_layout": {
+        "kind": "winged",
+        "confidence": 0.98,
+        "head": [
+          0.5,
+          0.38
+        ],
+        "tail": [
+          0.5,
+          0.68
+        ],
+        "wing_roots": [
+          [
+            0.25,
+            0.45
+          ],
+          [
+            0.75,
+            0.45
+          ]
+        ],
+        "thorax": [
+          0.5,
+          0.45,
+          0.15,
+          0.1
+        ],
+        "abdomen": [
+          0.5,
+          0.58,
+          0.12,
+          0.15
+        ],
+        "legs": []
+      },
+      "record": {
+        "name_zh": "猫头鹰蛾",
+        "scientific": "Automeris io",
+        "classification": [
+          "动物界",
+          "节肢动物门",
+          "昆虫纲",
+          "鳞翅目",
+          "天蚕蛾科",
+          "猫头鹰蛾属"
+        ],
+        "confidence": 0.95,
+        "needs_review": false,
+        "features": [
+          "前翅黄褐色带深色斑纹",
+          "后翅具大型眼状斑",
+          "眼斑中心黑色，外围黄橙环带",
+          "身体绒毛状"
+        ],
+        "wingspan_cm": [
+          5.0,
+          7.5
+        ],
+        "body_length_cm": [
+          2.5,
+          3.5
+        ],
+        "colors": [
+          "黄褐色",
+          "紫红色",
+          "黑色",
+          "橙黄色"
+        ],
+        "patterns": [
+          "后翅眼状斑",
+          "前翅不规则深色斑点",
+          "眼斑周围紫红色晕圈"
+        ],
+        "structures": [
+          "前翅",
+          "后翅",
+          "头部",
+          "胸部",
+          "腹部",
+          "羽状触角",
+          "三对足"
+        ],
+        "special_features": "雄蛾触角通常比雌蛾更浓密",
+        "activity": "成虫主要在夜间活动",
+        "diet": "成虫不取食；幼虫取食多种植物叶片",
+        "lifecycle": [
+          "卵",
+          "幼虫",
+          "蛹",
+          "成虫"
+        ],
+        "reproduction": "有性繁殖，雌蛾通过释放信息素吸引雄蛾",
+        "behaviors": [
+          "趋光行为",
+          "夜间活动",
+          "受惊时展开后翅展示眼斑威慑天敌"
+        ],
+        "lifespan": "通常约一周或更短",
+        "habitat_types": [
+          "落叶阔叶林",
+          "林地",
+          "灌丛",
+          "城市公园"
+        ],
+        "seasonality": "北方种群每年一代，南方部分地区每年两代",
+        "habitat_relation": "幼虫取食多种阔叶植物；蛹在土壤或落叶层越冬；成虫趋光",
+        "notes": "后翅眼斑是其标志性防御特征，用于吓退鸟类等捕食者。幼虫体表具毒毛，接触可能引起皮肤刺激。",
+        "encounter": {
+          "encounter_id": "ENCOUNTER-014",
+          "date": "2026.11.28",
+          "time": "23:42:00",
+          "place": "xxxh公园·林缘灯诱点",
+          "coords": "35.6812°N, 139.7671°E",
+          "method": "夜间灯诱观察",
+          "light_source": "UV LED",
+          "wavelength_nm": 365,
+          "illuminance_lx": 120,
+          "ambient_light": "道路灯、建筑照明",
+          "temperature_c": 13,
+          "humidity_rh": 78,
+          "wind_ms": 1.8,
+          "rain_mm": 0,
+          "cloud": "多云",
+          "moon_phase": "盈凸月",
+          "vegetation": "常绿乔木、灌木",
+          "habitat": "城市公园林缘"
+        }
+      }
+    },
+    "replay": true,
+    "cutout": "work/20261128-234203-a672f3/prepared/edited.png"
+  },
+  "samples": {
+    "winged": {
+      "ev": "done",
+      "glb": "work/20261128-234203-a672f3/deliver/specimen_rigged.glb",
+      "info": {
+        "joints": 0,
+        "chains": 0,
+        "points": "—",
+        "selected_axis": "X",
+        "wingspan": "1.03 u",
+        "bodyLength": "0.64 u",
+        "mass": "未称量",
+        "species": "猫头鹰蛾",
+        "latin": "Automeris io",
+        "capturedAt": "2026-11-28T23:42:03",
+        "captured_at": "2026-11-28T23:42:03",
+        "kind": "winged",
+        "animation": {
+          "preset": "idle",
+          "wing": {
+            "present": true,
+            "count": 4,
+            "hz": 12.0,
+            "amp": 0.9
+          },
+          "leg": {
+            "hz": 0.9,
+            "amp": 0.8,
+            "gait": "tripod"
+          },
+          "antenna": {
+            "style": "feathery",
+            "hz": 1.5,
+            "amp": 1.0
+          },
+          "abdomen": {
+            "breath_hz": 0.25
+          },
+          "notes": "参数由分类/形态/行为规则推导，可在发布前覆盖",
+          "scope": "full"
+        },
+        "head_axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "layout": {
+          "kind": "winged",
+          "confidence": 0.98,
+          "head": [
+            0.5,
+            0.38
+          ],
+          "tail": [
+            0.5,
+            0.68
+          ],
+          "wing_roots": [
+            [
+              0.25,
+              0.45
+            ],
+            [
+              0.75,
+              0.45
+            ]
+          ],
+          "thorax": [
+            0.5,
+            0.45,
+            0.15,
+            0.1
+          ],
+          "abdomen": [
+            0.5,
+            0.58,
+            0.12,
+            0.15
+          ],
+          "legs": []
+        },
+        "display_layout": {
+          "kind": "winged",
+          "confidence": 0.98,
+          "head": [
+            0.5,
+            0.38
+          ],
+          "tail": [
+            0.5,
+            0.68
+          ],
+          "wing_roots": [
+            [
+              0.25,
+              0.45
+            ],
+            [
+              0.75,
+              0.45
+            ]
+          ],
+          "thorax": [
+            0.5,
+            0.45,
+            0.15,
+            0.1
+          ],
+          "abdomen": [
+            0.5,
+            0.58,
+            0.12,
+            0.15
+          ],
+          "legs": []
+        },
+        "record": {
+          "name_zh": "猫头鹰蛾",
+          "scientific": "Automeris io",
+          "classification": [
+            "动物界",
+            "节肢动物门",
+            "昆虫纲",
+            "鳞翅目",
+            "天蚕蛾科",
+            "猫头鹰蛾属"
+          ],
+          "confidence": 0.95,
+          "needs_review": false,
+          "features": [
+            "前翅黄褐色带深色斑纹",
+            "后翅具大型眼状斑",
+            "眼斑中心黑色，外围黄橙环带",
+            "身体绒毛状"
+          ],
+          "wingspan_cm": [
+            5.0,
+            7.5
+          ],
+          "body_length_cm": [
+            2.5,
+            3.5
+          ],
+          "colors": [
+            "黄褐色",
+            "紫红色",
+            "黑色",
+            "橙黄色"
+          ],
+          "patterns": [
+            "后翅眼状斑",
+            "前翅不规则深色斑点",
+            "眼斑周围紫红色晕圈"
+          ],
+          "structures": [
+            "前翅",
+            "后翅",
+            "头部",
+            "胸部",
+            "腹部",
+            "羽状触角",
+            "三对足"
+          ],
+          "special_features": "雄蛾触角通常比雌蛾更浓密",
+          "activity": "成虫主要在夜间活动",
+          "diet": "成虫不取食；幼虫取食多种植物叶片",
+          "lifecycle": [
+            "卵",
+            "幼虫",
+            "蛹",
+            "成虫"
+          ],
+          "reproduction": "有性繁殖，雌蛾通过释放信息素吸引雄蛾",
+          "behaviors": [
+            "趋光行为",
+            "夜间活动",
+            "受惊时展开后翅展示眼斑威慑天敌"
+          ],
+          "lifespan": "通常约一周或更短",
+          "habitat_types": [
+            "落叶阔叶林",
+            "林地",
+            "灌丛",
+            "城市公园"
+          ],
+          "seasonality": "北方种群每年一代，南方部分地区每年两代",
+          "habitat_relation": "幼虫取食多种阔叶植物；蛹在土壤或落叶层越冬；成虫趋光",
+          "notes": "后翅眼斑是其标志性防御特征，用于吓退鸟类等捕食者。幼虫体表具毒毛，接触可能引起皮肤刺激。",
+          "encounter": {
+            "encounter_id": "ENCOUNTER-014",
+            "date": "2026.11.28",
+            "time": "23:42:00",
+            "place": "xxxh公园·林缘灯诱点",
+            "coords": "35.6812°N, 139.7671°E",
+            "method": "夜间灯诱观察",
+            "light_source": "UV LED",
+            "wavelength_nm": 365,
+            "illuminance_lx": 120,
+            "ambient_light": "道路灯、建筑照明",
+            "temperature_c": 13,
+            "humidity_rh": 78,
+            "wind_ms": 1.8,
+            "rain_mm": 0,
+            "cloud": "多云",
+            "moon_phase": "盈凸月",
+            "vegetation": "常绿乔木、灌木",
+            "habitat": "城市公园林缘"
+          }
+        }
+      },
+      "replay": true,
+      "cutout": "work/20261128-234203-a672f3/prepared/edited.png"
+    }
+  },
   "events": [
     {
       "t": 420,
@@ -551,314 +979,5 @@
         "kind": "ok"
       }
     }
-  ],
-  "done": {
-    "ev": "done",
-    "glb": "assets/models/beetle_rigged.glb",
-    "ply": "assets/models/beetle_pointcloud.ply",
-    "info": {
-      "joints": 49,
-      "points": "100,000",
-      "selected_axis": "X",
-      "wingspan": "0.99 u",
-      "bodyLength": "0.40 u",
-      "mass": "未称量",
-      "species": "天牛",
-      "latin": "Cerambycidae",
-      "chains": 8,
-      "captured_at": "2026-11-14T13:37:15Z",
-      "record": {
-        "name_zh": "天牛",
-        "scientific": "Cerambycidae",
-        "classification": [
-          "昆虫纲",
-          "鞘翅目",
-          "天牛科"
-        ],
-        "structures": [
-          "触角",
-          "前胸",
-          "闭合鞘翅"
-        ],
-        "encounter": {
-          "encounter_id": "ENCOUNTER-001",
-          "date": "2026.11.30",
-          "time": "20:12:08",
-          "place": "xxxh公园·林缘灯诱点",
-          "coords": "35.6812°N, 139.7671°E",
-          "method": "夜间灯诱观察",
-          "light_source": "UV LED",
-          "wavelength_nm": 365,
-          "illuminance_lx": 120,
-          "ambient_light": "道路灯、建筑照明",
-          "temperature_c": 13,
-          "humidity_rh": 78,
-          "wind_ms": 1.8,
-          "rain_mm": 0,
-          "cloud": "多云",
-          "moon_phase": "盈凸月",
-          "vegetation": "常绿乔木、灌木",
-          "habitat": "城市公园林缘"
-        },
-        "body_length_cm": [
-          3.5,
-          4.5
-        ]
-      },
-      "kind": "ground",
-      "display_layout": {
-        "kind": "ground",
-        "confidence": 1,
-        "head": [
-          0.525,
-          0.258
-        ],
-        "tail": [
-          0.532,
-          0.986
-        ],
-        "thorax": [
-          0.519,
-          0.376,
-          0.061,
-          0.086
-        ],
-        "abdomen": [
-          0.527,
-          0.729,
-          0.096,
-          0.269
-        ],
-        "legs": [
-          {
-            "side": "left",
-            "index": 1,
-            "confidence": 1,
-            "hip": [
-              0.45354,
-              0.375
-            ],
-            "knee": [
-              0.33628,
-              0.26324
-            ],
-            "foot": [
-              0.21128,
-              0.11912
-            ]
-          },
-          {
-            "side": "left",
-            "index": 2,
-            "confidence": 1,
-            "hip": [
-              0.43695,
-              0.46471
-            ],
-            "knee": [
-              0.32854,
-              0.52206
-            ],
-            "foot": [
-              0.20354,
-              0.60588
-            ]
-          },
-          {
-            "side": "left",
-            "index": 3,
-            "confidence": 1,
-            "hip": [
-              0.43031,
-              0.65882
-            ],
-            "knee": [
-              0.33518,
-              0.78676
-            ],
-            "foot": [
-              0.23451,
-              0.91618
-            ]
-          },
-          {
-            "side": "right",
-            "index": 1,
-            "confidence": 1,
-            "hip": [
-              0.56748,
-              0.38088
-            ],
-            "knee": [
-              0.7146,
-              0.31176
-            ],
-            "foot": [
-              0.83518,
-              0.20441
-            ]
-          },
-          {
-            "side": "right",
-            "index": 2,
-            "confidence": 1,
-            "hip": [
-              0.59071,
-              0.46471
-            ],
-            "knee": [
-              0.72124,
-              0.50147
-            ],
-            "foot": [
-              0.85066,
-              0.55441
-            ]
-          },
-          {
-            "side": "right",
-            "index": 3,
-            "confidence": 1,
-            "hip": [
-              0.61173,
-              0.65588
-            ],
-            "knee": [
-              0.7135,
-              0.76912
-            ],
-            "foot": [
-              0.80642,
-              0.87647
-            ]
-          }
-        ]
-      }
-    },
-    "replay": true,
-    "cutout": "assets/mock/beetle_capture.png"
-  },
-  "kind": "ground",
-  "samples": {
-    "winged": {
-      "ev": "done",
-      "replay": true,
-      "glb": "assets/models/insect.glb",
-      "ply": "assets/models/insect.ply",
-      "cutout": "assets/mock/moth_cutout.png",
-      "info": {
-        "species": "月蛾",
-        "latin": "Actias luna",
-        "kind": "winged",
-        "display_layout": {
-          "kind": "winged",
-          "confidence": 1,
-          "head": [
-            0.54,
-            0.315
-          ],
-          "tail": [
-            0.38,
-            0.642
-          ],
-          "wing_roots": [
-            [
-              0.49,
-              0.337
-            ],
-            [
-              0.56,
-              0.365
-            ]
-          ],
-          "thorax": [
-            0.515,
-            0.363,
-            0.045,
-            0.054
-          ],
-          "abdomen": [
-            0.439,
-            0.51,
-            0.048,
-            0.136
-          ]
-        },
-        "record": {
-          "name_zh": "月蛾",
-          "scientific": "Actias luna",
-          "classification": [
-            "动物界",
-            "节肢动物门",
-            "昆虫纲",
-            "鳞翅目",
-            "天蚕蛾科",
-            "月蛾属"
-          ],
-          "confidence": 0.92,
-          "needs_review": false,
-          "features": [
-            "浅绿色翅膀",
-            "透明眼状斑",
-            "细长后翅尾突"
-          ],
-          "colors": [
-            "浅绿色",
-            "蓝绿色"
-          ],
-          "patterns": [
-            "四片翅膀具透明眼状斑",
-            "边缘带粉褐色或黄色色带"
-          ],
-          "structures": [
-            "前翅",
-            "后翅",
-            "头部",
-            "胸部",
-            "腹部",
-            "羽状触角",
-            "三对足"
-          ],
-          "wingspan_cm": [
-            7.5,
-            10.5
-          ],
-          "activity": "成虫主要在夜间活动",
-          "diet": "成虫不取食；幼虫取食植物叶片",
-          "lifecycle": [
-            "卵",
-            "幼虫",
-            "蛹",
-            "成虫"
-          ],
-          "behaviors": [
-            "具有趋光行为",
-            "成虫飞行能力较强",
-            "夜间活动"
-          ],
-          "notes": "月蛾的成虫没有功能性取食能力，主要依靠幼虫阶段积累的能量完成交配和繁殖。幼虫取食桦树、胡桃树、柿树和枫香树等叶片。",
-          "encounter": {
-            "encounter_id": "ENCOUNTER-001",
-            "date": "2026.11.30",
-            "time": "20:12:08",
-            "place": "xxxh公园·林缘灯诱点",
-            "coords": "35.6812°N, 139.7671°E",
-            "method": "夜间灯诱观察",
-            "light_source": "UV LED",
-            "wavelength_nm": 365,
-            "illuminance_lx": 120,
-            "ambient_light": "道路灯、建筑照明",
-            "temperature_c": 13,
-            "humidity_rh": 78,
-            "wind_ms": 1.8,
-            "rain_mm": 0,
-            "cloud": "多云",
-            "moon_phase": "盈凸月",
-            "vegetation": "常绿乔木、灌木",
-            "habitat": "城市公园林缘"
-          }
-        }
-      }
-    }
-  }
+  ]
 }

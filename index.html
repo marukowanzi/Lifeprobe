@@ -77,7 +77,7 @@
       <div class="place-overlay">
         <header class="place-head">
           <span class="eyebrow">ACTIAS / PLACE</span>
-          <h2 class="place-title">请将昆虫放入观察罩</h2>
+          <h2 class="place-title">请将昆虫小心放入顶部观察罩</h2>
         </header>
         <footer class="place-foot">
           <button id="place-done" type="button" data-action="placed">已完成放置</button>
@@ -89,7 +89,8 @@
     <section class="screen" data-screen="capture">
       <header class="capture-head">
         <span class="eyebrow">ACTIAS / CAPTURE</span>
-        <h2 class="capture-title">请按下观察罩旁的拍照键</h2>
+        <h2 class="capture-title">记录生命形态</h2>
+        <p class="capture-sub">每一次相遇，都值得被温柔地记录</p>
       </header>
       <div class="pad center-col">
 
@@ -109,7 +110,7 @@
         <p class="hint-line" id="upload-hint"></p>
       </div>
       <footer class="cap-foot">
-        <button class="btn btn-primary" data-action="shoot" id="btn-shoot">按下拍照键</button>
+        <button class="btn btn-primary" data-action="shoot" id="btn-shoot">开始记录</button>
         <button class="btn btn-solid hidden" data-action="scan" id="btn-scan">开始生成标本</button>
         <button class="btn btn-link hidden" data-action="retake" id="btn-retake">重新拍摄</button>
         <button class="btn btn-link" data-action="upload-photo" id="btn-upload">或上传一张照片</button>
@@ -123,7 +124,7 @@
 
       <header class="scan-head">
         <span class="eyebrow">ACTIAS / CAPTURE</span>
-        <h2 class="scan-title" id="scan-title">开始扫描</h2>
+        <h2 class="scan-title" id="scan-title">正在生成数字身影 ......</h2>
       </header>
 
       <div class="scan-status">
@@ -135,14 +136,14 @@
       </div>
 
       <div class="scan-actions">
-        <button class="btn btn-solid" data-action="" id="btn-scan-next" disabled>扫描中<em>↗</em></button>
+        <button class="btn btn-solid" data-action="" id="btn-scan-next" disabled>生成中<em>↗</em></button>
       </div>
     </section>
 
     <!-- 05 查看模型 -->
     <section class="screen" data-screen="model">
       <div class="pad overlay-bottom">
-        <button class="btn btn-primary" data-action="to-release">发 布</button>
+        <button class="btn btn-primary" data-action="to-release">收藏这次相遇</button>
       </div>
     </section>
 
@@ -176,10 +177,16 @@
       <canvas class="stage-canvas" id="cv-release"></canvas>
       <header class="release-head">
         <span class="eyebrow">ACTIAS / RELEASE</span>
-        <h2 class="release-title" id="rel-title">它已经准备好了</h2>
+        <h2 class="release-title" id="rel-title">让生命回归自然</h2>
+        <p class="release-sub">请轻轻打开观察罩，将它放归到原有的自然生境</p>
       </header>
       <div class="pad overlay-bottom">
-        <button class="btn btn-release" data-action="release" id="btn-release"><span>发 布</span></button>
+        <div class="release-card" id="rel-card" hidden>
+          <b id="rel-card-name">—</b>
+          <span id="rel-card-when">—</span>
+          <span id="rel-card-size">—</span>
+        </div>
+        <button class="btn btn-release" data-action="release" id="btn-release"><span>确认放归</span></button>
         <a class="btn btn-link hidden" id="rel-open" href="./gallery.html" target="_blank" rel="noopener">打开图谱</a>
         <p class="hint-line tiny hidden" id="rel-status"></p>
         <button class="btn btn-link hidden" data-action="back-model">再看看</button>
