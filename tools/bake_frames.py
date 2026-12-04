@@ -161,7 +161,7 @@ def load_layout(value):
 
 
 def bake(cutout, kind, layout, frame_count, out_dir, quality=0.9, timeout=900,
-         frame_size=512, mime="image/jpeg", verbose=False):
+         frame_size=512, mime="image/webp", verbose=False):
     chrome = find_chrome()
     if not chrome:
         raise SystemExit("找不到无头浏览器；用 CHROME=/path/to/chrome 指定")
@@ -242,7 +242,8 @@ def main():
     cli.add_argument("--quality", type=float, default=0.9, help="编码质量，默认 0.9")
     cli.add_argument("--frame-size", type=int, default=512,
                      help="帧长边，默认 512（图谱里实际只画 120~220px，烘 1024 反而因降采样变糊）")
-    cli.add_argument("--format", default="jpeg", choices=["jpeg", "webp"], help="帧格式，默认 jpeg")
+    cli.add_argument("--format", default="webp", choices=["jpeg", "webp"],
+                     help="帧格式，默认 webp（jpeg 无 alpha，画到画布上会是黑方块）")
     cli.add_argument("--timeout", type=int, default=900, help="整轮超时秒数")
     args = cli.parse_args()
 

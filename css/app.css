@@ -231,6 +231,64 @@ body { overflow: hidden; }
 }
 .btn-primary:not(:disabled):hover { border-color: rgba(232, 171, 84, 0.7); background: rgba(232, 171, 84, 0.2); }
 
+/* 采集屏「开始记录」：跟开始屏、放置屏共用同一档主操作键外观
+   （白实心 + 胶囊圆角 + 黑字）。id 选择器压过 .btn-primary 的琥珀色。 */
+.cap-foot #btn-shoot {
+  display: flex; align-items: center; justify-content: center;
+  /* 尺寸也跟开始屏对齐：大屏下别被 .cap-foot .btn 的 860px 拉宽 */
+  width: min(440px, 100%); max-width: 440px; margin: 0 auto;
+  border: 1px solid transparent; border-radius: 999px;
+  background: #ffffff; color: #0b0f0d;
+  height: var(--btn-h); padding: 0 32px;
+  font-family: inherit;
+  font-size: calc(var(--btn-fs) * 1.45); font-weight: 600; letter-spacing: .14em;
+  /* .btn 底子上的毛玻璃会把白底糊成半透明，这里关掉 */
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: background .28s, color .28s, opacity .28s, border-color .28s, box-shadow .28s,
+              transform .28s cubic-bezier(.2, .7, .3, 1);
+}
+.cap-foot #btn-shoot:not(:disabled):hover,
+.cap-foot #btn-shoot:focus-visible {
+  outline: none; background: #eef2ef;
+  box-shadow: 0 6px 26px #ffffff2e; transform: translateY(-1px);
+}
+/* 按下态：跟未选中/禁用时同一个观感 —— 整体压到 30% 不透明度 */
+.cap-foot #btn-shoot:active,
+.cap-foot #btn-shoot.is-pressed {
+  transform: scale(.93) translateY(2px);
+  opacity: .3;
+}
+
+/* 采集屏「开始生成标本」：与主操作键同尺寸/圆角/字重，配色为橄榄绿实心 + 淡描边 + 白字 */
+.cap-foot #btn-scan {
+  display: flex; align-items: center; justify-content: center;
+  width: min(440px, 100%); max-width: 440px; margin: 0 auto;
+  border: 1px solid rgba(150, 166, 142, 0.55); border-radius: 999px;
+  background: #43503a; color: #ffffff;
+  height: var(--btn-h); padding: 0 32px;
+  font-family: inherit;
+  font-size: calc(var(--btn-fs) * 1.45); font-weight: 600; letter-spacing: .14em;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: background .28s, color .28s, opacity .28s, border-color .28s,
+              transform .28s cubic-bezier(.2, .7, .3, 1);
+}
+.cap-foot #btn-scan:not(:disabled):hover,
+.cap-foot #btn-scan:focus-visible {
+  outline: none; background: #4d5c43;
+  border-color: rgba(168, 184, 160, 0.75);
+  transform: translateY(-1px);
+}
+/* 按下态与另外三颗主操作键一致：整体压到 30% 不透明度 */
+.cap-foot #btn-scan:active,
+.cap-foot #btn-scan.is-pressed {
+  transform: scale(.93) translateY(2px);
+  opacity: .3;
+}
+
 .btn-solid {
   border-color: var(--line-3);
   background: rgba(28, 42, 34, 0.72);
@@ -411,6 +469,42 @@ body { overflow: hidden; }
 }
 .scan-actions .btn em { font-style: normal; font-size: 11px; opacity: 0.55; }
 
+/* 扫描屏这颗按钮：形状/尺寸/字重与其它主操作键完全一致（胶囊 + 大字号），
+   只是按状态换配色 —— 「生成中」灰，「查看标本」橄榄绿 */
+.scan-actions #btn-scan-next {
+  flex: 0 1 auto;
+  width: min(440px, 100%); max-width: 440px;
+  margin: 0 auto;
+  height: var(--btn-h);
+  padding: 0 32px;
+  border-radius: 999px;
+  font-size: calc(var(--btn-fs) * 1.45);
+  font-weight: 600; letter-spacing: .14em;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  transition: background .28s, color .28s, border-color .28s, opacity .28s,
+              transform .28s cubic-bezier(.2, .7, .3, 1);
+}
+/* 「生成中」= 和前面几颗按钮禁用时同一个灰色观感：
+   白胶囊整体压到 30% 不透明度（同 .btn:disabled），不是描边款 */
+.scan-actions #btn-scan-next:disabled {
+  background: #ffffff;
+  border-color: transparent;
+  color: #0b0f0d;
+  opacity: .3;
+}
+.scan-actions #btn-scan-next:not(:disabled) {
+  background: #43503a;
+  border-color: rgba(150, 166, 142, 0.55);
+  color: #ffffff;
+}
+.scan-actions #btn-scan-next:not(:disabled):hover {
+  background: #4d5c43;
+  border-color: rgba(168, 184, 160, 0.75);
+}
+.scan-actions #btn-scan-next:not(:disabled):active {
+  transform: scale(.93) translateY(2px);
+}
+
 /* ---------------------------------------------------------- 3D 画布 */
 .stage-canvas {
   position: absolute; inset: 0;
@@ -503,6 +597,28 @@ body { overflow: hidden; }
 /* 顶部/底部覆盖层压在字段之上，保证按钮与徽标可点、可读 */
 [data-screen="model"] .overlay-bottom { z-index: 3; }
 [data-screen="model"] .model-head { z-index: 3; pointer-events: none; }
+
+/* 05 标本屏「收藏这次相遇」：与其它主操作键同款胶囊（同高/同字号/同字重），
+   填充换成蜜桃黄、字用深棕 */
+#app [data-screen="model"] .overlay-bottom .btn-primary {
+  width: min(440px, 100%); max-width: 440px;
+  margin: 0 auto;
+  height: var(--btn-h);
+  padding: 0 32px;
+  border: 1px solid transparent; border-radius: 999px;
+  background: #fdc38a; color: #6b3f14;
+  font-size: calc(var(--btn-fs) * 1.45);
+  font-weight: 600; letter-spacing: .14em;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  transition: background .28s, color .28s, opacity .28s, border-color .28s,
+              transform .28s cubic-bezier(.2, .7, .3, 1);
+}
+#app [data-screen="model"] .overlay-bottom .btn-primary:not(:disabled):hover {
+  background: #ffd0a3; border-color: transparent; transform: translateY(-1px);
+}
+#app [data-screen="model"] .overlay-bottom .btn-primary:active {
+  transform: scale(.93) translateY(2px); opacity: .3;
+}
 [data-screen="release"] .release-head { z-index: 2; pointer-events: none; }
 
 
@@ -530,6 +646,35 @@ body { overflow: hidden; }
 /* 采集屏标题：位置/字体/字距/颜色统一由 css/place-cocoon.css 提供，
    与 place 屏共用同一份声明；此处只补层级与事件穿透 */
 [data-screen="capture"] .capture-head { z-index: 2; pointer-events: none; }
+
+/* 各屏标题 / 副标题统一：标题 24px 加粗，副标题 20px 浅灰。
+   加 #app 提高权重，压过 place-cocoon.css 里共用的 [data-screen] 声明。 */
+#app .place-title,
+#app .capture-title,
+#app .release-title,
+#app .scan-title {
+  font-size: 24px;
+  font-weight: 600;
+}
+/* 05 标本屏的标本名单独用 20px */
+#app .model-title {
+  font-size: 20px;
+  font-weight: 600;
+}
+/* 07 放归屏：副标题不换行，放同一排（标题区加宽，字距收一点） */
+#app [data-screen="release"] .release-head {
+  max-width: 88%;
+}
+#app [data-screen="release"] .release-sub {
+  letter-spacing: .02em;
+}
+#app .capture-sub,
+#app .release-sub,
+#app .scan-sub,
+#app .model-sub {
+  font-size: 20px;
+  color: #c9c9c9;
+}
 
 /* 采集屏内容：在标题与底部按钮之间居中，取景框不压缩，文案与取景框拉开间距 */
 [data-screen="capture"] .center-col { padding-top: 15vh; padding-bottom: 12vh; }
@@ -583,25 +728,32 @@ body { overflow: hidden; }
 .data-row b { font-weight: 400; color: rgba(232, 240, 232, 0.86); font-family: var(--mono); font-size: 11px; letter-spacing: 0.03em; }
 
 /* ---------------------------------------------------------- 放飞 */
-.btn-release {
-  position: relative;
-  padding: 20px;
-  font-family: var(--mono);
-  font-size: 15px;
-  letter-spacing: 0.4em;
-  text-indent: 0.4em;
-  color: var(--mint);
-  border-color: rgba(140, 234, 180, 0.38);
-  background: linear-gradient(180deg, rgba(140, 234, 180, 0.12), rgba(140, 234, 180, 0.02));
-  overflow: hidden;
+/* 「确认放归」：与前面主操作键同款胶囊（同高/同字号/同字重），
+   填充用橄榄绿 + 淡描边 + 白字，替掉原来的薄荷色描边长条 */
+#app [data-screen="release"] .btn-release {
+  display: flex; align-items: center; justify-content: center;
+  width: min(440px, 100%); max-width: 440px;
+  margin: 0 auto;
+  height: var(--btn-h);
+  padding: 0 32px;
+  border: 1px solid rgba(150, 166, 142, 0.55); border-radius: 999px;
+  background: #43503a;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: calc(var(--btn-fs) * 1.45);
+  font-weight: 600; letter-spacing: .14em; text-indent: 0;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  transition: background .28s, border-color .28s, opacity .28s,
+              transform .28s cubic-bezier(.2, .7, .3, 1);
 }
-.btn-release::after {
-  content: ""; position: absolute; inset: 0;
-  background: radial-gradient(circle at 50% 130%, rgba(140, 234, 180, 0.28), transparent 62%);
-  opacity: 0;
-  transition: opacity 0.5s;
+#app [data-screen="release"] .btn-release::after { display: none; }
+#app [data-screen="release"] .btn-release:hover {
+  background: #4d5c43;
+  border-color: rgba(168, 184, 160, 0.75);
 }
-.btn-release:hover::after { opacity: 1; }
+#app [data-screen="release"] .btn-release:active {
+  transform: scale(.93) translateY(2px); opacity: .3;
+}
 .btn-release span { position: relative; z-index: 2; }
 
 /* 发布屏的「再放一只」：比通用 btn-link 大一号、也亮一点，容易点到 */
@@ -639,16 +791,18 @@ body { overflow: hidden; }
   text-align: center;
 }
 .release-card b {
-  margin-bottom: 5px;
-  font-size: clamp(20px, 3.4vw, 36px);
+  margin-bottom: 8px;
+  font-size: 32px;
   font-weight: 500;
   letter-spacing: 0.1em;
   color: var(--text);
 }
+/* 相遇时间 / 体长：与上面标本名同色同档，不再逐级变灰 */
 .release-card span {
-  font-size: clamp(12px, 1.65vw, 17px);
+  font-size: 20px;
   letter-spacing: 0.05em;
   line-height: 1.6;
+  color: var(--text);
 }
 /* display:flex 会盖掉 UA 的 [hidden]，显式补回来 */
 .release-card[hidden] { display: none; }

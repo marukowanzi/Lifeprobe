@@ -388,11 +388,15 @@ body.gallery .select-ring {
   width: 66px;
   height: 66px;
   border-radius: 50%;
-  border: 1.5px solid rgba(232, 237, 223, 0.78);
+  border: 2px solid rgba(243, 240, 220, 0.9);
   box-shadow:
-    0 0 0 1px rgba(2, 7, 6, 0.55),
-    0 0 22px rgba(140, 234, 180, 0.55),
-    inset 0 0 18px rgba(140, 234, 180, 0.22);
+    /* 贴着环的一圈硬边，边缘不发虚 */
+    0 0 0 2px rgba(243, 240, 220, 0.42),
+    /* 近处光晕 */
+    0 0 12px 4px rgba(243, 240, 220, 0.32),
+    /* 远处弥散 */
+    0 0 56px 12px rgba(243, 240, 220, 0.16),
+    inset 0 0 20px rgba(243, 240, 220, 0.22);
   transform: translate3d(var(--ring-x, -9999px), var(--ring-y, -9999px), 0)
     translate(-50%, -50%) scale(var(--ring-scale, 1));
   opacity: 0;
@@ -404,8 +408,8 @@ body.gallery .select-ring.on { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
   body.gallery .select-ring.on { animation: ringBreathe 3.2s ease-in-out infinite; }
   @keyframes ringBreathe {
-    0%, 100% { box-shadow: 0 0 0 1px rgba(2, 7, 6, 0.55), 0 0 22px rgba(140, 234, 180, 0.5),  inset 0 0 18px rgba(140, 234, 180, 0.2); }
-    50%      { box-shadow: 0 0 0 1px rgba(2, 7, 6, 0.55), 0 0 32px rgba(140, 234, 180, 0.72), inset 0 0 24px rgba(140, 234, 180, 0.3); }
+    0%, 100% { box-shadow: 0 0 0 2px rgba(243, 240, 220, 0.36), 0 0 11px 3px rgba(243, 240, 220, 0.28), 0 0 50px 10px rgba(243, 240, 220, 0.13), inset 0 0 18px rgba(243, 240, 220, 0.2); }
+    50%      { box-shadow: 0 0 0 2px rgba(243, 240, 220, 0.52), 0 0 16px 6px rgba(243, 240, 220, 0.42), 0 0 66px 16px rgba(243, 240, 220, 0.2), inset 0 0 24px rgba(243, 240, 220, 0.28); }
   }
 }
 
@@ -428,16 +432,17 @@ body.gallery .specimen-tag {
   position: absolute;
   left: 0;
   top: 0;
-  padding: 1.3cqw 2.2cqw;
-  border: 1px solid rgba(232, 237, 223, 0.55);
-  background: rgba(7, 11, 10, 0.62);
+  padding: 2cqw 2.8cqw;
+  border: 1px solid rgba(236, 241, 228, 0.68);
+  border-radius: 2.2cqw;
+  background: rgba(7, 11, 10, 0.55);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   font-family: var(--fp-mono);
-  font-size: clamp(6.5px, 1.25cqw, 9px);
-  line-height: 1.55;
-  letter-spacing: 0.04em;
-  color: rgba(229, 238, 217, 0.72);
+  font-size: clamp(10px, 1.9cqw, 15px);
+  line-height: 1.7;
+  letter-spacing: 0.05em;
+  color: rgba(229, 238, 217, 0.8);
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
@@ -450,19 +455,32 @@ body.gallery .specimen-tag {
 body.gallery .specimen-tag.on { opacity: 0.8; }
 body.gallery .specimen-tag.cur {
   opacity: 1;
-  border-color: rgba(236, 241, 228, 0.92);
-  background: rgba(7, 11, 10, 0.8);
-  color: rgba(236, 241, 228, 0.86);
+  border-color: rgba(236, 241, 228, 0.95);
+  background: rgba(7, 11, 10, 0.78);
+  color: rgba(236, 241, 228, 0.9);
 }
 body.gallery .specimen-tag b {
   display: block;
-  margin-bottom: 0.4cqw;
-  font-size: clamp(8px, 1.55cqw, 11px);
+  margin-bottom: 0.7cqw;
+  font-size: clamp(15px, 2.7cqw, 23px);
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--fp-head);
 }
 body.gallery .specimen-tag span { display: block; }
+/* 选中那只：牌底一枚奶白三角，箭头尖正好落在选中环的上沿 */
+body.gallery .specimen-tag.cur::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: 100%;
+  margin-top: 2px;
+  transform: translateX(-50%);
+  width: 0; height: 0;
+  border-left: 1.9cqw solid transparent;
+  border-right: 1.9cqw solid transparent;
+  border-top: 2.4cqw solid rgba(243, 240, 220, 0.95);
+  filter: drop-shadow(0 0 6px rgba(243, 240, 220, 0.5));
+}
 @media (orientation: landscape) and (min-width: 900px) {
   body.gallery #garden-labels .specimen-tag {
     transform-origin: 50% 100%;

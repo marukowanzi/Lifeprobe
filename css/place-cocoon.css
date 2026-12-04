@@ -65,21 +65,30 @@
 
 .place-cocoon #place-done {
   display: flex; align-items: center; justify-content: center;
-  /* 与 03 采集屏的「按下拍照键」同一档尺寸 */
+  /* 与 01 开始屏、03 采集屏同一档主操作键：白实心 + 胶囊圆角 + 黑字 */
   width: 100%; max-width: 440px; margin: 0 auto;
-  border: 1px solid #98b09c80; border-radius: 2px;
-  background: #bbd8c20e; color: #e6f1e7;
-  height: var(--btn-h); padding: 0 24px; line-height: 1;
-  font-family: inherit; font-weight: 400;
-  font-size: var(--btn-fs); letter-spacing: .18em;
+  border: 1px solid transparent; border-radius: 999px;
+  background: #ffffff; color: #0b0f0d;
+  height: var(--btn-h); padding: 0 32px; line-height: 1;
+  font-family: inherit; font-weight: 600;
+  font-size: calc(var(--btn-fs) * 1.45); letter-spacing: .14em;
   cursor: pointer;
-  transition: background .3s, border-color .3s, box-shadow .3s;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: background .28s, color .28s, opacity .28s, border-color .28s, box-shadow .28s,
+              transform .28s cubic-bezier(.2, .7, .3, 1);
 }
 .place-cocoon #place-done:hover,
 .place-cocoon #place-done:focus-visible {
-  outline: none; border-color: #b1d8bc; background: #bbd8c21a; box-shadow: 0 0 18px #a6e2bc12;
+  outline: none; background: #eef2ef;
+  box-shadow: 0 6px 26px #ffffff2e; transform: translateY(-1px);
 }
-.place-cocoon #place-done:active { transform: translateY(1px) }
+/* 按下态：跟未选中/禁用时同一个观感 —— 整体压到 30% 不透明度 */
+.place-cocoon #place-done:active,
+.place-cocoon #place-done.is-pressed {
+  transform: scale(.93) translateY(2px);
+  opacity: .3;
+}
 
 /* 入罩屏隐藏全局 HUD，保持画面纯净 */
 #app[data-screen="place"] .hud {

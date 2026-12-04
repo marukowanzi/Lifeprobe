@@ -372,6 +372,11 @@ function spriteFor(url, kind, layout, frames) {
  * 失败由调用方决定是否回退现场烘焙。
  */
 function framesFor(urls) {
+  // 预烘焙帧必须带透明通道（webp/png）。早期 bake 默认输出 jpeg，没有 alpha，
+  // 整帧画到画布上就是一块实心黑方块 —— 这种直接拒绝，让调用方退回现场烘焙。
+  if (urls.length && urls.every((u) => /\.jpe?g(\?|$)/i.test(u))) {
+    return Promise.reject(new Error('baked frames are jpeg (no alpha)'));
+  }
   const key = urls.join('|');
   let p = BAKED.get(key);
   if (!p) {
@@ -759,8 +764,9 @@ export class Garden2d {
     ring.style.setProperty('--ring-y', `${it.py}px`);
     ring.style.setProperty('--ring-scale', String(it.k));
     if (it.node) {
-      // 标本越大，铭牌越往上抬，别压在翅面上；背景蝴蝶仍按透视比例
-      const lift = it.isExtra ? Math.round(34 * it.k + 12) : Math.round(Math.max(46, it.size * 0.62));
+      // 抬升量 = 环半径（环直径 66px，跟着 k 缩放）+ 箭头那点余量。
+      // 这样铭牌底边的箭头尖正好压在环的上沿，指着环里的动物。
+      const lift = Math.round(33 * (it.k || 1) + 6);
       it.node.style.setProperty('--tag-lift', `${lift}px`);
     }
   }

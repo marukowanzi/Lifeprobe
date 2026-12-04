@@ -156,6 +156,7 @@ const AUTO_START = false;    // true = 快门后直接开跑工作流，不用�
    本机用 localhost / 127.0.0.1 或 https 才能开。 */
 let camStream = null;
 let camDeviceId = '';
+let camDeviceCount = 1;   // 实际可用镜头数（只用于决定要不要支持点画面切换）
 let camBound = false;
 
 function camHint(text) {
@@ -204,8 +205,10 @@ async function startCamera() {
 
   if (!camBound) {
     camBound = true;
-    // 有多个摄像头时，点画面切到下一个
-    v.addEventListener('click', () => { if (camStream) switchCamera(); });
+    // 只在真的有多颗可用镜头时才允许点画面切换（枚举出的个数不可靠，这里按实际设备判定）
+    v.addEventListener('click', () => {
+      if (camStream && camDeviceCount > 1) switchCamera();
+    });
   }
 
   stopCamera();
@@ -240,12 +243,16 @@ async function startCamera() {
   const settings = track && track.getSettings ? track.getSettings() : {};
   camDeviceId = settings.deviceId || camDeviceId;
 
-  let count = 1;
+  // 只统计「有设备名、且不是同一颗」的真实镜头：enumerateDevices 常把虚拟/虚拟分身
+  // 也列成 videoinput，之前那句「共 2 个」就是这么冒出来的，实际只有一颗。
   try {
-    const devices = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput');
-    count = devices.length || 1;
-  } catch (e) { /* 枚举失败不影响预览 */ }
-  camHint(count > 1 ? `已接入摄像头（共 ${count} 个，点画面可切换）` : '');
+    const devices = (await navigator.mediaDevices.enumerateDevices())
+      .filter((d) => d.kind === 'videoinput' && d.deviceId && d.label);
+    const ids = new Set(devices.map((d) => d.deviceId));
+    camDeviceCount = ids.size;
+  } catch (e) { camDeviceCount = 1; }
+  // 不再提示「共 N 个」——预览正常就是就绪，别拿设备数量打扰用户
+  camHint('');
   camDiag();
 }
 
@@ -408,6 +415,10 @@ async function shoot() {
 
   shotCount++;
   showCapturedPhoto(capturedFrames[0].dataUrl);
+  // 白色「开始记录」立刻撤掉：它比照片卡宽（大屏 860px），晚 420ms 才隐藏的话，
+  // 会在卡片两侧露出一条白边再消失 —— 就是那下「闪」。
+  $('#btn-shoot').classList.add('hidden');
+  $('#btn-upload').classList.add('hidden');
   if (shotCount === 1) {
     setTimeout(() => {
       enterShotState();
@@ -956,12 +967,26 @@ document.addEventListener('click', (e) => {
   if (!el) return;
   const act = el.dataset.action;
   switch (act) {
-    case 'begin':        go('place'); break;
-    case 'placed':       go('capture'); break;
+    // 遮罩 280ms 就压上来，:active 只存在手指按着的那几十毫秒，看不清。
+    // 先把按下态钉住 130ms 再切屏，按下去的反馈才真的能被看见。
+    case 'begin':
+      el.classList.add('is-pressed');
+      // 演完按下态再移除，免得下次回到开始屏时按钮还是压着的
+      setTimeout(() => { el.classList.remove('is-pressed'); go('place'); }, 130);
+      break;
+    // 放罩屏同理：先演完按下态再切
+    case 'placed':
+      el.classList.add('is-pressed');
+      setTimeout(() => { el.classList.remove('is-pressed'); go('capture'); }, 130);
+      break;
     case 'shoot':        shoot(); break;
     case 'upload-photo': $('#photo-input').click(); break;
     case 'retake':       retake(); break;
-    case 'scan':         runScan(); break;
+    // 生成标本同理：先演完按下态再进扫描屏
+    case 'scan':
+      el.classList.add('is-pressed');
+      setTimeout(() => { el.classList.remove('is-pressed'); runScan(); }, 130);
+      break;
     case 'retry-scan':   runScan(); break;
     case 'to-naming':    go('naming'); break;
     case 'to-release':   autoPublish = true; confirmName(); break;

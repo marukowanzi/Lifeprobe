@@ -96,19 +96,35 @@
   display: flex; align-items: center; justify-content: center;
   /* 与 03 采集屏的「按下拍照键」同一档尺寸 */
   width: min(440px, 80vw); height: var(--btn-h); min-height: 0;
-  padding: 0 24px;
+  padding: 0 32px;
   margin: 24px auto 0;
-  border: 1px solid #81998a7a; border-radius: 2px;
-  color: #d4ded7;
-  background: linear-gradient(110deg, #b2d4bc09, #b2d4bc02);
-  font-size: var(--btn-fs); letter-spacing: .18em;
+  /* 白实心 + 大圆角胶囊：暗场上唯一的亮块，视线自然落上去 */
+  border: 1px solid transparent; border-radius: 999px;
+  color: #0b0f0d;
+  background: #ffffff;
+  font-size: calc(var(--btn-fs) * 1.45); font-weight: 600; letter-spacing: .14em;
   font-family: inherit; cursor: pointer;
   text-decoration: none; pointer-events: auto;
-  transition: background .3s, border-color .3s, box-shadow .3s;
+  /* 移动端别让系统灰高亮盖掉自己的按下态 */
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  /* 回弹慢一点，按下由 :active 里的 duration 单独压快 */
+  transition: background .28s, color .28s, opacity .28s, border-color .28s, box-shadow .28s,
+              transform .28s cubic-bezier(.2, .7, .3, 1);
 }
 .cocoon-screen #start:hover,
-.cocoon-screen #start:focus-visible { outline: none; border-color: #c0d4c3; background: #b2d4bc12; box-shadow: 0 0 18px #a6e2bc12 }
-.cocoon-screen #start:active { transform: translateY(1px) }
+.cocoon-screen #start:focus-visible {
+  outline: none; background: #eef2ef;
+  box-shadow: 0 6px 26px #ffffff2e;
+  transform: translateY(-1px);
+}
+/* 按下态：跟未选中/禁用时同一个观感 —— 整体压到 30% 不透明度（同 .btn:disabled）。
+   .is-pressed 由 app.js 的 begin 分支钉住 130ms，不依赖 :active 的存活时长。 */
+.cocoon-screen #start:active,
+.cocoon-screen #start.is-pressed {
+  transform: scale(.93) translateY(2px);
+  opacity: .3;
+}
 
 .cocoon-screen .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap }
 
