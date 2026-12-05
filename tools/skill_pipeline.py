@@ -367,6 +367,60 @@ def stage_generate(ctx):
 
 
 # ---------------------------------------------------------------- 5 骨骼定位
+def _ask_dorsal(inspection):
+    """看侧视投影问视觉模型「足伸在哪一侧」，得出背面是 +Z 还是 −Z。
+
+    为什么不复用 identify 那次调用：那次看的是原照片（俯视背部照），翅展开时
+    足被翅面整个挡住，模型只能按常识猜。侧视投影里足是唯一腹面独占的结构。
+
+    默认只问 `kind=winged`（外露翅面）的：鞘翅闭合的那类背面是厚壳，几何投票
+    实测 9/9，没必要花这 1600 token。`DORSAL_VISION=always` 强行每只都问，
+    `off` 全关。
+
+    返回 None 表示「问不出来」（没 key、没图、足被遮挡、置信度低），
+    调用方回退到几何投票——甲虫那一套本来就是对的，视觉只是补展翅类的洞。
+    """
+    mode = (os.environ.get("DORSAL_VISION") or "auto").strip().lower()
+    if mode in ("0", "off", "false", "no"):
+        return None
+    if mode != "always":
+        layout_file = inspection / "display_layout.json"
+        kind = ""
+        if layout_file.is_file():
+            kind = str((json.loads(layout_file.read_text(encoding="utf-8")) or {}).get("kind") or "").lower()
+        if kind == "ground":
+            log("背腹判读跳过 · 鞘翅闭合（kind=ground），几何投票够用", "")
+            return None
+    if not os.environ.get("TOKENHUB_API_KEY"):
+        log("背腹判读跳过 · 没配 TOKENHUB_API_KEY", "")
+        return None
+    views = []
+    # XZ: u=x, v=z, depth=y；ZY: u=z, v=y, depth=x。两种都是「图像上方 = 该轴正方向」，
+    # plus/minus 只换观察侧（遮挡顺序），不改上下，所以优先 plus、没有再退 minus。
+    for prefix in ("XZ", "ZY"):
+        for pattern in (f"{prefix}_plus.png", f"{prefix}_*.png"):
+            hit = sorted(inspection.glob(pattern))[:1]
+            if hit:
+                views.extend(hit)
+                break
+    if not views:
+        log("背腹判读跳过 · 没有侧视投影", "")
+        return None
+    try:
+        import dorsal_ask
+        result = dorsal_ask.ask(views)
+    except Exception as exc:  # noqa: BLE001
+        log(f"背腹判读跳过 · {exc}", "")
+        return None
+    if result.get("dorsal") not in ("+Z", "-Z") or float(result.get("confidence") or 0) < 0.7:
+        log(f"背腹判读不确定 · 足={result.get('feet_side')} "
+            f"conf={result.get('confidence')}，回退几何", "")
+        return None
+    up = "上" if result.get("feet_side") == "up" else "下"
+    log(f"背腹判读 · 足在画面{up}方 → 背面 {result['dorsal']}", "ok")
+    return result["dorsal"]
+
+
 def stage_inspect(ctx):
     stage("inspect", "解剖结构与投影")
     out = ctx["work"] / "inspection"
@@ -385,6 +439,7 @@ def stage_inspect(ctx):
             if candidate.is_file():
                 emit(ev="artifact", kind="projection", path=str(candidate), label=f"{view}-{suffix}")
     ctx["inspection"] = out
+    ctx["dorsal_hint"] = _ask_dorsal(out)
     stage_done("inspect", "六向投影已生成")
 
 
@@ -598,6 +653,27 @@ def deliver(ctx):
     # 有烘焙动画就用动画版，否则用原始绑定产物
     shutil.copyfile(ctx.get("glb") or ctx["candidate"], glb)
 
+    # 摆正：单图生成回来的 GLB 三条轴没有保证（实测六只里五只歪 20°~75°，
+    # 有一只卡在 YZ 对角线上），灯箱那套几何却默认 +Z 朝外、+Y 竖直。
+    # 这里按主轴把它转到该约定上，再按腹部体量补 180°，最后复核残差。
+    orientation = None
+    try:
+        import orientation as O
+        photo = work / "prepared" / "edited.png"
+        # 背腹正负优先听视觉判读：几何四条证据在展翅类会整体反向（猫头鹰蛾三条全反），
+        # 视觉答不出来时 dorsal_hint 为 None，analyze 自动退回几何投票。
+        res = O.analyze(glb, photo=photo if photo.is_file() else None,
+                        dorsal_hint=ctx.get("dorsal_hint"))
+        if res.get("apply"):
+            O.apply(glb, res["rotation"])
+        res.pop("rotation", None)
+        res["verified"] = O.verify(glb, photo=photo if photo.is_file() else None)
+        orientation = res
+        log(f"朝向归一 · 薄轴 {res['thin_axis_label']} 偏 {res['tilt_deg']:.0f}° · "
+            f"平面内 {res['spin_deg']:.0f}° · 复核薄轴→Z {res['verified']['thin_to_z_deg']:.1f}°", "ok")
+    except Exception as exc:  # noqa: BLE001
+        log(f"朝向归一跳过 · {exc}", "")
+
     # baked_clips 以最终 GLB 里实际存在的 animations 为准（复跑/续跑都不会漏）
     baked = ctx.get("baked_clips", [])
     if not static_mode:
@@ -629,6 +705,9 @@ def deliver(ctx):
                 head_axis = [round(float(c), 4) for c in (vec / norm)]
     except Exception as exc:  # noqa: BLE001
         log(f"头方向读取跳过 · {exc}", "")
+    if orientation and orientation.get("apply"):
+        # 已经摆正过：本地 +Y 就是头朝上，前端不用再做头向旋转
+        head_axis = [0.0, 1.0, 0.0]
     if head_axis is None:
         # 跳过绑骨骼后没有 Head/Abdomen 可读：用几何启发摆正——虫体三轴里
         # 「第二长」的是头尾（最长常是腿展/翅展，最短是背腹厚），头端取横向
@@ -746,6 +825,8 @@ def deliver(ctx):
         "kind": kind, "display_layout": layout, "record": record,
         "static_fallback": static_mode,
         "head_axis": head_axis,
+        # 朝向归一的依据：主轴、偏角、平面内翻转、复核残差（摆不正时这里能看出原因）
+        "orientation": orientation,
         "stages": ["cutout", "prepare", "generate", "inspect"]
                   + (["identify"] if obs else []),
         "baked_clips": baked,
@@ -845,6 +926,9 @@ def main():
     cli.add_argument("--from", dest="start_at", help="从指定阶段开始（复跑用）")
     cli.add_argument("--captured-at", default="")
     args = cli.parse_args()
+
+    # 单独跑流水线时也把腾讯云域名摘出系统代理（bridge 拉起时会先做一遍，这里是直跑兜底）
+    cloud_gen.ensure_network()
 
     work = Path(args.work).resolve()
     work.mkdir(parents=True, exist_ok=True)

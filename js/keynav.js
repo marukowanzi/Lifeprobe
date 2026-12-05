@@ -92,7 +92,7 @@
 
   /** 按钮显隐 / 切屏之后：选中项失效就换一个，候选数量变了就重新分配置灰 */
   function ensure() {
-    if (!armed) return active;
+    if (!armed || handedOver()) return active;
     var list = candidates();
     if (!active || list.indexOf(active) < 0) {
       setActive(list[0] || null);
@@ -176,6 +176,13 @@
     }
   }
 
+  /* ------------------------------------------------ 键盘交给别人时让位 */
+  // 页内图谱层（整屏 iframe）打开后，方向键 / Enter 归图谱页自己用，
+  // 这里连候选都别兜、更别去 focus，否则会把焦点从图谱里抢回来
+  function handedOver() {
+    return !!(document.body && document.body.hasAttribute('data-keynav-off'));
+  }
+
   /* ------------------------------------------------ 输入框里不抢键 */
   function typing(el) {
     if (!el) return false;
@@ -186,7 +193,7 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
-    if (typing(e.target)) return;
+    if (typing(e.target) || handedOver()) return;
 
     if (e.key === 'Enter') {
       e.preventDefault();               // 免得浏览器再原生激活一次，变成双击

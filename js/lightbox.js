@@ -200,6 +200,106 @@ export function raycastSurface(surface, origin, direction) {
 }
 
 /**
+ * 在灯箱正面挑一个「布面上落得住、画面上也站得住」的贴合点。
+ *
+ * 原来是从固定机位打一条固定射线，落点跟屏幕形状完全无关：屏幕一窄（竖屏），
+ * 标本就被顶到布面右缘、半个身子出了画，看起来像浮在布前面。这里改成按
+ * **屏幕**采样，落点天生就跟视口对得上：
+ *
+ * 1. 在 NDC 安全框里撒网格，每格从相机打一条射线；
+ * 2. 只留命中布面、法线朝相机、且周围一圈（模型足迹的大小）也全是布面的格子
+ *    —— 这一条同时排掉「布面边缘」和「只挂住一缕布丝」的位置；
+ * 3. 在这些格子里取离目标构图点最近的。
+ *
+ * 没有任何一格合格时返回离目标最近的「能命中的格子」（supported=false），
+ * 调用方据此判断要不要退回老办法。
+ *
+ * @param {THREE.Mesh} surface 灯箱面
+ * @param {object} opts
+ * @param {THREE.Camera} opts.camera 取景相机（必须是最终构图的那一台）
+ * @param {{x:number,y:number}} opts.target 目标 NDC（略偏右/偏下 → 参考稿构图）
+ * @param {number} opts.safe NDC 安全框半宽（|x|、|y| 上限）
+ * @param {number} opts.grid 每边格数
+ * @param {number} opts.footprint 需要多大一圈「实心布面」才算落得住（NDC 单位）
+ * @param {number} opts.normalDot 法线朝相机的最小分量
+ */
+export function pickLandingPoint(surface, {
+  camera,
+  target = { x: 0.14, y: -0.12 },
+  safe = 0.44,
+  grid = 15,
+  footprint = 0.12,
+  normalDot = 0.5,
+} = {}) {
+  if (!camera) throw new Error('pickLandingPoint 需要相机');
+
+  const raycaster = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  const step = (safe * 2) / Math.max(1, grid - 1);
+  const cells = new Array(grid * grid).fill(null);
+
+  const facing = (cell) => (cell ? cell.facing >= normalDot : false);
+
+  for (let j = 0; j < grid; j++) {
+    for (let i = 0; i < grid; i++) {
+      const x = -safe + i * step;
+      const y = -safe + j * step;
+      raycaster.setFromCamera(ndc.set(x, y), camera);
+      const hit = raycaster.intersectObject(surface, false)[0];
+      if (!hit) continue;
+      const normal = hit.face.normal.clone().transformDirection(surface.matrixWorld).normalize();
+      // 纱面是双面材质，法线方向不定；统一翻到朝相机那一侧再判「正面有多正」
+      if (normal.dot(raycaster.ray.direction) > 0) normal.negate();
+      cells[j * grid + i] = {
+        i, j, x, y,
+        point: hit.point.clone(),
+        normal,
+        facing: -normal.dot(raycaster.ray.direction),
+      };
+    }
+  }
+
+  // 足迹要几圈格子：只按半个模型估，整只都要求实心会永远选不出点
+  const ring = Math.max(1, Math.round(footprint / step));
+  let best = null;
+  let bestScore = Infinity;
+  let loose = null;
+  let looseScore = Infinity;
+
+  for (const cell of cells) {
+    if (!cell) continue;
+    const score = Math.hypot(cell.x - target.x, cell.y - target.y);
+    if (facing(cell) && score < looseScore) { looseScore = score; loose = cell; }
+    if (!facing(cell)) continue;
+    // 足迹很少能整圈都压在布上（标本比布上的褶皱大得多），所以按「压住大半圈」算，
+    // 全都要命中等于永远选不出点
+    let solid = 0;
+    let total = 0;
+    for (let dj = -ring; dj <= ring; dj++) {
+      for (let di = -ring; di <= ring; di++) {
+        total++;
+        const ni = cell.i + di;
+        const nj = cell.j + dj;
+        if (ni >= 0 && nj >= 0 && ni < grid && nj < grid && facing(cells[nj * grid + ni])) solid++;
+      }
+    }
+    if (solid / total >= 0.75 && score < bestScore) { bestScore = score; best = cell; }
+  }
+
+  const pick = best || loose;
+  if (!pick) return null;
+  return {
+    point: pick.point,
+    normal: pick.normal,
+    ndc: { x: pick.x, y: pick.y },
+    facing: pick.facing,
+    supported: !!best,
+    ring,
+    hits: cells.filter(Boolean).length,
+  };
+}
+
+/**
  * 在灯箱上撒一批互不重叠的贴合点，用来摆多只模型。
  * 按给定方向（默认正面、左上、右下）打网格射线，挑出间距足够的接触点。
  */
@@ -403,23 +503,42 @@ export function seatOnSurface(surface, anchor, pose, model, clearance = 0.008, s
 }
 
 /**
- * 轻量贴合：只在模型底面投一小片网格，取最高的那块表面，
- * 把模型整体沿法线抬到表面之上。够用即可，不做逐顶点精确审计。
+ * 轻量贴合：在模型足迹上撒一小片网格，取最高的那块布面，
+ * 把模型整体沿法线抬到布面之上。
+ *
+ * 两个坐标域都必须落在「锚点局部」（+Z = 表面外法线、z=0 = 接触点）里：
+ * - 底面要用**真实顶点**量，不能用 AABB。模型相对锚点是转过的（头方向对齐 +
+ *   侧转 0.35），轴对齐盒会把斜放的标本包大一圈，min.z 比真正最低点还低，
+ *   于是抬升量算少、整只悬在布前面——甲虫实测悬空 0.54，比它自己还厚。
+ * - 布面高度用 anchor.worldToLocal 量的也是同一个域，两边才能相减。
  */
-export function seatOnSurfaceApprox(surface, anchor, pose, { clearance = 0.01, grid = 4 } = {}) {
+export function seatOnSurfaceApprox(surface, anchor, pose, { clearance = 0.01, grid = 4, sampleLimit = 2000 } = {}) {
   anchor.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(anchor.matrixWorld).invert();
 
-  // 先临时把锚点归零，量出「锚点局部坐标」里的包围盒
-  const savedP = anchor.position.clone();
-  const savedQ = anchor.quaternion.clone();
-  anchor.position.set(0, 0, 0);
-  anchor.quaternion.identity();
-  anchor.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(pose, true);
-  anchor.position.copy(savedP);
-  anchor.quaternion.copy(savedQ);
-  anchor.updateMatrixWorld(true);
-  if (box.isEmpty()) return null;
+  const min = new THREE.Vector3(Infinity, Infinity, Infinity);
+  const max = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
+  const v = new THREE.Vector3();
+  const local = new THREE.Matrix4();
+  const perMesh = Math.max(48, Math.ceil(sampleLimit / 16));
+  pose.traverse((mesh) => {
+    if (!mesh.isMesh || !mesh.geometry || !mesh.geometry.attributes.position) return;
+    local.multiplyMatrices(inv, mesh.matrixWorld);
+    const pos = mesh.geometry.attributes.position;
+    const step = Math.max(1, Math.floor(pos.count / perMesh));
+    for (let i = 0; i < pos.count; i += step) {
+      if (typeof mesh.getVertexPosition === 'function') mesh.getVertexPosition(i, v);
+      else v.fromBufferAttribute(pos, i);
+      v.applyMatrix4(local);
+      if (v.x < min.x) min.x = v.x;
+      if (v.y < min.y) min.y = v.y;
+      if (v.z < min.z) min.z = v.z;
+      if (v.x > max.x) max.x = v.x;
+      if (v.y > max.y) max.y = v.y;
+      if (v.z > max.z) max.z = v.z;
+    }
+  });
+  if (!Number.isFinite(min.z)) return null;
 
   const q = anchor.getWorldQuaternion(new THREE.Quaternion());
   const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(q).normalize();
@@ -431,9 +550,9 @@ export function seatOnSurfaceApprox(surface, anchor, pose, { clearance = 0.01, g
   const n = Math.max(1, grid);
   for (let i = 0; i < n; i++) {
     for (let j = 0; j < n; j++) {
-      const x = box.min.x + (box.max.x - box.min.x) * (n === 1 ? 0.5 : i / (n - 1));
-      const y = box.min.y + (box.max.y - box.min.y) * (n === 1 ? 0.5 : j / (n - 1));
-      anchor.localToWorld(p.set(x, y, box.max.z));
+      const x = min.x + (max.x - min.x) * (n === 1 ? 0.5 : i / (n - 1));
+      const y = min.y + (max.y - min.y) * (n === 1 ? 0.5 : j / (n - 1));
+      anchor.localToWorld(p.set(x, y, max.z));
       const hit = new THREE.Raycaster(p.clone(), back.clone()).intersectObject(surface, false)[0];
       if (!hit) continue;
       const z = anchor.worldToLocal(hit.point.clone()).z;
@@ -443,10 +562,10 @@ export function seatOnSurfaceApprox(surface, anchor, pose, { clearance = 0.01, g
   }
 
   const base = hits ? surfaceZ : 0;
-  const offset = base - box.min.z + clearance;
+  const offset = base - min.z + clearance;
   pose.position.z += offset;
   anchor.updateMatrixWorld(true);
-  return { samples: n * n, hits, offset, surfaceZ: base, clearance };
+  return { samples: n * n, hits, offset, surfaceZ: base, bottomZ: min.z, clearance };
 }
 
 /* ---------------------------------------------------------------- 一键贴附 */

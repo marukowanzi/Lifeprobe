@@ -8,6 +8,9 @@
 /work/
 # 发布产物：模型已经在 COS 上，catalog.json 留着记录发布历史
 /dist/gallery/models/
+# 整站部署包与上传目录（模板页、js、css、静态图都在根目录有源码），产物不进库
+/dist/pages-upload/
+/dist/*.zip
 # 预烘焙帧：和模型一样已经传 COS，本地只是烘焙时的落点
 /dist/gallery/frames/
 # canvas2D 动画预览页：单文件内嵌 base64 帧，一页几十 MB，属于调试产物
@@ -19,6 +22,8 @@
 # --------------------------------------------------------------- 测试残留
 # 技能包里的点云测试目录（含一个嵌套 venv，约 67MB）
 insect-multiview-rig/pointcloud-test-mrbhzgh3/
+# 布局调试用的单页，本地看看就行
+_land.html
 
 # --------------------------------------------------------------- Python
 .venv/
@@ -41,3 +46,9 @@ __pycache__/
 #   assets/jobs/replay.json 上一次真实运行的事件流
 #   lib-external/three/    本地化的 three.js，断网也能跑
 #   dist/gallery/catalog.json  发布清单，几 KB，有历史价值
+
+# Tencent Cloud EdgeOne
+.env
+.edgeone/*
+.tef_dist/*
+  

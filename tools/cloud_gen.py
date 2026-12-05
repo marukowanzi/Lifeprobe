@@ -61,6 +61,10 @@ def has_credentials():
     return bool(credential_source())
 
 
+# 这些域名的请求一律不走代理：都是境内接口，绕出去只会更慢更抖
+DIRECT_HOSTS = ("tencentcloudapi.com", "tencentmaas.com", "myqcloud.com", "tencentcs.com")
+
+
 def _loopback_proxy():
     """系统代理里指向本机的那几个（端口, 主机），如 Clash 的 127.0.0.1:10808。"""
     found = []
@@ -89,10 +93,26 @@ def _loopback_proxy_dead():
 
 
 def ensure_network():
-    """给子进程（含技能自带的 download_glb）也关掉已经死掉的本机代理。"""
-    if _loopback_proxy_dead() and not (os.environ.get("NO_PROXY") or "").strip():
+    """调云端之前把网络口径定死，让「梯子开关」和「生成」彻底解耦。
+
+    1. 本机代理存在但连不上（Clash 关了）：整个进程直连，否则全是 Connection refused；
+    2. 代理活着：也不让腾讯云走它——调的是境内接口，绕境外一圈只会更慢更抖，
+       44 MB 的 GLB 一旦跨境下载，卡住超过 120 秒读超时就会断在半路。
+       用 NO_PROXY 把这些域名摘出去，代理仍然照常服务浏览器，互不干扰。
+    """
+    if _loopback_proxy_dead():
         os.environ["NO_PROXY"] = "*"
         os.environ["no_proxy"] = "*"
+        return
+    for key in ("NO_PROXY", "no_proxy"):
+        current = [h.strip() for h in (os.environ.get(key) or "").split(",") if h.strip()]
+        if "*" in current:            # 已经全直连了，别再往里塞
+            continue
+        for host in DIRECT_HOSTS:
+            entry = f".{host}"
+            if entry not in current and host not in current:
+                current.append(entry)
+        os.environ[key] = ",".join(current)
 
 
 # 轮询时连续几次网络失败才转成 pending（交给 bridge 自动续查），而不是判任务失败

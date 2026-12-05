@@ -44,10 +44,26 @@ const segDist = (px, py, ax, ay, bx, by) => {
   return Math.hypot(px - (ax + dx * t), py - (ay + dy * t));
 };
 
+/** 给单只标本的载入设上限：现场烘焙偶尔会卡很久，不能让整屏陪着等 */
+const withTimeout = (promise, ms) => Promise.race([
+  promise,
+  new Promise((_, reject) => setTimeout(() => reject(new Error(`载入超时 ${ms}ms`)), ms))
+]);
+
 const SPRITE = 512;                 // 颗粒贴图边长（最大放大 2.4 倍也够用）
 const CRAWL_BAND = [0.60, 0.90];    // 爬行区：画面高度的这一带，越靠下越近
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 2.4;
+
+/* 树洞传送带（gallery 默认玩法）
+   标本从画面下沿依次露头，沿树干往上爬到顶部树洞，越爬越远越小，钻进洞口后
+   隐藏等待下一轮。同屏最多 maxOnScreen 只在途，其余在画面外排队——不画就省。 */
+const HOLE = { x: 0.5, y: 0.135 };   // 树洞：画面归一化坐标，正对树干顶部
+const SHUTTLE = {
+  duration: 60,          // 一只从露头到钻进洞口的秒数（爬得慢，看清每一段横挪）
+  gap: 2,                // 钻进洞后隔多久下一只才露头
+  maxOnScreen: 5         // 同时在途上限：清单里的标本几乎都在爬，底部持续冒新的
+};
 
 /** 同一张抠图只采一次：重进页面、重复发布都复用 */
 const SPRITES = new Map();
@@ -404,6 +420,7 @@ export class Garden2d {
     this.ring = null;
     this.time = 0;
     this.running = false;
+    this.shuttle = true;     // 树洞传送带：一只只爬出来、变小钻进洞里循环
     this.reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
     // 2D 相机：screen = world * s + (x, y)
@@ -618,35 +635,55 @@ export class Garden2d {
     this.current = null;
 
     const usable = (list || []).filter((it) => it && (it.cutout || it.glb));
-    for (let i = 0; i < usable.length; i++) {
-      const data = usable[i];
-      const kind = data.kind === 'winged' ? 'winged' : 'ground';
-      let sprite = null;
-      const baked = Array.isArray(data.frames) && data.frames.length ? data.frames : null;
-      try {
-        // 预烘焙帧优先：只是取位图，不做粒子采样与像素累加，首屏几乎立刻出图
-        if (baked) sprite = await framesFor(baked);
-        else if (data.cutout) sprite = await spriteFor(data.cutout, kind, data.display_layout, walkFramesFor(data));
-      } catch (e) {
-        console.warn('[garden] 标本帧载入失败：', data.name, e);
-      }
-      // 预烘焙帧缺失或损坏时退回现场烘焙：慢，但不至于让标本空着
-      if (!sprite && baked && data.cutout) {
+    // 并发装载（同时最多 3 只），别让一只「没有预烘焙帧」的标本把首屏串行拖死：
+    // 现场采样一只可能十几秒，后面的标本全在排队等它，页面看着就是一直不出来。
+    const queue = usable.map((data, i) => ({ data, i }));
+    const prepared = new Array(usable.length);
+    const worker = async () => {
+      while (queue.length) {
+        const { data, i } = queue.shift();
+        const kind = data.kind === 'winged' ? 'winged' : 'ground';
+        let sprite = null;
+        const baked = Array.isArray(data.frames) && data.frames.length ? data.frames : null;
         try {
-          sprite = await spriteFor(data.cutout, kind, data.display_layout, walkFramesFor(data));
+          // 预烘焙帧优先：只是取位图，不做粒子采样与像素累加，首屏几乎立刻出图
+          if (baked) sprite = await framesFor(baked);
+          else if (data.cutout) {
+            // 没预烘焙帧的标本现场采样很慢：最多等 2.5s，超时先不出场，
+            // 别为它一只把整张图的 ready 拖到十几秒（live 发布后就卡在这）
+            sprite = await withTimeout(
+              spriteFor(data.cutout, kind, data.display_layout, walkFramesFor(data)), 2500);
+          }
         } catch (e) {
-          console.warn('[garden] 回退现场烘焙失败：', data.name, e);
+          console.warn('[garden] 标本帧载入失败：', data.name, e);
         }
+        // 预烘焙帧缺失或损坏时退回现场烘焙：慢，但不至于让标本空着
+        if (!sprite && baked && data.cutout) {
+          try {
+            sprite = await withTimeout(
+              spriteFor(data.cutout, kind, data.display_layout, walkFramesFor(data)), 8000);
+          } catch (e) {
+            console.warn('[garden] 回退现场烘焙失败：', data.name, e);
+          }
+        }
+        prepared[i] = (!sprite && !data.glb) ? null : { data, kind, sprite };
       }
-      if (!sprite && !data.glb) continue;
-      this.items.push(this._makeItem(data, kind, sprite, i, usable.length));
+    };
+    await Promise.all(Array.from({ length: Math.min(3, queue.length) }, worker));
+    for (let i = 0; i < prepared.length; i++) {
+      const p = prepared[i];
+      if (p) this.items.push(this._makeItem(p.data, p.kind, p.sprite, i, usable.length));
     }
 
     // 进来先随机点亮一只：只挑此刻在画面里的
     if (this.items.length) {
-      const pool = this.items.filter((it) => it.kind === 'ground' || it.p > 0.02);
+      const pool = this.items.filter((it) => (this.shuttle ? this._onStage(it)
+        : it.kind === 'ground' || it.p > 0.02));
       const pick = pool.length ? pool : this.items;
-      this.current = pick[Math.floor(Math.random() * pick.length)];
+      // 传送带下挑「路程过半」的那只：刚露头和快进洞的都太小，点开看不清
+      this.current = this.shuttle
+        ? pick.reduce((best, it) => (this._stageScore(it) < this._stageScore(best) ? it : best), pick[0])
+        : pick[Math.floor(Math.random() * pick.length)];
       this._paintRing();
       this.onFocus && this.onFocus(this.current.data);
     }
@@ -708,6 +745,25 @@ export class Garden2d {
         t0: hash(i + 41) * 10
       });
     }
+
+    // 树洞传送带：每只错开出发，period 保证同屏不超过 maxOnScreen 只。
+    // 负的 delay 让首屏第一只已经露头，不会一进来空等。
+    const count = Math.max(1, total);
+    const onScreen = Math.min(SHUTTLE.maxOnScreen, count);
+    const cycle = SHUTTLE.duration + SHUTTLE.gap;
+    Object.assign(item, {
+      shuttle: {
+        delay: i * cycle / onScreen - 1.5,
+        period: cycle * count / onScreen,
+        duration: SHUTTLE.duration,
+        x0: 0.26 + hash(i + 71) * 0.48,
+        amp: 0.055 + hash(i + 83) * 0.045,   // 横向折返幅度：每只不一样
+        zigs: 3 + Math.floor(hash(i + 107) * 3),   // 一路左右折几次：3～5 段
+        phase: hash(i + 97) * TAU,
+        at: SHUTTLE.duration * (0.22 + hash(i + 101) * 0.5),
+        rate: 0.9 + hash(i + 113) * 0.5
+      }
+    });
     return item;
   }
 
@@ -782,6 +838,10 @@ export class Garden2d {
     const node = this.items.find((it) => it.data && it.data.id === data.id)
       || this.extras.find((it) => it.id === data.id || (it.data && it.data.id === data.id));
     if (!node) return false;
+    // 还在画面外排队的那只：用户点了就让它插队，立刻从底部露头
+    if (this.shuttle && node.shuttle && !this._onStage(node)) {
+      node.shuttle.delay = this.time - 1.2;
+    }
     this.current = node;
     this._paintRing();
     this.onFocus && this.onFocus(node.data);
@@ -798,9 +858,32 @@ export class Garden2d {
     return at;
   }
 
+  /** 这只此刻是否在画面上（传送带模式下大部分时间在画面外排队） */
+  _onStage(it) {
+    if (!this.shuttle || !it || !it.shuttle) return true;
+    return this._localOf(it) < it.shuttle.duration;
+  }
+
+  /** 这一轮已经走了多久（秒）；不在本轮时也返回一个大于 duration 的值 */
+  _localOf(it) {
+    let local = (this.time - it.shuttle.delay) % it.shuttle.period;
+    if (local < 0) local += it.shuttle.period;
+    return local;
+  }
+
+  /** 离「路程一半」有多远：越小越显眼，默认点亮时用它挑 */
+  _stageScore(it) {
+    if (!this.shuttle || !it || !it.shuttle) return 0.5;
+    const v = this._localOf(it) / it.shuttle.duration;
+    return v > 1 ? 1 : Math.abs(v - 0.5);
+  }
+
   cycle(step = 1) {
-    const list = this._focusList();
-    if (!list.length) return;
+    const all = this._focusList();
+    if (!all.length) return;
+    // 传送带下只在场的之间切：否则环和铭牌会停到画面外的一只身上
+    const here = this.shuttle ? all.filter((it) => it.visible) : [];
+    const list = here.length ? here : all;
     const n = list.length;
     const at = this._currentIndex(list);
     this.current = list[at < 0 ? (step < 0 ? n - 1 : 0) : (at + step + n) % n];
@@ -944,6 +1027,51 @@ export class Garden2d {
     };
   }
 
+  /** 树洞传送带：从下沿爬到顶部树洞，越往上越小越淡；钻进洞口后隐藏等下一轮。 */
+  _placeShuttle(it) {
+    const s = it.shuttle;
+    const frozen = this.reduced.matches;
+    const t = frozen ? s.at : this.time;
+    let local = (t - s.delay) % s.period;
+    if (local < 0) local += s.period;
+    // 不在这一轮里：整只都不画（省掉一次 drawImage）
+    if (local >= s.duration) {
+      return { x: 0, y: 0, size: 0, alpha: 0, p: 0, roll: 0, phase: 0, on: false };
+    }
+
+    const v = clamp01(local / s.duration);
+    // 轻微起伏：像「爬两下、顿一下」，但导数始终为正，不会倒退
+    const vv = clamp01(v + Math.sin(v * Math.PI * 2 + s.phase) * 0.015);
+    // 速度别集中在中段：线性占四成，两端仍留一点缓入缓出，看着是匀速爬
+    const rise = 0.4 * vv + 0.6 * (vv * vv * (3 - 2 * vv));
+    // 横向折返：按这只自己的段数左右横爬，段与段之间方向交替（真的会拐弯），
+    // 越接近洞口横向幅度越小，最后收进洞口
+    const segPos = v * s.zigs;
+    const seg = Math.min(s.zigs - 1, Math.floor(segPos));
+    const f = segPos - seg;
+    const tri = 1 - 4 * Math.abs(f - 0.5);   // 段内 -1 → +1 → -1，来回折一次
+    const dir = seg % 2 ? -1 : 1;
+    const lateral = tri * dir * s.amp * (1 - rise);
+    const x = (s.x0 + (HOLE.x - s.x0) * rise + lateral) * this.w;
+    const y = (1.02 + (HOLE.y - 1.02) * rise) * this.h;
+
+    // 近大远小：底边最大，到洞口只剩一点光
+    const near = 1 - 0.80 * smooth(0, 1, rise);
+    const size = SPRITE * 0.59 * this.unit * near * (it.base / 0.7);
+    // 露头淡入、钻进洞口前淡出，不要在洞口硬切
+    const alpha = (frozen ? 1 : smooth(0, 0.07, v)) * (1 - smooth(0.84, 1, v));
+
+    return {
+      x, y, size, alpha, p: v,
+      // 身体朝横向移动的方向歪：横着爬才像虫，不像升降机
+      roll: frozen ? 0 : Math.sign(dir * (0.5 - f)) * 0.12,
+      // 爬行步频随进程稳定推进；会飞的继续按扇翅频率走
+      phase: frozen ? 0
+        : it.kind === 'ground' ? v * 16 : (t * it.flapRate + it.phase) / TAU,
+      on: alpha > 0.04
+    };
+  }
+
   /** 指针落在哪一只上：标本与背景蝴蝶共用一套屏幕坐标 */
   _pick(x, y) {
     let best = null;
@@ -976,7 +1104,8 @@ export class Garden2d {
     // 爬行的先画（在下面/更远），会飞的压在上面
     const order = this.items.slice().sort((a, b) => (a.kind === 'ground' ? -1 : 1) - (b.kind === 'ground' ? -1 : 1));
     for (const it of order) {
-      const pos = it.kind === 'ground' ? this._placeGround(it) : this._placeWinged(it);
+      const pos = this.shuttle ? this._placeShuttle(it)
+        : it.kind === 'ground' ? this._placeGround(it) : this._placeWinged(it);
       it.px = pos.x * v.s + v.x;
       it.py = pos.y * v.s + v.y;
       it.size = pos.size * v.s;
@@ -994,6 +1123,7 @@ export class Garden2d {
       this.canvas.style.cursor = this.hover ? 'pointer' : v.s > 1.001 ? 'grab' : '';
     }
 
+    this._retarget();
     this._paintTags();
     this._paintRing();
   }
@@ -1004,6 +1134,8 @@ export class Garden2d {
 
   _paintGround(it, pos) {
     if (!it.sprite) { this._paintArchiveMarker(pos); return; }
+    // 传送带上是往树皮上爬，没有地面可投影：直接画本体，免得黑圈一路跟着上升
+    if (this.shuttle) { this._paintSpecimen(it, pos); return; }
     const ctx = this.ctx;
     const w = Math.max(6, pos.size);
     ctx.save();
@@ -1041,6 +1173,23 @@ export class Garden2d {
     ctx.arc(pos.x, pos.y, 4, 0, TAU);
     ctx.fill();
     ctx.restore();
+  }
+
+  /** 焦点只跟在场的那只走：爬远消失时自动交给画面里另一只，都空了就先收起来。
+      不进 onFocus(null)，免得用户正开着的档案卡被莫名其妙关掉。 */
+  _retarget() {
+    if (!this.shuttle) return;
+    if (this.current && this.current.visible) return;
+    const next = this.items.filter((it) => it.visible)
+      .reduce((best, it) => (best === null || this._stageScore(it) < this._stageScore(best) ? it : best), null);
+    if (next) {
+      this.current = next;
+      this._paintRing();
+      this.onFocus && this.onFocus(next.data);
+    } else if (this.current) {
+      this.current = null;
+      this.ring && this.ring.classList.remove('on');
+    }
   }
 
   /** 铭牌：只有当前选中的那只挂 */

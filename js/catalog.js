@@ -26,7 +26,8 @@ const REMOTE_CATALOG = 'https://life-probe-1333488886.cos.ap-beijing.myqcloud.co
 export async function loadCatalog() {
   const h = location.hostname;
   const isLocal = !h || h === 'localhost' || h === '127.0.0.1' || h === '0.0.0.0';
-  const remote = `${REMOTE_CATALOG}?t=${Date.now()}`;
+  // 云上清单本身是 max-age=60 + ETag：没改就是 304 空响应，别再加 ?t= 让每次刷新都整份重下
+  const remote = REMOTE_CATALOG;
   // 公网页：云上优先（发布即生效）；本机开发：本机产物优先（秒开），云上兜底
   const candidates = isLocal ? [...CANDIDATES, remote] : [remote, ...CANDIDATES];
   let lastError = null;
@@ -35,8 +36,8 @@ export async function loadCatalog() {
     // 不该把本地预览卡住，直接掉到下一个候选
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 4000);
-    // 加时间戳：改完清单刷新就能看到，不会被浏览器缓存挡在旧数据上
-    const target = url.includes('?') ? url : `${url}?t=${Date.now()}`;
+    // no-cache 已经保证每次回源校验（未变更就是 304），不用再拼时间戳
+    const target = url;
     try {
       const res = await fetch(target, { cache: 'no-cache', signal: ctrl.signal });
       clearTimeout(timer);

@@ -38,7 +38,7 @@
     border: 1px solid transparent !important;
     border-radius: 999px !important;
     font-weight: 600 !important;
-    font-size: calc(var(--btn-fs) * 1.45) !important;
+    font-size: calc(var(--btn-fs) * 1.3) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
@@ -57,7 +57,7 @@
     border: 1px solid rgba(150, 166, 142, 0.55) !important;
     border-radius: 999px !important;
     font-weight: 600 !important;
-    font-size: calc(var(--btn-fs) * 1.45) !important;
+    font-size: calc(var(--btn-fs) * 1.3) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
@@ -75,7 +75,7 @@
     border: 1px solid rgba(150, 166, 142, 0.55) !important;
     border-radius: 999px !important;
     font-weight: 600 !important;
-    font-size: calc(var(--btn-fs) * 1.45) !important;
+    font-size: calc(var(--btn-fs) * 1.3) !important;
     letter-spacing: .14em !important;
     text-indent: 0 !important;
     -webkit-backdrop-filter: none !important;
@@ -269,6 +269,14 @@
   </main>
 
   <div class="veil" id="veil"><div class="veil-line"></div></div>
+
+  <!-- 放归后在同一页全屏看图谱：竖屏小主机不需要跳标签页。
+       「返回」不是回到放归屏，而是退出图谱、回到整个界面的最开始（01 开始） -->
+  <div class="gallery-layer" id="gallery-layer" aria-hidden="true">
+    <iframe id="gallery-frame" title="生命图谱" loading="eager" tabindex="0"></iframe>
+    <p class="gallery-loading" id="gallery-loading">接通图谱…</p>
+    <button class="gallery-back" id="gallery-back" type="button" aria-label="返回到开始">返回</button>
+  </div>
 
 </div>
 

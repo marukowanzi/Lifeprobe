@@ -264,6 +264,25 @@ def real_size(job, report):
 
 
 # ---------------------------------------------------------------- 主流程
+def write_cutout(src: Path, models: Path, job_id: str, fmt: str) -> Path:
+    """把交付里的抠图写成公网版：默认 WebP（带 alpha），失败退回 PNG 拷贝。"""
+    if fmt == "webp":
+        try:
+            with Image.open(src) as im:
+                cut = im.convert("RGBA")
+                # 图谱端粒子采样固定在 1024² 上跑，再大只是白花带宽
+                if max(cut.size) > 1024:
+                    cut.thumbnail((1024, 1024), Image.LANCZOS)
+                dst = models / f"{job_id}.webp"
+                cut.save(dst, "WEBP", quality=82, method=6)
+            return dst
+        except Exception as exc:  # noqa: BLE001
+            print(f"[publish] 抠图转 WebP 失败，退回 PNG：{exc}", file=sys.stderr)
+    dst = models / f"{job_id}.png"
+    shutil.copyfile(src, dst)
+    return dst
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__,
                                   formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -279,6 +298,8 @@ def main():
     cli.add_argument("--max-side", type=int, default=1024, help="贴图最长边，默认 1024")
     cli.add_argument("--quality", type=int, default=85, help="JPEG 质量，默认 85")
     cli.add_argument("--no-slim", action="store_true", help="跳过瘦身，直接拷原文件")
+    cli.add_argument("--cutout-format", default="webp", choices=["webp", "png"],
+                     help="抠图落盘格式：webp 体积约为 png 的 1/5（默认），png 兼容老版本")
     cli.add_argument("--bake", action="store_true",
                      help="把抠图预烘焙成 canvas2D 帧（用本机 Chrome 跑一遍正式渲染），"
                           "图谱端就不必现场采样粒子")
@@ -306,12 +327,13 @@ def main():
                 not (args.no_slim or already_slim))
 
     # 抠图：2.5D 粒子的唯一来源（04 扫描 / 07 放生 / 08 花园都用它）
+    # 它也是首屏最大的单个资源：1024² PNG 约 0.5 MB，同尺寸 WebP 只 80–100 KB，
+    # 公网首屏直接省 4/5，解码还更快。
     cut_dst = None
     cut_rel = ""
     cut_src = cutout_source(job)
     if cut_src:
-        cut_dst = models / f"{job_id}.png"
-        shutil.copyfile(cut_src, cut_dst)
+        cut_dst = write_cutout(cut_src, models, job_id, args.cutout_format)
         cut_rel = f"models/{cut_dst.name}"
 
     # 传 COS：模型天天空增加，放对象存储后前端直接按 URL 取，
@@ -362,14 +384,24 @@ def main():
         if cut_dst and Path(cut_dst).is_file():
             import bake_frames
             frames_dir = out / "frames" / job_id
-            try:
-                produced = bake_frames.bake(cut_dst, kind, layout, 0, frames_dir)
-                frames_ref = [f"frames/{job_id}/{p.name}" for p in produced]
-                print(f"[publish] 预烘焙 {len(produced)} 帧 · {frames_dir}", file=sys.stderr)
-            except SystemExit as exc:
-                print(f"[publish] 预烘焙失败，图谱端将现场烘焙：{exc}", file=sys.stderr)
-            except Exception as exc:  # noqa: BLE001
-                print(f"[publish] 预烘焙异常，图谱端将现场烘焙：{exc}", file=sys.stderr)
+            # 本机 Chrome 偶尔被占着（调试、别的任务）会让烘焙一次失败。
+            # 缺帧的标本进图谱要现场重烘，首屏会被拖——所以失败自动再试一次。
+            for attempt in (1, 2):
+                try:
+                    produced = bake_frames.bake(cut_dst, kind, layout, 0, frames_dir)
+                    frames_ref = [f"frames/{job_id}/{p.name}" for p in produced]
+                    print(f"[publish] 预烘焙 {len(produced)} 帧 · {frames_dir}", file=sys.stderr)
+                    break
+                except SystemExit as exc:
+                    if attempt == 2:
+                        print(f"[publish] 预烘焙连续失败，图谱端将现场烘焙：{exc}", file=sys.stderr)
+                    else:
+                        print(f"[publish] 预烘焙失败，重试一次：{exc}", file=sys.stderr)
+                except Exception as exc:  # noqa: BLE001
+                    if attempt == 2:
+                        print(f"[publish] 预烘焙连续异常，图谱端将现场烘焙：{exc}", file=sys.stderr)
+                    else:
+                        print(f"[publish] 预烘焙异常，重试一次：{exc}", file=sys.stderr)
         else:
             print("[publish] 没有抠图，跳过预烘焙", file=sys.stderr)
 

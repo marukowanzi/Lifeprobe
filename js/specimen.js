@@ -10,7 +10,9 @@ import {
   createLightbox,
   raycastSurface,
   normalBasis,
+  seatOnSurface,
   seatOnSurfaceApprox,
+  pickLandingPoint,
 } from './lightbox.js';
 
 const DEG = Math.PI / 180;
@@ -350,16 +352,42 @@ export class SpecimenViewer {
     lb.position.set(0.2 * s, -2.42 * s, -0.1 * s);
     lb.updateMatrixWorld(true);
 
-    // 参考稿取位：箱体局部 (0, 2.0, 5) 朝 -Z 打一条射线，命中正面即落点。
-    // group 可能已带旋转（自动旋转 / 拖拽），射线和命中点都要在
-    // 世界 ↔ group 局部之间换算，保证无论转到哪儿都贴在同一块箱面上。
+    // group 可能已带旋转（自动旋转 / 拖拽），命中点要在世界 ↔ group 局部之间换算，
+    // 保证无论转到哪儿都贴在同一块箱面上。
     this.group.updateMatrixWorld(true);
     const gM = this.group.matrixWorld;
     const gInv = new THREE.Matrix4().copy(gM).invert();
-    const origin = new THREE.Vector3(0.2 * s, -0.42 * s, 4.9 * s).applyMatrix4(gM);
-    const dir = new THREE.Vector3(0, 0, -1).transformDirection(gM);
-    const hit = raycastSurface(this.lightbox.surface, origin, dir);
+
+    // 取景相机：与 _placeCamera 完全一致（抬 18°、偏左 28°、距离 4.5s），
+    // 拿它来判「落点在屏幕上好不好」—— 落点必须按屏幕选，否则屏幕一窄
+    // 标本就被顶到布面边缘、半个身子出画，看着像浮在布前面。
+    const frameCam = this.camera.clone();
+    const frameDist = 4.5 * s;
+    frameCam.position.set(frameDist * -0.443, frameDist * 0.309, frameDist * 0.829);
+    frameCam.lookAt(0, 0, 0);
+    frameCam.updateMatrixWorld(true);
+
+    // 足迹：标本在屏幕上占多大，落点周围就得有多大一片实心布面
+    const halfNdcY = (0.5 * Math.max(size.x, size.y)) / (frameDist * Math.tan(THREE.MathUtils.degToRad(frameCam.fov / 2)));
+    const halfNdcX = halfNdcY / Math.max(0.2, frameCam.aspect);
+
+    // 目标构图点：略偏右、略偏下（NDC，0/0 是画面正中）
+    const target = { x: 0.14, y: -0.12 };
+    const landing = pickLandingPoint(this.lightbox.surface, {
+      camera: frameCam,
+      target,
+      footprint: Math.min(0.14, 0.3 * halfNdcX),
+      grid: 15,
+      safe: 0.44,
+    });
+    // 选不出就退回参考稿的固定取位（旧行为，至少不会贴到箱外）
+    const hit = landing || (() => {
+      const origin = new THREE.Vector3(0.2 * s, -0.42 * s, 4.9 * s).applyMatrix4(gM);
+      const dir = new THREE.Vector3(0, 0, -1).transformDirection(gM);
+      return raycastSurface(this.lightbox.surface, origin, dir);
+    })();
     if (!hit) return null;
+    this.landing = landing ? { ndc: landing.ndc, supported: landing.supported, ring: landing.ring } : null;
     hit.point.applyMatrix4(gInv);
     hit.normal.transformDirection(gInv);
 
@@ -370,8 +398,8 @@ export class SpecimenViewer {
     anchor.position.copy(hit.point);
     // 取景点的箱面恰好平坦正对，甲虫会显得太「正」：
     // 绕箱面竖直轴再带一点侧转（约 20°），像参考稿里随褶皱自然偏斜的样子
-    anchor.quaternion.copy(frame.quaternion)
-      .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.35));
+    const sideSpin = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.35);
+    anchor.quaternion.copy(frame.quaternion).multiply(sideSpin);
     this.group.add(anchor);
 
     const pose = new THREE.Group();
@@ -388,14 +416,90 @@ export class SpecimenViewer {
     anchor.add(pose);
     anchor.updateMatrixWorld(true);
 
+    // 把模型的实际中心搬到锚点上。
+    // loadGLB 里是用 setFromObject(root)（非精确）居中过一次，骨骼网格按绑定姿态
+    // 估出来的包围盒跟实际画出来的那坨差得不少——展翅蛾实测中心偏出 0.3 NDC，
+    // 等于把整只甩到纱面边缘外，看着就是「悬空」。这里按精确包围盒重算并搬回来。
+    {
+      const inv = anchor.matrixWorld.clone().invert();
+      const box = new THREE.Box3().setFromObject(pose, true).applyMatrix4(inv);
+      if (!box.isEmpty()) {
+        pose.position.x -= (box.min.x + box.max.x) / 2;
+        pose.position.y -= (box.min.y + box.max.y) / 2;
+        anchor.updateMatrixWorld(true);
+      }
+    }
+
     this.seatAnchor = anchor;
     this.seatPose = pose;
-    this.contact = seatOnSurfaceApprox(this.lightbox.surface, anchor, pose, {
-      clearance: span * 0.02,   // 侧转后沿斜方向抬模型，间隙稍放宽避免腹缘穿面
-      grid: 4,
-    });
+    // 贴面改走精确版：按「每个顶点正下方的布面」算最小间隙。
+    // 之前用的近似版是从模型顶部往布上打 16 条射线，把足迹上方鼓起的褶皱也当成
+    // 落脚面，抬升量偏大——甲虫实测悬空 0.11，比 clearance 大五倍。
+    // 精确版采样上限压到 6000 点（几十毫秒，只在换标本时跑）；
+    // 万一足迹落在布外、一个采样点都投影不到，再退回近似版保底。
+    const seat = () => {
+      try {
+        return seatOnSurface(this.lightbox.surface, anchor, pose, this.model, span * 0.02, 6000);
+      } catch (e) {
+        return seatOnSurfaceApprox(this.lightbox.surface, anchor, pose, { clearance: span * 0.02, grid: 10 });
+      }
+    };
+    this.contact = seat();
+
+    // 投影校正：锚点贴在布面上，但模型有厚度（大蚕蛾重心离布面 0.41，
+    // 而它总共才 0.64 厚），相机又近又偏，这截厚度在屏幕上会被放大成
+    // 0.29 NDC 的横向位移，身子就整只甩到布面轮廓外面——看着像悬空。
+    // 这里按「实际投影中心 vs 目标点」的误差，把锚点沿布面滑回去，两趟收敛。
+    this._correctSeating(anchor, pose, frameCam, target, gInv, sideSpin, seat);
 
     return this.contact;
+  }
+
+  /**
+   * 把「模型投到屏幕上的位置」拉到目标点。
+   *
+   * 只认屏幕误差，不认模型是什么：甲虫偏 0.02、大蚕蛾偏 0.29，同一套代码都收得回来。
+   * 每趟：算投影误差 → 往误差方向重打一条射线落在布面上 → 重新居中 → 重新贴面。
+   */
+  _correctSeating(anchor, pose, camera, target, gInv, sideSpin, seat) {
+    const ndc = new THREE.Vector2();
+    const ray = new THREE.Raycaster();
+    for (let pass = 0; pass < 2; pass++) {
+      const box = new THREE.Box3().setFromObject(pose, true);
+      if (box.isEmpty()) return;
+      const center = box.getCenter(new THREE.Vector3()).project(camera);
+      const dx = target.x - center.x;
+      const dy = target.y - center.y;
+      if (Math.hypot(dx, dy) < 0.02) return;         // 收够就停，别来回抖
+
+      const here = anchor.getWorldPosition(new THREE.Vector3()).project(camera);
+      // 一步挪到位；布不够大时按 1 → 1/2 → 1/4 退让，能挪多少挪多少，
+      // 总比整只挂在轮廓外强
+      let next = null;
+      for (const scale of [1, 0.5, 0.25]) {
+        ray.setFromCamera(ndc.set(here.x + dx * scale, here.y + dy * scale), camera);
+        next = ray.intersectObject(this.lightbox.surface, false)[0];
+        if (next) break;
+      }
+      if (!next) return;                              // 那一片都没有布面，保持原样
+
+      const normal = next.face.normal.clone().transformDirection(this.lightbox.surface.matrixWorld).normalize();
+      if (normal.dot(ray.ray.direction) > 0) normal.negate();
+      anchor.position.copy(next.point.clone().applyMatrix4(gInv));
+      anchor.quaternion.copy(normalBasis(normal.transformDirection(gInv)).quaternion).multiply(sideSpin);
+      anchor.updateMatrixWorld(true);
+
+      // 落点变了、朝向也变了，模型要按新锚点重新对中 + 重新贴面
+      const inv = anchor.matrixWorld.clone().invert();
+      const local = new THREE.Box3().setFromObject(pose, true).applyMatrix4(inv);
+      if (!local.isEmpty()) {
+        pose.position.x -= (local.min.x + local.max.x) / 2;
+        pose.position.y -= (local.min.y + local.max.y) / 2;
+        anchor.updateMatrixWorld(true);
+      }
+      this.contact = seat();
+      anchor.updateMatrixWorld(true);
+    }
   }
 
   /**

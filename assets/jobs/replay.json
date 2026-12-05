@@ -1,37 +1,33 @@
 {
-  "input": "work/20261128-234203-a672f3/incoming/X.png",
+  "input": "work/20261203-234725-f85b3c/incoming/X.png",
   "kind": "winged",
   "done": {
     "ev": "done",
-    "glb": "work/20261128-234203-a672f3/deliver/specimen_rigged.glb",
+    "glb": "assets/models/dermestes_rigged.glb",
     "info": {
-      "joints": 0,
-      "chains": 0,
-      "points": "—",
-      "selected_axis": "X",
-      "wingspan": "1.03 u",
-      "bodyLength": "0.64 u",
-      "mass": "未称量",
-      "species": "猫头鹰蛾",
-      "latin": "Automeris io",
-      "capturedAt": "2026-11-28T23:42:03",
-      "captured_at": "2026-11-28T23:42:03",
-      "kind": "winged",
+      "species": "皮蠹",
+      "latin": "Dermestes maculatus",
+      "kind": "ground",
+      "head_axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
       "animation": {
         "preset": "idle",
         "wing": {
           "present": true,
-          "count": 4,
-          "hz": 12.0,
+          "count": 2,
+          "hz": 18.0,
           "amp": 0.9
         },
         "leg": {
-          "hz": 0.9,
+          "hz": 1.3,
           "amp": 0.8,
           "gait": "tripod"
         },
         "antenna": {
-          "style": "feathery",
+          "style": "filiform",
           "hz": 1.5,
           "amp": 1.0
         },
@@ -41,157 +37,64 @@
         "notes": "参数由分类/形态/行为规则推导，可在发布前覆盖",
         "scope": "full"
       },
-      "head_axis": [
-        0.0,
-        1.0,
-        0.0
-      ],
-      "layout": {
-        "kind": "winged",
-        "confidence": 0.98,
-        "head": [
-          0.5,
-          0.38
-        ],
-        "tail": [
-          0.5,
-          0.68
-        ],
-        "wing_roots": [
-          [
-            0.25,
-            0.45
-          ],
-          [
-            0.75,
-            0.45
-          ]
-        ],
-        "thorax": [
-          0.5,
-          0.45,
-          0.15,
-          0.1
-        ],
-        "abdomen": [
-          0.5,
-          0.58,
-          0.12,
-          0.15
-        ],
-        "legs": []
-      },
-      "display_layout": {
-        "kind": "winged",
-        "confidence": 0.98,
-        "head": [
-          0.5,
-          0.38
-        ],
-        "tail": [
-          0.5,
-          0.68
-        ],
-        "wing_roots": [
-          [
-            0.25,
-            0.45
-          ],
-          [
-            0.75,
-            0.45
-          ]
-        ],
-        "thorax": [
-          0.5,
-          0.45,
-          0.15,
-          0.1
-        ],
-        "abdomen": [
-          0.5,
-          0.58,
-          0.12,
-          0.15
-        ],
-        "legs": []
-      },
       "record": {
-        "name_zh": "猫头鹰蛾",
-        "scientific": "Automeris io",
+        "name_zh": "皮蠹",
+        "scientific": "Dermestes maculatus",
         "classification": [
           "动物界",
           "节肢动物门",
           "昆虫纲",
-          "鳞翅目",
-          "天蚕蛾科",
-          "猫头鹰蛾属"
+          "鞘翅目",
+          "皮蠹科",
+          "皮蠹属"
         ],
-        "confidence": 0.95,
+        "confidence": 0.85,
         "needs_review": false,
         "features": [
-          "前翅黄褐色带深色斑纹",
-          "后翅具大型眼状斑",
-          "眼斑中心黑色，外围黄橙环带",
-          "身体绒毛状"
+          "椭圆形体",
+          "黑色与黄褐色相间",
+          "鞘翅上有黑色斑点"
         ],
-        "wingspan_cm": [
-          5.0,
-          7.5
-        ],
+        "wingspan_cm": [],
         "body_length_cm": [
-          2.5,
-          3.5
+          1.0,
+          1.4
         ],
         "colors": [
-          "黄褐色",
-          "紫红色",
           "黑色",
-          "橙黄色"
+          "黄褐色"
         ],
         "patterns": [
-          "后翅眼状斑",
-          "前翅不规则深色斑点",
-          "眼斑周围紫红色晕圈"
+          "鞘翅中部黄褐色带黑色斑点",
+          "前后部黑色"
         ],
         "structures": [
-          "前翅",
-          "后翅",
           "头部",
           "胸部",
           "腹部",
-          "羽状触角",
-          "三对足"
+          "鞘翅",
+          "六足",
+          "触角"
         ],
-        "special_features": "雄蛾触角通常比雌蛾更浓密",
-        "activity": "成虫主要在夜间活动",
-        "diet": "成虫不取食；幼虫取食多种植物叶片",
+        "special_features": "待核实",
+        "activity": "成虫和幼虫均可活动，常见于干燥有机物环境",
+        "diet": "成虫取食干燥动物物质、皮毛、标本；幼虫取食类似物质及谷物",
         "lifecycle": [
           "卵",
           "幼虫",
           "蛹",
           "成虫"
         ],
-        "reproduction": "有性繁殖，雌蛾通过释放信息素吸引雄蛾",
+        "reproduction": "有性繁殖，雌虫产卵于食物源附近",
         "behaviors": [
-          "趋光行为",
-          "夜间活动",
-          "受惊时展开后翅展示眼斑威慑天敌"
+          "趋光性弱",
+          "喜干燥环境"
         ],
-        "lifespan": "通常约一周或更短",
-        "habitat_types": [
-          "落叶阔叶林",
-          "林地",
-          "灌丛",
-          "城市公园"
-        ],
-        "seasonality": "北方种群每年一代，南方部分地区每年两代",
-        "habitat_relation": "幼虫取食多种阔叶植物；蛹在土壤或落叶层越冬；成虫趋光",
-        "notes": "后翅眼斑是其标志性防御特征，用于吓退鸟类等捕食者。幼虫体表具毒毛，接触可能引起皮肤刺激。",
+        "lifespan": "数周至数月，视环境条件",
         "encounter": {
-          "encounter_id": "ENCOUNTER-014",
-          "date": "2026.11.28",
-          "time": "23:42:00",
+          "encounter_id": "ENCOUNTER-007",
+          "date": "2026.11.30",
+          "time": "00:09:06",
           "place": "xxxh公园·林缘灯诱点",
           "coords": "35.6812°N, 139.7671°E",
           "method": "夜间灯诱观察",
@@ -207,29 +110,680 @@
           "moon_phase": "盈凸月",
           "vegetation": "常绿乔木、灌木",
           "habitat": "城市公园林缘"
-        }
-      }
+        },
+        "notes": "皮蠹成虫体长约1–1.4厘米，鞘翅具明显黑黄斑纹，常见于储存物中，是标本和皮毛制品的重要害虫。"
+      },
+      "captured_at": "2026-11-30T00:09:06",
+      "capturedAt": "2026-11-30T00:09:06",
+      "wingspan": "1.01 u",
+      "bodyLength": "0.77 u",
+      "mass": "未称量",
+      "points": "",
+      "joints": 0,
+      "chains": 0,
+      "display_layout": {
+        "kind": "ground",
+        "confidence": 0.9,
+        "head": [
+          0.5,
+          0.25
+        ],
+        "tail": [
+          0.5,
+          0.75
+        ],
+        "wing_roots": null,
+        "thorax": [
+          0.5,
+          0.4,
+          0.2,
+          0.15
+        ],
+        "abdomen": [
+          0.5,
+          0.6,
+          0.25,
+          0.2
+        ],
+        "legs": [
+          {
+            "side": "left",
+            "confidence": 0.9,
+            "hip": [
+              0.3808,
+              0.4361
+            ],
+            "knee": [
+              0.353,
+              0.477
+            ],
+            "foot": [
+              0.2772,
+              0.5451
+            ],
+            "index": 1
+          },
+          {
+            "side": "left",
+            "confidence": 0.9,
+            "hip": [
+              0.3545,
+              0.5811
+            ],
+            "knee": [
+              0.3018,
+              0.6577
+            ],
+            "foot": [
+              0.2587,
+              0.7314
+            ],
+            "index": 2
+          },
+          {
+            "side": "right",
+            "confidence": 0.9,
+            "hip": [
+              0.65,
+              0.3305
+            ],
+            "knee": [
+              0.7015,
+              0.2788
+            ],
+            "foot": [
+              0.7528,
+              0.2369
+            ],
+            "index": 1
+          },
+          {
+            "side": "right",
+            "confidence": 0.9,
+            "hip": [
+              0.6578,
+              0.4802
+            ],
+            "knee": [
+              0.6884,
+              0.5691
+            ],
+            "foot": [
+              0.7269,
+              0.6167
+            ],
+            "index": 2
+          },
+          {
+            "side": "right",
+            "confidence": 0.9,
+            "hip": [
+              0.6493,
+              0.6179
+            ],
+            "knee": [
+              0.6815,
+              0.7073
+            ],
+            "foot": [
+              0.7004,
+              0.7919
+            ],
+            "index": 3
+          },
+          {
+            "side": "left",
+            "index": 3,
+            "confidence": 0.6,
+            "hip": [
+              0.5,
+              0.55
+            ],
+            "knee": [
+              0.45,
+              0.65
+            ],
+            "foot": [
+              0.4,
+              0.75
+            ]
+          }
+        ],
+        "source": "model+geometry"
+      },
+      "layout": {
+        "kind": "ground",
+        "confidence": 0.9,
+        "head": [
+          0.5,
+          0.25
+        ],
+        "tail": [
+          0.5,
+          0.75
+        ],
+        "wing_roots": null,
+        "thorax": [
+          0.5,
+          0.4,
+          0.2,
+          0.15
+        ],
+        "abdomen": [
+          0.5,
+          0.6,
+          0.25,
+          0.2
+        ],
+        "legs": [
+          {
+            "side": "left",
+            "confidence": 0.9,
+            "hip": [
+              0.3808,
+              0.4361
+            ],
+            "knee": [
+              0.353,
+              0.477
+            ],
+            "foot": [
+              0.2772,
+              0.5451
+            ],
+            "index": 1
+          },
+          {
+            "side": "left",
+            "confidence": 0.9,
+            "hip": [
+              0.3545,
+              0.5811
+            ],
+            "knee": [
+              0.3018,
+              0.6577
+            ],
+            "foot": [
+              0.2587,
+              0.7314
+            ],
+            "index": 2
+          },
+          {
+            "side": "right",
+            "confidence": 0.9,
+            "hip": [
+              0.65,
+              0.3305
+            ],
+            "knee": [
+              0.7015,
+              0.2788
+            ],
+            "foot": [
+              0.7528,
+              0.2369
+            ],
+            "index": 1
+          },
+          {
+            "side": "right",
+            "confidence": 0.9,
+            "hip": [
+              0.6578,
+              0.4802
+            ],
+            "knee": [
+              0.6884,
+              0.5691
+            ],
+            "foot": [
+              0.7269,
+              0.6167
+            ],
+            "index": 2
+          },
+          {
+            "side": "right",
+            "confidence": 0.9,
+            "hip": [
+              0.6493,
+              0.6179
+            ],
+            "knee": [
+              0.6815,
+              0.7073
+            ],
+            "foot": [
+              0.7004,
+              0.7919
+            ],
+            "index": 3
+          },
+          {
+            "side": "left",
+            "index": 3,
+            "confidence": 0.6,
+            "hip": [
+              0.5,
+              0.55
+            ],
+            "knee": [
+              0.45,
+              0.65
+            ],
+            "foot": [
+              0.4,
+              0.75
+            ]
+          }
+        ],
+        "source": "model+geometry"
+      },
+      "selected_axis": "X"
     },
     "replay": true,
-    "cutout": "work/20261128-234203-a672f3/prepared/edited.png"
+    "cutout": "assets/models/dermestes_cutout.png"
   },
   "samples": {
-    "winged": {
+    "ground": {
       "ev": "done",
-      "glb": "work/20261128-234203-a672f3/deliver/specimen_rigged.glb",
+      "glb": "assets/models/ham_rigged.glb",
       "info": {
+        "species": "火腿皮蠹",
+        "latin": "Dermestes lardarius",
+        "kind": "ground",
+        "head_axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "animation": {
+          "preset": "idle",
+          "wing": {
+            "present": true,
+            "count": 2,
+            "hz": 18.0,
+            "amp": 0.9
+          },
+          "leg": {
+            "hz": 1.3,
+            "amp": 0.8,
+            "gait": "tripod"
+          },
+          "antenna": {
+            "style": "filiform",
+            "hz": 1.5,
+            "amp": 1.0
+          },
+          "abdomen": {
+            "breath_hz": 0.25
+          },
+          "notes": "参数由分类/形态/行为规则推导，可在发布前覆盖",
+          "scope": "full"
+        },
+        "record": {
+          "name_zh": "火腿皮蠹",
+          "scientific": "Dermestes lardarius",
+          "classification": [
+            "动物界",
+            "节肢动物门",
+            "昆虫纲",
+            "鞘翅目",
+            "皮蠹科",
+            "皮蠹属"
+          ],
+          "confidence": 0.95,
+          "needs_review": false,
+          "features": [
+            "椭圆形体",
+            "黑色头部与前胸背板",
+            "鞘翅中部具黄褐色横带及黑斑",
+            "体表具细密刻点"
+          ],
+          "wingspan_cm": [],
+          "body_length_cm": [
+            0.7,
+            0.9
+          ],
+          "colors": [
+            "黑色",
+            "黄褐色"
+          ],
+          "patterns": [
+            "鞘翅中部黄褐色横带",
+            "横带上分布多个黑色斑点"
+          ],
+          "structures": [
+            "头部",
+            "前胸背板",
+            "鞘翅",
+            "触角",
+            "三对足"
+          ],
+          "special_features": "雌雄差异不明显，雄性触角略长",
+          "activity": "成虫昼夜均可活动，喜温暖环境",
+          "diet": "成虫取食动物性物质（如皮革、毛发、干肉、标本）；幼虫亦取食类似材料",
+          "lifecycle": [
+            "卵",
+            "幼虫",
+            "蛹",
+            "成虫"
+          ],
+          "reproduction": "有性繁殖，雌虫产卵于食物源附近",
+          "behaviors": [
+            "趋光性弱",
+            "常栖息于储藏物、仓库、博物馆"
+          ],
+          "lifespan": "数周至数月，依环境条件而异",
+          "encounter": {
+            "encounter_id": "ENCOUNTER-006",
+            "date": "2026.11.30",
+            "time": "00:09:06",
+            "place": "xxxh公园·林缘灯诱点",
+            "coords": "35.6812°N, 139.7671°E",
+            "method": "夜间灯诱观察",
+            "light_source": "UV LED",
+            "wavelength_nm": 365,
+            "illuminance_lx": 120,
+            "ambient_light": "道路灯、建筑照明",
+            "temperature_c": 13,
+            "humidity_rh": 78,
+            "wind_ms": 1.8,
+            "rain_mm": 0,
+            "cloud": "多云",
+            "moon_phase": "盈凸月",
+            "vegetation": "常绿乔木、灌木",
+            "habitat": "城市公园林缘"
+          },
+          "notes": "火腿皮蠹是常见的仓储害虫，幼虫可严重危害毛皮制品、干肉、标本等。成虫体长约7–9毫米，鞘翅具特征性黄褐横带与黑斑，易于识别。"
+        },
+        "captured_at": "2026-11-30T00:09:06",
+        "capturedAt": "2026-11-30T00:09:06",
+        "wingspan": "1.01 u",
+        "bodyLength": "0.79 u",
+        "mass": "未称量",
+        "points": "",
         "joints": 0,
         "chains": 0,
-        "points": "—",
-        "selected_axis": "X",
-        "wingspan": "1.03 u",
-        "bodyLength": "0.64 u",
-        "mass": "未称量",
-        "species": "猫头鹰蛾",
-        "latin": "Automeris io",
-        "capturedAt": "2026-11-28T23:42:03",
-        "captured_at": "2026-11-28T23:42:03",
+        "display_layout": {
+          "kind": "ground",
+          "confidence": 0.98,
+          "head": [
+            0.5,
+            0.25
+          ],
+          "tail": [
+            0.5,
+            0.75
+          ],
+          "wing_roots": null,
+          "thorax": [
+            0.5,
+            0.4,
+            0.25,
+            0.15
+          ],
+          "abdomen": [
+            0.5,
+            0.65,
+            0.28,
+            0.2
+          ],
+          "legs": [
+            {
+              "side": "left",
+              "confidence": 0.9,
+              "hip": [
+                0.4232,
+                0.3145
+              ],
+              "knee": [
+                0.4041,
+                0.2401
+              ],
+              "foot": [
+                0.39,
+                0.1719
+              ],
+              "index": 1
+            },
+            {
+              "side": "left",
+              "confidence": 0.9,
+              "hip": [
+                0.3807,
+                0.4361
+              ],
+              "knee": [
+                0.3297,
+                0.4967
+              ],
+              "foot": [
+                0.2813,
+                0.5503
+              ],
+              "index": 2
+            },
+            {
+              "side": "left",
+              "confidence": 0.9,
+              "hip": [
+                0.3587,
+                0.5873
+              ],
+              "knee": [
+                0.3244,
+                0.6506
+              ],
+              "foot": [
+                0.2524,
+                0.7255
+              ],
+              "index": 3
+            },
+            {
+              "side": "right",
+              "confidence": 0.9,
+              "hip": [
+                0.6529,
+                0.3324
+              ],
+              "knee": [
+                0.7025,
+                0.2791
+              ],
+              "foot": [
+                0.7529,
+                0.2365
+              ],
+              "index": 1
+            },
+            {
+              "side": "right",
+              "confidence": 0.9,
+              "hip": [
+                0.6583,
+                0.4791
+              ],
+              "knee": [
+                0.6976,
+                0.5499
+              ],
+              "foot": [
+                0.73,
+                0.6164
+              ],
+              "index": 2
+            },
+            {
+              "side": "right",
+              "confidence": 0.9,
+              "hip": [
+                0.6493,
+                0.6179
+              ],
+              "knee": [
+                0.6816,
+                0.7074
+              ],
+              "foot": [
+                0.7009,
+                0.7922
+              ],
+              "index": 3
+            }
+          ],
+          "source": "model+geometry"
+        },
+        "layout": {
+          "kind": "ground",
+          "confidence": 0.98,
+          "head": [
+            0.5,
+            0.25
+          ],
+          "tail": [
+            0.5,
+            0.75
+          ],
+          "wing_roots": null,
+          "thorax": [
+            0.5,
+            0.4,
+            0.25,
+            0.15
+          ],
+          "abdomen": [
+            0.5,
+            0.65,
+            0.28,
+            0.2
+          ],
+          "legs": [
+            {
+              "side": "left",
+              "confidence": 0.9,
+              "hip": [
+                0.4232,
+                0.3145
+              ],
+              "knee": [
+                0.4041,
+                0.2401
+              ],
+              "foot": [
+                0.39,
+                0.1719
+              ],
+              "index": 1
+            },
+            {
+              "side": "left",
+              "confidence": 0.9,
+              "hip": [
+                0.3807,
+                0.4361
+              ],
+              "knee": [
+                0.3297,
+                0.4967
+              ],
+              "foot": [
+                0.2813,
+                0.5503
+              ],
+              "index": 2
+            },
+            {
+              "side": "left",
+              "confidence": 0.9,
+              "hip": [
+                0.3587,
+                0.5873
+              ],
+              "knee": [
+                0.3244,
+                0.6506
+              ],
+              "foot": [
+                0.2524,
+                0.7255
+              ],
+              "index": 3
+            },
+            {
+              "side": "right",
+              "confidence": 0.9,
+              "hip": [
+                0.6529,
+                0.3324
+              ],
+              "knee": [
+                0.7025,
+                0.2791
+              ],
+              "foot": [
+                0.7529,
+                0.2365
+              ],
+              "index": 1
+            },
+            {
+              "side": "right",
+              "confidence": 0.9,
+              "hip": [
+                0.6583,
+                0.4791
+              ],
+              "knee": [
+                0.6976,
+                0.5499
+              ],
+              "foot": [
+                0.73,
+                0.6164
+              ],
+              "index": 2
+            },
+            {
+              "side": "right",
+              "confidence": 0.9,
+              "hip": [
+                0.6493,
+                0.6179
+              ],
+              "knee": [
+                0.6816,
+                0.7074
+              ],
+              "foot": [
+                0.7009,
+                0.7922
+              ],
+              "index": 3
+            }
+          ],
+          "source": "model+geometry"
+        },
+        "selected_axis": "X"
+      },
+      "replay": true,
+      "cutout": "assets/models/ham_cutout.png"
+    },
+    "winged": {
+      "ev": "done",
+      "glb": "assets/models/moth_rigged.glb",
+      "info": {
+        "species": "大蚕蛾",
+        "latin": "—",
         "kind": "winged",
+        "head_axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
         "animation": {
           "preset": "idle",
           "wing": {
@@ -254,118 +808,42 @@
           "notes": "参数由分类/形态/行为规则推导，可在发布前覆盖",
           "scope": "full"
         },
-        "head_axis": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "layout": {
-          "kind": "winged",
-          "confidence": 0.98,
-          "head": [
-            0.5,
-            0.38
-          ],
-          "tail": [
-            0.5,
-            0.68
-          ],
-          "wing_roots": [
-            [
-              0.25,
-              0.45
-            ],
-            [
-              0.75,
-              0.45
-            ]
-          ],
-          "thorax": [
-            0.5,
-            0.45,
-            0.15,
-            0.1
-          ],
-          "abdomen": [
-            0.5,
-            0.58,
-            0.12,
-            0.15
-          ],
-          "legs": []
-        },
-        "display_layout": {
-          "kind": "winged",
-          "confidence": 0.98,
-          "head": [
-            0.5,
-            0.38
-          ],
-          "tail": [
-            0.5,
-            0.68
-          ],
-          "wing_roots": [
-            [
-              0.25,
-              0.45
-            ],
-            [
-              0.75,
-              0.45
-            ]
-          ],
-          "thorax": [
-            0.5,
-            0.45,
-            0.15,
-            0.1
-          ],
-          "abdomen": [
-            0.5,
-            0.58,
-            0.12,
-            0.15
-          ],
-          "legs": []
-        },
         "record": {
-          "name_zh": "猫头鹰蛾",
-          "scientific": "Automeris io",
+          "name_zh": "大蚕蛾",
+          "scientific": null,
           "classification": [
             "动物界",
             "节肢动物门",
             "昆虫纲",
             "鳞翅目",
-            "天蚕蛾科",
-            "猫头鹰蛾属"
+            "天蚕蛾科"
           ],
-          "confidence": 0.95,
+          "confidence": 0.85,
           "needs_review": false,
           "features": [
-            "前翅黄褐色带深色斑纹",
-            "后翅具大型眼状斑",
-            "眼斑中心黑色，外围黄橙环带",
-            "身体绒毛状"
+            "大型蛾类",
+            "前翅浅黄褐色带深色斑纹",
+            "后翅具明显眼状斑",
+            "身体毛茸茸"
           ],
           "wingspan_cm": [
-            5.0,
-            7.5
+            10.0,
+            14.0
           ],
           "body_length_cm": [
-            2.5,
-            3.5
+            3.5,
+            4.5
           ],
           "colors": [
-            "黄褐色",
+            "浅黄褐色",
             "紫红色",
             "黑色",
-            "橙黄色"
+            "米黄色"
           ],
           "patterns": [
             "后翅眼状斑",
             "前翅不规则深色斑点",
-            "眼斑周围紫红色晕圈"
+            "翅缘波浪形"
           ],
           "structures": [
             "前翅",
@@ -376,9 +854,9 @@
             "羽状触角",
             "三对足"
           ],
-          "special_features": "雄蛾触角通常比雌蛾更浓密",
+          "special_features": "待核实",
           "activity": "成虫主要在夜间活动",
-          "diet": "成虫不取食；幼虫取食多种植物叶片",
+          "diet": "成虫不取食；幼虫取食植物叶片",
           "lifecycle": [
             "卵",
             "幼虫",
@@ -388,23 +866,13 @@
           "reproduction": "有性繁殖，雌蛾通过释放信息素吸引雄蛾",
           "behaviors": [
             "趋光行为",
-            "夜间活动",
-            "受惊时展开后翅展示眼斑威慑天敌"
+            "夜间活动"
           ],
           "lifespan": "通常约一周或更短",
-          "habitat_types": [
-            "落叶阔叶林",
-            "林地",
-            "灌丛",
-            "城市公园"
-          ],
-          "seasonality": "北方种群每年一代，南方部分地区每年两代",
-          "habitat_relation": "幼虫取食多种阔叶植物；蛹在土壤或落叶层越冬；成虫趋光",
-          "notes": "后翅眼斑是其标志性防御特征，用于吓退鸟类等捕食者。幼虫体表具毒毛，接触可能引起皮肤刺激。",
           "encounter": {
-            "encounter_id": "ENCOUNTER-014",
-            "date": "2026.11.28",
-            "time": "23:42:00",
+            "encounter_id": "ENCOUNTER-009",
+            "date": "2026.12.03",
+            "time": "23:47:24",
             "place": "xxxh公园·林缘灯诱点",
             "coords": "35.6812°N, 139.7671°E",
             "method": "夜间灯诱观察",
@@ -420,11 +888,91 @@
             "moon_phase": "盈凸月",
             "vegetation": "常绿乔木、灌木",
             "habitat": "城市公园林缘"
-          }
-        }
+          },
+          "notes": "后翅眼状斑用于威慑捕食者，常见于天蚕蛾科。本种具体种名需进一步比对标本或基因鉴定。"
+        },
+        "captured_at": "2026-12-03T23:47:24",
+        "capturedAt": "2026-12-03T23:47:24",
+        "wingspan": "1.00 u",
+        "bodyLength": "0.70 u",
+        "mass": "未称量",
+        "points": "",
+        "joints": 0,
+        "chains": 0,
+        "display_layout": {
+          "kind": "winged",
+          "confidence": 0.95,
+          "head": [
+            0.5,
+            0.38
+          ],
+          "tail": [
+            0.5,
+            0.68
+          ],
+          "wing_roots": [
+            [
+              0.25,
+              0.45
+            ],
+            [
+              0.75,
+              0.45
+            ]
+          ],
+          "thorax": [
+            0.5,
+            0.52,
+            0.15,
+            0.08
+          ],
+          "abdomen": [
+            0.5,
+            0.62,
+            0.12,
+            0.1
+          ],
+          "legs": []
+        },
+        "layout": {
+          "kind": "winged",
+          "confidence": 0.95,
+          "head": [
+            0.5,
+            0.38
+          ],
+          "tail": [
+            0.5,
+            0.68
+          ],
+          "wing_roots": [
+            [
+              0.25,
+              0.45
+            ],
+            [
+              0.75,
+              0.45
+            ]
+          ],
+          "thorax": [
+            0.5,
+            0.52,
+            0.15,
+            0.08
+          ],
+          "abdomen": [
+            0.5,
+            0.62,
+            0.12,
+            0.1
+          ],
+          "legs": []
+        },
+        "selected_axis": "X"
       },
       "replay": true,
-      "cutout": "work/20261128-234203-a672f3/prepared/edited.png"
+      "cutout": "assets/models/moth_cutout.png"
     }
   },
   "events": [
@@ -522,7 +1070,7 @@
       "data": {
         "ev": "artifact",
         "kind": "contact_sheet",
-        "path": "/Users/maruko/WorkBuddy/2026-11-14-12-27-55/work/e2e/prepared/contact_sheet.jpg"
+        "path": "/Users/maruko/WorkBuddy/2026-11-14-12-27-55/work/20261203-234725-f85b3c/prepared/contact_sheet.jpg"
       }
     },
     {

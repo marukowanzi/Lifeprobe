@@ -265,6 +265,9 @@ body.gallery .detail-loading {
   position: absolute;
   left: 50%; top: 50%;
   transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
   font-family: var(--fp-mono);
   font-size: 1.1cqw;
   letter-spacing: 0.24em;
@@ -274,6 +277,22 @@ body.gallery .detail-loading {
   pointer-events: none;
 }
 body.gallery .detail-loading.on { opacity: 1; }
+/* 模型要等 three.js 模块 + GLB 下载解析，光一行字看着像卡死：给个转圈 */
+body.gallery .detail-loading::before {
+  content: "";
+  width: 1.5em;
+  height: 1.5em;
+  flex: none;
+  border: 2px solid rgba(229, 238, 217, 0.18);
+  border-top-color: rgba(229, 238, 217, 0.85);
+  border-radius: 50%;
+  animation: lp-detail-spin 0.85s linear infinite;
+}
+body.gallery .detail-loading:empty::before { display: none; }
+@keyframes lp-detail-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  body.gallery .detail-loading::before { animation-duration: 2.4s; }
+}
 
 
 /* ------------------------------------------------------------ 空态 */
@@ -488,3 +507,63 @@ body.gallery .specimen-tag.cur::after {
       translate(-50%, -100%) translateY(calc(-1 * var(--tag-lift, 46px))) rotate(-90deg);
   }
 }
+
+/* ------------------------------------------------------------ 详情层改名
+   公网图谱是只读静态站：改的名字只进本机 localStorage，不进 catalog.json。
+   按钮用固定的 px 尺寸，别跟着 cqw 一起缩——窄屏上缩到 6px 就没人看得见了 */
+body.gallery .name-row {
+  display: flex;
+  flex-direction: column;    /* 竖排：按钮单独一行，别压到右侧「观察记录」上 */
+  align-items: flex-start;
+  gap: 6px;
+  pointer-events: auto;      /* .model-head 整体是 pointer-events:none */
+}
+/* 标题在列容器里：只留上边距，下边距交给 gap */
+body.gallery .name-row .model-title { margin: 14px 0 0; }
+/* 铅笔 + 「改名」：细线小胶囊，任何屏宽都看得见、点得到 */
+body.gallery #btn-rename {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px 0 7px;
+  border: 1px solid rgba(232, 240, 232, 0.28);
+  background: rgba(7, 11, 10, 0.5);
+  color: rgba(232, 240, 232, 0.72);
+  border-radius: 999px;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+body.gallery #btn-rename svg {
+  display: block;
+  width: 13px;
+  height: 13px;
+}
+body.gallery #btn-rename span {
+  font: 11px/1 Menlo, "PingFang SC", monospace;
+  letter-spacing: 0.14em;
+}
+body.gallery #btn-rename:hover {
+  color: var(--fp-head);
+  border-color: rgba(194, 85, 114, 0.6);
+  background: rgba(194, 85, 114, 0.08);
+}
+body.gallery #name-edit {
+  pointer-events: auto;
+  width: min(34vw, 190px);
+  padding: 4px 6px 3px;
+  border: 0.5px solid rgba(61, 66, 139, 0.55);
+  border-radius: 2px;
+  background: rgba(8, 12, 11, 0.92);
+  color: var(--fp-head);
+  font: inherit;
+  letter-spacing: 0.04em;
+}
+body.gallery #name-edit:focus,
+body.gallery #name-edit:focus-visible {
+  outline: none;
+  border-color: rgba(194, 85, 114, 0.75);
+}
+body.gallery .model-title[hidden] { display: none; }

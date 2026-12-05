@@ -422,7 +422,7 @@ async function shoot() {
   if (shotCount === 1) {
     setTimeout(() => {
       enterShotState();
-      // 想「按快门就直接开跑」把这里改成 true；默认留一次确认，
+      // 想「按快门就直接开跑」把 AUTO_START 改成 true；默认留一次确认，
       // 免得误触、也免得真实生成时直接把云端额度花掉
       if (AUTO_START) runScan();
     }, 420);
@@ -737,6 +737,9 @@ async function enterModel() {
 
 const stopSpin = bindModelRotation(() => viewer, () => cur === 'model');
 
+/* 调试用：控制台/自动化测试里看模型屏当前状态 */
+window.__model = () => viewer;
+
 /* ------------------------------------------------------------ 06 档案 */
 function enterNaming() {
   const info = result ? result.info : null;
@@ -764,19 +767,62 @@ function enterNaming() {
 }
 
 /** 品种名：模型认出来的物种名，认不出退学名，再退占位。
-    编号按这个「品种」归堆，所以单独的提取出来复用 */
+    只负责「怎么显示」，归堆不用它——中文名模型每次都可能换个说法（皮蠹 / 白腹皮蠹）。 */
 function varietyOf(spec) {
-  const species = (spec && spec.species) || '';
-  const latin = (spec && spec.latin) || '';
-  if (species && species !== '待鉴定' && species !== '未知') return species;
+  const species = String((spec && spec.species) || '').replace(/^疑似/, '').trim();
+  const latin = String((spec && spec.latin) || '').replace(/\s+/g, ' ').trim();
+  if (species && species !== '待鉴定' && species !== '未知' && species !== '未命名标本') return species;
   if (latin && latin !== '—') return latin;
   return '未命名标本';
 }
 
+/* 学名里的 sp./cf. 之类只是「没定到种」的标记，不是种加词 */
+const LATIN_STOP = new Set(['sp', 'spp', 'cf', 'aff', 'indet', 'nr', 'var', 'subsp']);
+
+/** 把一条记录拆成可比较的身份：种级学名 → 属 → 中文属名 → 中文名。
+    模型的中文名不稳定，学名（尤其属名）才是跨次识别能对上的锚点。 */
+function taxonIdentity(spec) {
+  const taxon = (spec && (spec.taxon || spec.record)) || {};
+  const sci = String((spec && spec.latin) || taxon.scientific || '')
+    .toLowerCase().replace(/[^a-z\s]/g, ' ').trim()
+    .split(/\s+/).filter(Boolean);
+  const genus = sci[0] || '';
+  const epithet = sci[1] && !LATIN_STOP.has(sci[1]) ? sci[1] : '';
+  const cls = (taxon.classification || []).filter((x) => typeof x === 'string');
+  const zh = String((spec && spec.species) || taxon.name_zh || '')
+    .replace(/^疑似/, '').replace(/[（(].*?[)）]/g, '').trim();
+  return {
+    species: epithet ? `${genus} ${epithet}` : '',
+    genus,
+    zhGenus: cls.find((x) => x.endsWith('属')) || '',
+    zh: /待鉴定|未知|未命名/.test(zh) ? '' : zh
+  };
+}
+
+/** 两条记录是不是同一品种：种级学名一致 → 合并；只到属级也能合并；
+    学名全缺时才退回中文名（含「白腹皮蠹」⊃「皮蠹」这种下位名）。 */
+function sameTaxon(a, b) {
+  const x = taxonIdentity(a);
+  const y = taxonIdentity(b);
+  if (x.species && y.species) return x.species === y.species;
+  if (x.genus && y.genus) return x.genus === y.genus;
+  if (x.zhGenus && y.zhGenus) return x.zhGenus === y.zhGenus;
+  if (x.zh && y.zh) {
+    if (x.zh === y.zh) return true;
+    const short = x.zh.length <= y.zh.length ? x.zh : y.zh;
+    const long = short === x.zh ? y.zh : x.zh;
+    return short.length >= 2 && long.endsWith(short);
+  }
+  return false;
+}
+
 function autoName(info) {
   // 命名规则：品种 · 三位序号（同一品种在本地收藏里的第几只），如「天牛 · 001」
-  const variety = varietyOf(info);
-  const same = store.mine().filter((s) => varietyOf(s) === variety).length;
+  const mine = store.mine();
+  const hit = mine.find((s) => sameTaxon(s, info));
+  // 认出来是同一品种就沿用已有记录的显示名：第二只识别成「白腹皮蠹」也接着叫「皮蠹 · 002」
+  const variety = hit ? varietyOf(hit) : varietyOf(info);
+  const same = hit ? mine.filter((s) => sameTaxon(s, hit)).length : 0;
   return `${variety} · ${String(same + 1).padStart(3, '0')}`;
 }
 
@@ -800,6 +846,11 @@ function confirmName() {
     replay,
     species: info.species || '未知',
     latin: info.latin || '',
+    // 学名 + 分类阶元：下次同种再拍时按它归堆，中文名漂移（皮蠹 / 白腹皮蠹）不影响序号
+    taxon: {
+      scientific: info.latin || '',
+      classification: (info.record && info.record.classification) || []
+    },
     span: info.wingspan || '—',
     len: info.bodyLength || '—',
     mass: info.mass || '—',
@@ -838,7 +889,8 @@ async function enterRelease() {
   const status = $('#rel-status');
   $('#rel-title').textContent = '让生命回归自然';
   fillReleaseCard();
-  btn.querySelector('span').textContent = '确认放归';
+  // 顺手把上一轮的转圈收掉（失败重试 / 返回这一屏时可能还挂着）
+  setReleaseLoading(false, '确认放归');
   // 这一屏只留一个主按钮：状态行、打开图谱、再看看、再放一只都不出现
   open.classList.add('hidden');
   // 发布成功后保留「再放一只」：展台要能重新开始，不能只靠刷新
@@ -880,34 +932,171 @@ async function enterRelease() {
   }
 }
 
-/** 「去看图谱」：发布后一律进公网图谱；replay 演示才看本地离线预览 */
+/** 「去看图谱」：replay / live 一律进公网图谱。
+    replay 只是进去看，doRelease 里不会上传任何东西、也不写 catalog。
+    注意 GALLERY_URL 是站点根：公网那份是整站部署（根是 index.html 应用首页），
+    图谱页在同一个站点的 gallery.html——只给根地址会把「开始屏」装进 iframe。 */
 function galleryHref() {
-  if (current?.replay) return './gallery.html?replay=1#replay-' + current.kind;
-  return GALLERY_URL;
+  try {
+    const u = new URL(GALLERY_URL, location.href);
+    if (u.pathname.endsWith('/')) u.pathname += 'gallery.html';
+    return u.href;
+  } catch (e) {
+    return GALLERY_URL;
+  }
+}
+
+/** 在 URL 的 ? 里加参数，但不要污染 #hash（回放定位靠 hash） */
+function withParams(url, params) {
+  const [head, hash] = String(url).split('#');
+  const sep = head.includes('?') ? '&' : '?';
+  return head + sep + params + (hash ? '#' + hash : '');
+}
+
+/** 发布按钮上的转圈：反馈只留在按钮上，不整屏闪 */
+function setReleaseLoading(on, label) {
+  const btn = $('#btn-release');
+  if (!btn) return;
+  const span = btn.querySelector('span');
+  if (label && span) span.textContent = label;
+  btn.classList.toggle('is-loading', on);
+  btn.disabled = on;
+  let spin = btn.querySelector('.spin');
+  if (on && !spin) {
+    spin = document.createElement('i');
+    spin.className = 'spin';
+    spin.setAttribute('aria-hidden', 'true');
+    btn.insertBefore(spin, btn.firstChild);
+  } else if (!on && spin) {
+    spin.remove();
+  }
+}
+
+/** 07 屏点「确认放归」后：整屏 iframe 就地铺图谱（不跳页面、不开新标签）。
+    replay 只跳转不发布；live 是 doRelease 里发布成功之后才走到这里。
+    流程：先把层按住（不淡入）→ 设 iframe 的 src(?embed=1) → 图谱把虫子和
+    背景摆好后 postMessage(lp:gallery-ready) → revealGallery 硬切盖住 07 屏。
+    图谱迟迟不报 ready 时由 scheduleReveal 兜底，绝不停在旧屏上发愣。 */
+function gotoGallery(url) {
+  const layer = $('#gallery-layer');
+  const frame = $('#gallery-frame');
+  // 没有层（旧版页面 / 意外结构）：退回整页跳，至少能到图谱
+  if (!layer || !frame) {
+    setReleaseLoading(true, '放归中');
+    window.location.assign(url);
+    return;
+  }
+
+  setReleaseLoading(true, '放归中');
+
+  const target = withParams(url, 'embed=1');
+  // 已经装过同一个地址（上次停在图谱 / 重复点）：不会再发 ready，直接切
+  if (frame.getAttribute('src') === target) {
+    revealGallery();
+    return;
+  }
+
+  // 重置成「还没铺上来」：层先不亮，等图谱自己说摆好了
+  layer.style.transition = 'none';
+  layer.style.opacity = '';
+  layer.classList.remove('on');
+  layer.setAttribute('aria-hidden', 'true');
+  const back = $('#gallery-back');
+  if (back) back.style.display = 'none';
+
+  // 上一轮接通后提示被收掉了，这次重新亮出来
+  const tip = $('#gallery-loading');
+  if (tip) {
+    tip.style.display = '';
+    tip.textContent = '接通图谱…';
+  }
+
+  frame.setAttribute('src', target);
+  // 兜底别太早：live 发布后清单里可能带着没预烘焙帧的标本，图谱要几秒才 ready。
+  // 等太短会先揭示一块灰屏，看着像点了没反应；等待期间由 .gallery-loading 顶着
+  scheduleReveal(3500);
+}
+
+let revealTimer = 0;
+function scheduleReveal(ms) {
+  clearTimeout(revealTimer);
+  revealTimer = setTimeout(revealGallery, ms);
+}
+
+/** 图谱摆好了：硬切过去（不淡入），底下的放归屏一点都露面 */
+function revealGallery() {
+  clearTimeout(revealTimer);
+  const layer = $('#gallery-layer');
+  if (!layer || layer.classList.contains('on')) return;
+  layer.style.transition = 'none';
+  layer.classList.add('on');
+  layer.setAttribute('aria-hidden', 'false');
+  // 底下的放归屏还在 DOM 里：临时标成 aria-hidden，
+  // 键盘导航就不会再选到被盖住的按钮（keynav 会跳过 aria-hidden 子树）
+  const main = document.querySelector('#app > main');
+  if (main) main.setAttribute('aria-hidden', 'true');
+  const back = $('#gallery-back');
+  if (back) back.style.display = '';
+  highlightBack(false);
+  setReleaseLoading(false, '确认放归');
+  requestAnimationFrame(() => { layer.style.transition = ''; });
+  // 键盘整块交给图谱页：父页的 keynav 立刻让位，别再兜候选、也别抢焦点
+  document.body.setAttribute('data-keynav-off', '');
+  // 载入完把键盘交给图谱页：虫子身上按 Enter 才是「进模型展示界面」
+  handKeysToGallery();
+}
+
+/** 把键盘交给图谱页：刚点完按钮时焦点还留在外层（残留的按钮 / body），
+    必须真的落进 iframe，图谱的 WASD 才收得到。
+    浏览器偶尔会吞掉紧跟 DOM 变化的那次 focus，所以下一帧 + 60ms 各补一次。 */
+function handKeysToGallery() {
+  focusGallery();
+  requestAnimationFrame(focusGallery);
+  setTimeout(focusGallery, 60);
+}
+
+/** 焦点进图谱页：图谱自己的 WASD / Enter 才接得住 */
+function focusGallery() {
+  const layer = $('#gallery-layer');
+  const frame = $('#gallery-frame');
+  if (!frame || !layer || !layer.classList.contains('on')) return;
+  try { frame.focus({ preventScroll: true }); } catch (e) { /* 忽略 */ }
+  try { if (frame.contentWindow) frame.contentWindow.focus(); } catch (e) { /* 跨域忽略 */ }
+}
+
+/** 退出图谱：回到整个界面的最开始（01 开始），不是停在放归屏。
+    这里不先淡出图谱层再重载 —— 淡出的那 300ms 里，底下的 07 放归屏
+    会跟着露出来，看起来就是「闪一下确认放归界面」。直接把层按住、当场换页。 */
+function exitGalleryToStart() {
+  const layer = $('#gallery-layer');
+  if (!layer || !layer.classList.contains('on')) return;
+  layer.style.transition = 'none';
+  layer.style.opacity = '1';
+  document.body.removeAttribute('data-keynav-off');
+  window.location.reload();
 }
 
 /** 发布：模型瘦身 → 写进 dist/gallery/ → 图谱页就能看到 */
 async function doRelease() {
-  const btn = $('#btn-release');
   const status = $('#rel-status');
 
   if (published) {
-    // 已发布就当作「去看图谱看看」
-    window.open(galleryHref(), '_blank', 'noopener');
+    // 已发布就当作「去看图谱看看」，同样就地铺满
+    gotoGallery(galleryHref());
     return;
   }
   if (!current) return;
 
-  btn.disabled = true;
-  btn.querySelector('span').textContent = '正在发布';
+  // 整个发布过程只在按钮上转圈，屏幕别的部分不动
+  setReleaseLoading(true, '正在发布');
   status.textContent = '';
 
   // 回放演示：只在本地演一遍，不写 catalog。图谱里只会多出「真的放飞」的那几只
   if (current.replay) {
     published = true;
-    btn.querySelector('span').textContent = '确认放归';
-    btn.disabled = false;
     $('#rel-again').classList.remove('hidden');
+    // 演示模式同样就地进图谱（本地离线预览）
+    gotoGallery(galleryHref());
     return;
   }
 
@@ -921,15 +1110,14 @@ async function doRelease() {
       upload: true
     });
     published = true;
-    btn.querySelector('span').textContent = '去看图谱';
     $('#rel-again').classList.remove('hidden');
-    btn.disabled = false;
     // 体积/贴图这些工程数字只留在控制台
     console.info('[publish]', out);
+    // 发布成功：就地铺满图谱，不切窗口、不开新标签
+    gotoGallery(galleryHref());
   } catch (e) {
     console.error(e);
-    btn.querySelector('span').textContent = '确认放归';
-    btn.disabled = false;
+    setReleaseLoading(false, '确认放归');
     // 只有在出错时才把提示露出来，正常流程屏幕上不多一行字
     status.classList.remove('hidden');
     status.textContent = '发布失败：' + e.message;
@@ -955,7 +1143,7 @@ function restart() {
   $('#rel-status').classList.add('hidden');
   $('#rel-open').classList.add('hidden');
   $('#rel-again').classList.add('hidden');
-  $('#btn-release').querySelector('span').textContent = '确认放归';
+  setReleaseLoading(false, '确认放归');
   // 再放一只 = 把观察罩打开、放下一只，所以要回到 02 入罩，
   // 不是回到 01 的开场动画（那等于把整站重来一遍）。
   go('place');
@@ -989,7 +1177,8 @@ document.addEventListener('click', (e) => {
       break;
     case 'retry-scan':   runScan(); break;
     case 'to-naming':    go('naming'); break;
-    case 'to-release':   autoPublish = true; confirmName(); break;
+    // 05 屏「收藏这次相遇」：只确认名字、切到 07 放归屏停住，等用户点「确认放归」
+    case 'to-release':   confirmName(); break;
     case 'scan-next':    preloadModelThenGo(); break;
     case 'confirm-name': confirmName(); break;
     case 'release':      doRelease(); break;
@@ -1010,9 +1199,73 @@ $('#photo-input').addEventListener('change', (e) => {
   if (cur === 'capture') acceptUploadedPhoto(file);
 });
 
+/* 图谱层：右下角「返回」= 退出图谱、回到整个界面的最开始。
+   键盘平时交给图谱页（Enter 进模型 / WASD 换虫子），
+   图谱页在卡片或模型界面里会把自己的「返回」露出来，外面的这块先收起来。 */
+if ($('#gallery-back')) $('#gallery-back').addEventListener('click', exitGalleryToStart);
+
+/* 图谱层开着时，按键却先落到外层（点过「返回」、或点过层里的空白）：
+   事件能走到这里就说明焦点还在父文档，先把它送回 iframe，
+   下一键就是图谱自己的 WASD。不拦事件，交给图谱判断。 */
+document.addEventListener('keydown', () => {
+  const layer = $('#gallery-layer');
+  if (!layer || !layer.classList.contains('on')) return;
+  handKeysToGallery();
+}, true);
+
+/* iframe 每次加载完成（图谱刷新 / 重新进入）都会重置焦点，补一次 */
+if ($('#gallery-frame')) {
+  $('#gallery-frame').addEventListener('load', () => {
+    const layer = $('#gallery-layer');
+    if (layer && layer.classList.contains('on')) handKeysToGallery();
+  });
+}
+
+window.addEventListener('message', (e) => {
+  const d = e && e.data;
+  if (!d || typeof d !== 'object') return;
+  if (d.type === 'lp:exit-gallery') { exitGalleryToStart(); return; }
+  if (d.type === 'lp:gallery-ui') {
+    // 模型界面 / 档案卡一开，图谱自己的返回就在屏幕上，外层的别叠上去。
+    // 用内联 style 而不是 hidden：父页面的 DOM 一有属性变化，keynav 会重新
+    // 兜一遍候选并抢焦点，正在按图谱键盘的时候会被它打断
+    const back = $('#gallery-back');
+    if (back) back.style.display = (d.detail || d.sheet) ? 'none' : '';
+    return;
+  }
+  if (d.type === 'lp:back-focus') {
+    // 图谱页里 WASD 走到头、停在「返回」上了：把这块按钮点亮
+    highlightBack(!!d.on);
+    return;
+  }
+  if (d.type === 'lp:gallery-ready') {
+    // 图谱把虫子和背景都摆好了：收掉「接通图谱…」，再切过来
+    const tip = $('#gallery-loading');
+    if (tip) tip.style.display = 'none';
+    revealGallery();
+  }
+});
+
+/** 图谱页的 WASD 停在「返回」上时点亮它（内联样式：改 class 会被 keynav 抢焦点） */
+function highlightBack(on) {
+  const back = $('#gallery-back');
+  if (!back) return;
+  back.style.borderColor = on ? 'rgba(140, 234, 180, 0.85)' : '';
+  back.style.color = on ? '#8ceab4' : '';
+  back.style.background = on ? 'rgba(140, 234, 180, 0.14)' : '';
+  back.style.boxShadow = on ? '0 0 18px rgba(140, 234, 180, 0.28)' : '';
+  back.style.opacity = on ? '1' : '';
+}
+
+// 焦点在父页面时（例如刚打开、或用鼠标点过外面）：Esc 也是同一个意思
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') exitGalleryToStart();
+});
+
 /* ------------------------------------------------------------ 启动 */
-/* 发布后的「打开图谱」指向公网图谱站；本机 gallery.html 只是离线预览 */
-$('#rel-open').href = GALLERY_URL;
+/* 发布后的「打开图谱」指向公网图谱页（站点根的 gallery.html）；
+   本机 gallery.html 只是离线预览 */
+$('#rel-open').href = galleryHref();
 
 setHud('start');
 $('#app').dataset.screen = 'start';

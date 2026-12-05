@@ -49,6 +49,10 @@ if str(ROOT / "tools") not in sys.path:
     sys.path.insert(0, str(ROOT / "tools"))
 import cloud_gen  # noqa: E402
 
+# 进程一起来就把腾讯云域名摘出系统代理（子进程继承环境变量），
+# 这样「生成时关梯子、看图时开梯子」不用手动来回切
+cloud_gen.ensure_network()
+
 WORK = ROOT / "work"
 # Windows 的 venv 解释器在 Scripts\ 下，macOS/Linux 在 bin/ 下
 if os.name == "nt":

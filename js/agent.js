@@ -28,7 +28,7 @@ export const SKILL = 'insect-multiview-rig';
  * 本机的 gallery.html 只是离线预览，别人看不到，别拿它当成果展示。
  * 换域名 / 换 IP 改这一行即可。
  */
-export const GALLERY_URL = 'http://120.53.143.253:8080/';
+export const GALLERY_URL = 'https://insect123.xyz/';
 
 /* 公网部署时桥接会挂访问口令：地址栏 ?key=xxx 或者首次被拒时输入一次，存在本地 */
 const KEY_STORE = 'lifeProbeKey';

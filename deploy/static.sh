@@ -99,38 +99,92 @@ echo "    标本模型：${COUNT} 个"
 
 echo "==> 4/5 预压缩（nginx 直接发 .gz，省 CPU）"
 # 用 -c 重定向而不是 gzip -k，BSD / GNU 都认
-if [ -d "${SITE}/models" ]; then
-  find "${SITE}/models" -type f \( -name '*.glb' -o -name '*.ply' \) \
-    -exec sh -c 'gzip -9 -c "$1" > "$1.gz"' _ {} \;
-else
-  echo "    模型都在 COS，本机没有 models/，跳过"
-fi
-for f in "${SITE}"/*.json; do
-  [ -f "$f" ] && gzip -9 -c "$f" > "$f.gz" || true
+# 只压文本和浮点二进制；图片本身已压缩，再压一遍没有收益
+gz_dir() {  # gz_dir <目录> [深度]
+  find "$1" -maxdepth "${2:-99}" -type f \
+    \( -name '*.glb' -o -name '*.ply' -o -name '*.bin' \
+       -o -name '*.js' -o -name '*.css' -o -name '*.json' -o -name '*.html' \) \
+    ! -name '*.gz' -exec sh -c 'gzip -9 -c "$1" > "$1.gz"' _ {} \;
+}
+for dir in models assets js css lib-external; do
+  [ -d "${SITE}/${dir}" ] || continue
+  gz_dir "${SITE}/${dir}"
 done
+gz_dir "${SITE}" 1
+if [ -f "${SITE}/assets/lightbox/enclosure.bin.gz" ]; then
+  echo "    灯箱几何 6 MB → 约 1.1 MB（打开模型时才拉，压完快 5 倍）"
+fi
 echo "    完成"
 
 echo "==> 5/5 写 nginx 配置"
+# 重跑时没传域名（DOMAIN=_）就沿用现有配置里的 server_name，
+# 否则「换一只标本」这一步会把 443 和证书一起丢掉
+if [ "$DOMAIN" = "_" ] && [ -f /etc/nginx/sites-available/life-probe ]; then
+  EXISTING=$(sed -n 's/^[[:space:]]*server_name[[:space:]]\+\([^;]*\);.*/\1/p' \
+    /etc/nginx/sites-available/life-probe | head -1)
+  if [ -n "$EXISTING" ] && [ "$EXISTING" != "_" ]; then
+    DOMAIN="$EXISTING"
+    echo "    沿用现有 server_name：${DOMAIN}"
+  fi
+fi
+
+# 已经用 deploy/https.sh 签过证书的话，重新部署也要把 443 写回来
+TLS_CONF=""
+REDIRECT_CONF=""
+if [ "$DOMAIN" != "_" ] && [ -f "/etc/letsencrypt/live/${DOMAIN}/fullchain.pem" ]; then
+  TLS_CONF="    listen 443 ssl http2;
+    ssl_certificate     /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    add_header Strict-Transport-Security \"max-age=31536000\" always;"
+  echo "    检测到 ${DOMAIN} 的证书：这个 server 块同时监听 443"
+  # 80 被别的业务占着（微信客服那种）就别写跳转块，否则 nginx reload 会失败
+  HOLD80=$(port_holders 80)
+  if [ -z "$HOLD80" ] || echo "$HOLD80" | grep -q nginx; then
+    REDIRECT_CONF="
+server {
+    listen 80;
+    server_name ${DOMAIN};
+    return 301 https://\$host\$request_uri;
+}"
+    echo "    80 可用：http 跳 https 一并写上"
+  else
+    echo "    80 被别的服务占着：不写跳转，用户直接访问 https://${DOMAIN}/"
+  fi
+fi
+
 cat > /etc/nginx/sites-available/life-probe <<CONF
 server {
     listen ${PORT};
+${TLS_CONF}
     server_name ${DOMAIN};
 
     root ${SITE};
     index gallery.html;
 
-    # 模型用预压好的 .gz，不动态压缩
+    # 小文件多的站点：少一次内核拷贝、多几次复用连接
+    sendfile on;
+    tcp_nopush on;
+    keepalive_timeout 65;
+
+    # 模型、脚本、灯箱几何都用预压好的 .gz，不动态压缩
     gzip_static on;
     gzip on;
     gzip_min_length 1024;
+    gzip_comp_level 5;
     # text/html 是 nginx 默认就带的，重复写会报 duplicate MIME type
-    gzip_types application/json application/javascript text/css image/svg+xml;
+    gzip_types application/json application/javascript text/css image/svg+xml
+               application/octet-stream;
 
     # 清单要即时生效，模型文件名带 id 可以长缓存
     location = /catalog.json {
         add_header Cache-Control "no-cache";
     }
     location /models/ {
+        add_header Cache-Control "public, max-age=604800";
+    }
+    # 灯箱几何 / 森林底图：内容不变，长缓存（公网打开模型不再每次重下 6 MB）
+    location /assets/ {
         add_header Cache-Control "public, max-age=604800";
     }
     # 页面文件不缓存：改了灯光 / 底色，刷新即生效，免得浏览器拿旧 CSS/JS
@@ -141,6 +195,7 @@ server {
         try_files \$uri \$uri/ =404;
     }
 }
+${REDIRECT_CONF}
 CONF
 ln -sf /etc/nginx/sites-available/life-probe /etc/nginx/sites-enabled/life-probe
 rm -f /etc/nginx/sites-enabled/default
@@ -162,7 +217,12 @@ SUFFIX=""
 [ "$PORT" != "80" ] && SUFFIX=":${PORT}"
 echo "完成。接下来："
 echo "  1. 控制台 → 防火墙/安全组 → 放通 ${PORT} 端口"
-echo "  2. 浏览器打开 http://${DOMAIN/_/<公网IP>}${SUFFIX}/"
+if [ -n "$TLS_CONF" ]; then
+  echo "  2. 浏览器打开 https://${DOMAIN}/（443 已配；:${PORT} 仍是直连兜底）"
+  echo "     certbot renew --dry-run  验证续期；生成端 js/agent.js 的 GALLERY_URL 换成 https 域名"
+else
+  echo "  2. 浏览器打开 http://${DOMAIN/_/<公网IP>}${SUFFIX}/"
+fi
 echo "  3. 换新标本时：本地 pack.sh --gallery → scp → 再跑一次本脚本"
 echo
 if [ -d /opt/life-probe ]; then
@@ -175,6 +235,7 @@ if [ "$PORT" != "80" ]; then
   echo "    有域名后可以给图谱单独开 server 块，或者用 nginx 按域名分流共用 80/443。"
   echo
 fi
-echo "想上 HTTPS（推荐）："
-echo "  apt-get install -y certbot python3-certbot-nginx"
-echo "  certbot --nginx -d 你的域名"
+echo "想上「域名 + 443」（推荐）：域名 A 记录指到本机后"
+echo "  scp deploy/https.sh root@<公网IP>:/tmp/"
+echo "  ssh root@<公网IP> 'bash /tmp/https.sh 你的域名'"
+echo "  （境内机房没备案时 80/443 会被拦，脚本最后会给出 Cloudflare / Pages 两条免备案路）"

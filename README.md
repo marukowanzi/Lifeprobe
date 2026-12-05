@@ -65,6 +65,11 @@ tar -xzf /tmp/gallery.tar.gz -C /var/www/life-probe   # 解压即站点
 `start.command` 默认 `LIFE_MODE=live`：没有凭证会直接告诉你缺什么并退出，不会再悄悄进回放。
 本机若开着 Clash 之类指向 `127.0.0.1:10808` 的系统代理但代理没启动，调云端前会自动直连并在子进程里设 `NO_PROXY`。
 
+代理**活着**时也不让它揽腾讯云的活：`cloud_gen.ensure_network()`（`bridge.py` 启动时、`skill_pipeline.py` 直跑时各调一次）会把
+`tencentcloudapi.com / tencentmaas.com / myqcloud.com / tencentcs.com` 合并进 `NO_PROXY`。所以
+**生成时不用关梯子，看图时接着开**——提交、轮询、44 MB 的 GLB 下载全部直连，只有浏览器那侧还走代理。
+梯子只在自己显式设了 `NO_PROXY=*` 时会整体直连，那个设置会被尊重、不会被覆盖。
+
 回放不是造假：产物就是上一次真实跑出来的同一份 GLB / PLY，日志也是那次的事件流，界面上会明说「回放上次真实运行」。回放是开发用的预制测试路径——拍照照常是真的（照片只在本机取景，不上传、不落盘），但生成流水线、扫描盒里浮现的标本、放飞屏都用预制输入（`assets/mock/beetle_capture.png`）与预制产物（`assets/models/`），不写 `work/<job>/`，反复跑不会攒测试垃圾。凭证只从环境变量读，进子进程环境不落盘；服务器上用 `/etc/life-probe.env`（600 权限）。
 
 抠图相关开关：
@@ -194,6 +199,80 @@ GET  /work/<job>/deliver/…       本次交付的 GLB / PLY
 一个 6 万面的标本实测：原始 44.6 MB → 14.0 MB。其中贴图 30.9 MB 压到 0.3 MB，
 几何 13.7 MB 压不动——要更小得做网格简化，不在当前依赖里，暂时不做；
 公网开 gzip 传输还能再省一半左右。
+
+## 公网提速
+
+图谱端是「首屏一堆小图 + 点开才拉模型」，慢一般慢在四处，按影响从大到小：
+
+| 环节 | 之前 | 现在 | 怎么做的 |
+| --- | --- | --- | --- |
+| 首屏 three.js | 1.2 MB + GLTFLoader 106 KB 无条件下载 | 0 | `js/gallery.js` 里把 `specimen.js` 改成 `await import()`，点开模型才拉 |
+| 抠图（2.5D 粒子源） | 1024² PNG 约 500 KB / 只 | 约 86 KB / 只 | `publish.py` 默认落 WebP（`--cutout-format png` 可退回） |
+| 打开模型的灯箱几何 | 6.0 MB | 1.1 MB | `static.sh` 预压成 `enclosure.bin.gz` + `gzip_static` |
+| 详情屏森林底图 | 1.45 MB PNG | 105 KB WebP | 换成 `assets/model-forest.webp` |
+| 清单 / 每屏刷新 | 每次 `?t=` 时间戳整份重下 | 304 空响应 | 清单 max-age=60 + ETag，页面不再拼时间戳 |
+
+另外：`gallery.html` 加了 `preconnect` 到 COS 域名（省 1–2 个握手），CSS/JS 直接写死路径交给 ETag，
+`static.sh` 的 nginx 增加 `sendfile / tcp_nopush / keepalive`、`/assets/` 7 天长缓存。
+
+**还得在控制台做两件事**（代码解决不了）：
+
+1. **别用 `http://<IP>:8080`**。非标端口在部分移动网 / 公司网关会被限速甚至直接拦；给域名配 443 +
+   `certbot --nginx`，HTTP/2 和长连接才有意义。`js/agent.js` 的 `GALLERY_URL` 跟着改。
+2. **给 COS 挂 CDN**。现在模型、抠图、帧全在 `cos.ap-beijing` 源站，跨省/跨网用户每个文件都要握手到北京，
+   源站也不做 Brotli。开腾讯云 CDN（或 Cloudflare）回源到桶，再把 `catalog.json` 里的绝对 URL 换成 CDN 域名，
+   边缘命中后首屏能再降一大截。CDN 开着的话，`tools/cos.py` 那边的 7 天缓存正好复用。
+
+还有两点值得顺手做：
+
+- **重烘焙老条目**：现有 3 条的 `frames/*.jpg` 是无 alpha 的旧烘焙，前端会拒收并退回现场采样（1024² 采
+  26 万点，手机上要卡一下）。`--bake` 现在默认出 WebP，重发即可：
+  `.venv/bin/python tools/publish.py --latest --bake --upload`
+- **模型与页不同源**：模型走 COS、页面走 nginx，每次打开都是新连接。CDN 挂上后让两边同域，能复用连接与 DNS。
+
+### 域名 + 443
+
+**备案的边界说清楚**：墙拦的是「域名 → 境内 IP 的 80 / 443」这一种组合。不碰它就不用备案——
+域名解析到境外节点、或回源走非标端口，都不触发备案；直接用 `IP:8080` 也不需要，只是没有证书、部分网络会拦端口。
+
+| 路 | 拿到什么 | 代价 | 备案 |
+| --- | --- | --- | --- |
+| A. 自有域名 + 境内服务器 443 | `https://probe.example.com`，国内最快 | 主体资料 + 1–3 周 | 要 |
+| B. 域名挂 Cloudflare 橙云，回源 8080 | `https://probe.example.com`，5 分钟 | 国内走境外节点，延迟略高 | 不要 |
+| C. `deploy/pages.sh` → Cloudflare Pages | `https://xxx.pages.dev`，自带证书 | 同上，模型仍在 COS | 不要 |
+
+不做备案就走 B 或 C，A 那套 `deploy/https.sh` 完全可以不碰。
+
+**C（推荐，零服务器）**：`bash deploy/pages.sh` → 拖 zip 到 Pages → 得到 `https://xxx.pages.dev`。
+包里已经带 `_headers`（html/js/css 短缓存，`assets`、`lib-external` 长缓存），Cloudflare 自动 brotli，不用预压 `.gz`。
+要自己的域名就在 Pages → Custom domains 加，域名 NS 交给 Cloudflare，境外节点不需要备案。
+
+**B（想留着现有 nginx 和 COS）**：域名 NS 也交给 Cloudflare，橙云开启，A 记录指向任意占位 IP 都行（CF 只做代理），
+源站端口保持 8080（CF 支持回源到 8080），SSL/TLS 模式选 **Flexible**（源站是纯 http；哪天服务器自己装了证书再改 Full）。服务器上一行配置都不用改，
+`deploy/static.sh` 照旧跑；别人访问 `https://你的域名/`，回源是 `http://你的域名:8080`，
+域名从头到尾没解析到境内 IP，备案墙绕开。就这样也**不要**去碰 A 路的 certbot——服务器装证书没意义，证书在 CF 边缘。
+
+**A（真要备案时才用）**：服务器端已脚本化（域名 A 记录指到本机之后）：
+
+```bash
+scp deploy/https.sh root@<公网IP>:/tmp/
+ssh root@<公网IP> 'bash /tmp/https.sh probe.example.com'
+EMAIL=me@example.com bash /tmp/https.sh probe.example.com   # 顺便登记到期提醒
+```
+
+脚本会：改 `server_name` → 判断 80 在谁手里（空闲/nginx 走 HTTP-01 自动签；被别的进程占就走 DNS-01 手动加 TXT）
+→ 给**同一个 server 块**补 `listen 443 ssl http2`（location 规则只留一份）→ 自检并打印安全组、`GALLERY_URL` 该改什么。
+
+两个坑已经处理掉：
+
+- 80 被别的业务占着时，脚本不写 http→https 跳转块，也不会去抢 80，用户直接输 `https://`。
+- 之后重跑 `deploy/static.sh` 换标本，会认 `/etc/letsencrypt/live/<域名>/` 自动把 443 写回来，不会把 HTTPS 弄丢。
+
+顺手记三条：
+
+- 走 B / C 时 `js/agent.js` 的 `GALLERY_URL` 换成 `https://<最终域名>/`，别留 `http://IP:8080`。
+- 境内 CDN（腾讯云 / EdgeOne 境内加速区）不能代理未备案域名，免备案只能用境外加速区或 Cloudflare。
+- 只有走 A 才需要 `certbot renew --dry-run`；B / C 的证书 Cloudflare 自动续。
 
 ## 硬件拍照键
 

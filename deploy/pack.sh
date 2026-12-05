@@ -30,7 +30,7 @@ if [ "$MODE" = "gallery" ]; then
     js/gallery.js js/garden-2d.js js/cutout-particles.js
     js/specimen.js js/species.js js/viewport.js
     js/model-screen.js js/forest-bg.js js/lightbox.js js/idle-preset.js
-    assets/model-forest.png assets/lightbox/enclosure.bin
+    assets/model-forest.webp assets/lightbox/enclosure.bin
     js/ecology-bg.js js/catalog.js
     lib-external
   )
