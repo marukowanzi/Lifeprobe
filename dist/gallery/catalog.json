@@ -1,7 +1,875 @@
 {
   "version": 1,
-  "updated": "2026-12-05T18:28:38",
+  "updated": "2026-12-07T00:25:43",
   "items": [
+    {
+      "id": "20261205-203916-8bde05",
+      "name": "粉蝶灯蛾 · 001",
+      "owner": "未署名",
+      "species": "粉蝶灯蛾",
+      "latin": "Nyctemera adversata",
+      "date": "2026-12-05",
+      "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-203916-8bde05.glb?v=67452c6c86",
+      "span": "4.2–5.1 cm",
+      "len": "2.8 cm",
+      "mass": "未称量",
+      "joints": 0,
+      "animation": {
+        "preset": "idle",
+        "wing": {
+          "present": true,
+          "count": 4,
+          "hz": 12.0,
+          "amp": 0.9
+        },
+        "leg": {
+          "hz": 0.9,
+          "amp": 0.8,
+          "gait": "tripod"
+        },
+        "antenna": {
+          "style": "filiform",
+          "hz": 1.5,
+          "amp": 1.0
+        },
+        "abdomen": {
+          "breath_hz": 0.25
+        },
+        "notes": "参数由分类/形态/行为规则推导，可在发布前覆盖",
+        "scope": "full"
+      },
+      "record": {
+        "name_zh": "粉蝶灯蛾",
+        "scientific": "Nyctemera adversata",
+        "classification": [
+          "动物界",
+          "节肢动物门",
+          "昆虫纲",
+          "鳞翅目",
+          "裳蛾科",
+          "粉蝶灯蛾属"
+        ],
+        "confidence": 0.85,
+        "needs_review": false,
+        "features": [
+          "前翅具白色斑块",
+          "翅面呈灰绿底色",
+          "胸部具黑点列",
+          "触角丝状"
+        ],
+        "wingspan_cm": [
+          4.2,
+          5.1
+        ],
+        "body_length_cm": [
+          1.8,
+          2.3
+        ],
+        "colors": [
+          "灰绿色",
+          "乳白色",
+          "黑色斑点"
+        ],
+        "patterns": [
+          "前翅具不规则白色斑块",
+          "后翅边缘具细黑点",
+          "胸部背板具纵向黑点列"
+        ],
+        "structures": [
+          "前翅",
+          "后翅",
+          "头部",
+          "胸部",
+          "腹部",
+          "丝状触角",
+          "三对足"
+        ],
+        "special_features": "待核实",
+        "activity": "成虫夜间活动，具趋光性",
+        "diet": "成虫不取食；幼虫取食夹竹桃科植物",
+        "lifecycle": [
+          "卵",
+          "幼虫",
+          "蛹",
+          "成虫"
+        ],
+        "reproduction": "有性繁殖，雌蛾产卵于寄主植物叶背",
+        "behaviors": [
+          "趋光行为",
+          "静止时翅平展"
+        ],
+        "lifespan": "约5–10天",
+        "habitat_types": [
+          "城市绿地",
+          "公园林缘",
+          "灌木丛"
+        ],
+        "seasonality": "全年可见，温暖季节更活跃",
+        "habitat_relation": "幼虫专食夹竹桃科植物；成虫趋光，常在灯下聚集",
+        "notes": "粉蝶灯蛾翅面斑纹似粉蝶，但属蛾类，夜间活动。幼虫有毒，取食夹竹桃等含强心苷植物。",
+        "encounter": {
+          "encounter_id": "ENCOUNTER-015",
+          "date": "2026.12.05",
+          "time": "20:39:14",
+          "place": "杭州超山风景区",
+          "coords": "30.42°N, 120.20°E",
+          "method": "夜间灯诱观察",
+          "light_source": "UV LED",
+          "wavelength_nm": 365,
+          "illuminance_lx": 120,
+          "ambient_light": "道路灯、建筑照明",
+          "temperature_c": 13,
+          "humidity_rh": 78,
+          "wind_ms": 1.8,
+          "rain_mm": 0,
+          "cloud": "多云",
+          "moon_phase": "盈凸月",
+          "vegetation": "常绿乔木、灌木",
+          "habitat": "城市公园林缘"
+        }
+      },
+      "display_layout": {
+        "kind": "winged",
+        "confidence": 0.9,
+        "head": [
+          0.32,
+          0.38
+        ],
+        "tail": [
+          0.32,
+          0.52
+        ],
+        "wing_roots": [
+          [
+            0.28,
+            0.42
+          ],
+          [
+            0.36,
+            0.42
+          ]
+        ],
+        "thorax": [
+          0.32,
+          0.43,
+          0.06,
+          0.04
+        ],
+        "abdomen": [
+          0.32,
+          0.49,
+          0.05,
+          0.06
+        ],
+        "legs": []
+      },
+      "pos": {
+        "x": 0.365,
+        "y": 0.011,
+        "z": -0.608
+      },
+      "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-203916-8bde05.webp?v=f4d0588a70",
+      "kind": "winged",
+      "frames": [],
+      "head_axis": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "id": "20261205-202357-cf8048",
+      "name": "钩蛾 · 001",
+      "owner": "未署名",
+      "species": "钩蛾",
+      "latin": "—",
+      "date": "2026-12-05",
+      "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-202357-cf8048.glb?v=fa56f58864",
+      "span": "3.2–4.1 cm",
+      "len": "2.2 cm",
+      "mass": "未称量",
+      "joints": 0,
+      "animation": {
+        "preset": "idle",
+        "wing": {
+          "present": true,
+          "count": 4,
+          "hz": 12.0,
+          "amp": 0.9
+        },
+        "leg": {
+          "hz": 0.9,
+          "amp": 0.8,
+          "gait": "tripod"
+        },
+        "antenna": {
+          "style": "filiform",
+          "hz": 1.5,
+          "amp": 1.0
+        },
+        "abdomen": {
+          "breath_hz": 0.25
+        },
+        "notes": "参数由分类/形态/行为规则推导，可在发布前覆盖",
+        "scope": "full"
+      },
+      "record": {
+        "name_zh": "钩蛾",
+        "scientific": null,
+        "classification": [
+          "动物界",
+          "节肢动物门",
+          "昆虫纲",
+          "鳞翅目",
+          "钩蛾科"
+        ],
+        "confidence": 0.75,
+        "needs_review": true,
+        "features": [
+          "黄色翅膀",
+          "翅缘呈钩状",
+          "翅面有不规则斑点"
+        ],
+        "wingspan_cm": [
+          3.2,
+          4.1
+        ],
+        "body_length_cm": [
+          1.5,
+          2.0
+        ],
+        "colors": [
+          "黄色",
+          "浅褐色"
+        ],
+        "patterns": [
+          "翅面散布深色斑点",
+          "翅缘钩状突起"
+        ],
+        "structures": [
+          "前翅",
+          "后翅",
+          "头部",
+          "胸部",
+          "腹部",
+          "丝状触角",
+          "三对足"
+        ],
+        "special_features": "待核实",
+        "activity": "成虫多在夜间活动",
+        "diet": "成虫可能不取食或吸食花蜜；幼虫取食植物叶片",
+        "lifecycle": [
+          "卵",
+          "幼虫",
+          "蛹",
+          "成虫"
+        ],
+        "reproduction": "有性繁殖，雌蛾释放信息素吸引雄蛾",
+        "behaviors": [
+          "趋光行为",
+          "静止时翅平展"
+        ],
+        "lifespan": "通常数天至一周",
+        "habitat_types": [
+          "林地",
+          "公园",
+          "灌木丛"
+        ],
+        "seasonality": "待核实",
+        "habitat_relation": "幼虫取食多种阔叶植物；成虫趋光",
+        "notes": "钩蛾科昆虫翅形独特，前翅末端常呈钩状，本种体色偏黄，斑点分布不规则，符合钩蛾科特征。",
+        "encounter": {
+          "encounter_id": "ENCOUNTER-014",
+          "date": "2026.12.05",
+          "time": "20:23:53",
+          "place": "杭州超山风景区",
+          "coords": "30.42°N, 120.20°E",
+          "method": "夜间灯诱观察",
+          "light_source": "UV LED",
+          "wavelength_nm": 365,
+          "illuminance_lx": 120,
+          "ambient_light": "道路灯、建筑照明",
+          "temperature_c": 13,
+          "humidity_rh": 78,
+          "wind_ms": 1.8,
+          "rain_mm": 0,
+          "cloud": "多云",
+          "moon_phase": "盈凸月",
+          "vegetation": "常绿乔木、灌木",
+          "habitat": "城市公园林缘"
+        }
+      },
+      "display_layout": {
+        "kind": "winged",
+        "confidence": 0.85,
+        "head": [
+          0.5,
+          0.58
+        ],
+        "tail": [
+          0.5,
+          0.62
+        ],
+        "wing_roots": [
+          [
+            0.3,
+            0.55
+          ],
+          [
+            0.7,
+            0.55
+          ]
+        ],
+        "thorax": [
+          0.5,
+          0.59,
+          0.05,
+          0.03
+        ],
+        "abdomen": [
+          0.5,
+          0.61,
+          0.04,
+          0.02
+        ],
+        "legs": []
+      },
+      "pos": {
+        "x": -0.795,
+        "y": -0.216,
+        "z": 0.256
+      },
+      "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-202357-cf8048.webp?v=e23acd315e",
+      "kind": "winged",
+      "frames": [],
+      "head_axis": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "id": "20261205-192806-6a3274",
+      "name": "枯叶尺蛾 · 001",
+      "owner": "未署名",
+      "species": "枯叶尺蛾",
+      "latin": "Euchlaena amoenaria",
+      "date": "2026-12-05",
+      "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-192806-6a3274.glb?v=baebd98092",
+      "span": "3.2–4.1 cm",
+      "len": "2.9 cm",
+      "mass": "未称量",
+      "joints": 0,
+      "animation": {
+        "preset": "idle",
+        "wing": {
+          "present": true,
+          "count": 4,
+          "hz": 12.0,
+          "amp": 0.9
+        },
+        "leg": {
+          "hz": 0.9,
+          "amp": 0.8,
+          "gait": "tripod"
+        },
+        "antenna": {
+          "style": "filiform",
+          "hz": 1.5,
+          "amp": 1.0
+        },
+        "abdomen": {
+          "breath_hz": 0.25
+        },
+        "notes": "参数由分类/形态/行为规则推导，可在发布前覆盖",
+        "scope": "full"
+      },
+      "record": {
+        "name_zh": "枯叶尺蛾",
+        "scientific": "Euchlaena amoenaria",
+        "classification": [
+          "动物界",
+          "节肢动物门",
+          "昆虫纲",
+          "鳞翅目",
+          "尺蛾科",
+          "Euchlaena属"
+        ],
+        "confidence": 0.85,
+        "needs_review": false,
+        "features": [
+          "翅膀呈枯叶状",
+          "边缘不规则缺刻",
+          "体色灰褐带斑驳纹理"
+        ],
+        "wingspan_cm": [
+          3.2,
+          4.1
+        ],
+        "body_length_cm": [
+          1.5,
+          2.0
+        ],
+        "colors": [
+          "灰褐色",
+          "浅棕黄"
+        ],
+        "patterns": [
+          "叶脉状纹路",
+          "边缘破损模拟枯叶"
+        ],
+        "structures": [
+          "前翅",
+          "后翅",
+          "头部",
+          "胸部",
+          "腹部",
+          "丝状触角",
+          "三对足"
+        ],
+        "special_features": "待核实",
+        "activity": "成虫夜间活动",
+        "diet": "成虫不取食；幼虫取食多种阔叶树叶片",
+        "lifecycle": [
+          "卵",
+          "幼虫",
+          "蛹",
+          "成虫"
+        ],
+        "reproduction": "有性繁殖，雌蛾产卵于寄主植物叶背",
+        "behaviors": [
+          "静止时拟态枯叶",
+          "趋光行为"
+        ],
+        "lifespan": "约5–10天",
+        "habitat_types": [
+          "落叶林",
+          "公园林缘",
+          "灌木丛"
+        ],
+        "seasonality": "北方一年一代，南方可能两代",
+        "habitat_relation": "幼虫取食栎、枫、桦等阔叶树；成虫趋光，常于灯下发现",
+        "notes": "本种以拟态枯叶著称，静止时极难被发现。翅形与颜色高度模拟凋落叶片，是自然选择下伪装适应的典型。",
+        "encounter": {
+          "encounter_id": "ENCOUNTER-013",
+          "date": "2026.12.05",
+          "time": "19:28:03",
+          "place": "杭州超山风景区",
+          "coords": "30.42°N, 120.20°E",
+          "method": "夜间灯诱观察",
+          "light_source": "UV LED",
+          "wavelength_nm": 365,
+          "illuminance_lx": 120,
+          "ambient_light": "道路灯、建筑照明",
+          "temperature_c": 13,
+          "humidity_rh": 78,
+          "wind_ms": 1.8,
+          "rain_mm": 0,
+          "cloud": "多云",
+          "moon_phase": "盈凸月",
+          "vegetation": "常绿乔木、灌木",
+          "habitat": "城市公园林缘"
+        }
+      },
+      "display_layout": {
+        "kind": "winged",
+        "confidence": 0.9,
+        "head": [
+          0.5,
+          0.58
+        ],
+        "tail": [
+          0.49,
+          0.62
+        ],
+        "wing_roots": [
+          [
+            0.32,
+            0.55
+          ],
+          [
+            0.68,
+            0.56
+          ]
+        ],
+        "thorax": [
+          0.5,
+          0.59,
+          0.06,
+          0.04
+        ],
+        "abdomen": [
+          0.5,
+          0.61,
+          0.04,
+          0.03
+        ],
+        "legs": []
+      },
+      "pos": {
+        "x": 0.808,
+        "y": 0.244,
+        "z": 0.23
+      },
+      "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-192806-6a3274.webp?v=2a2f071f42",
+      "kind": "winged",
+      "frames": [],
+      "head_axis": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "id": "20261205-191004-edd68a",
+      "name": "枯叶蛾 · 001",
+      "owner": "未署名",
+      "species": "枯叶蛾",
+      "latin": "—",
+      "date": "2026-12-05",
+      "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-191004-edd68a.glb?v=e2be6abc34",
+      "span": "8–10 cm",
+      "len": "7.3 cm",
+      "mass": "未称量",
+      "joints": 0,
+      "animation": {
+        "preset": "idle",
+        "wing": {
+          "present": true,
+          "count": 4,
+          "hz": 12.0,
+          "amp": 0.9
+        },
+        "leg": {
+          "hz": 0.9,
+          "amp": 0.8,
+          "gait": "tripod"
+        },
+        "antenna": {
+          "style": "filiform",
+          "hz": 1.5,
+          "amp": 1.0
+        },
+        "abdomen": {
+          "breath_hz": 0.25
+        },
+        "notes": "参数由分类/形态/行为规则推导，可在发布前覆盖",
+        "scope": "full"
+      },
+      "record": {
+        "name_zh": "枯叶蛾",
+        "scientific": null,
+        "classification": [
+          "动物界",
+          "节肢动物门",
+          "昆虫纲",
+          "鳞翅目",
+          "枯叶蛾科"
+        ],
+        "confidence": 0.65,
+        "needs_review": true,
+        "features": [
+          "翅膀呈枯叶状",
+          "深褐色底色",
+          "边缘不规则锯齿状",
+          "前翅中部有深色斜带"
+        ],
+        "wingspan_cm": [
+          8.0,
+          10.0
+        ],
+        "body_length_cm": [
+          3.5,
+          4.2
+        ],
+        "colors": [
+          "深褐色",
+          "灰褐色",
+          "局部蓝紫色反光"
+        ],
+        "patterns": [
+          "枯叶纹理",
+          "翅缘锯齿",
+          "前翅斜向深色带"
+        ],
+        "structures": [
+          "前翅",
+          "后翅",
+          "头部",
+          "胸部",
+          "腹部",
+          "丝状触角",
+          "三对足"
+        ],
+        "special_features": "待核实",
+        "activity": "成虫夜间活动",
+        "diet": "成虫不取食；幼虫取食多种阔叶树叶片",
+        "lifecycle": [
+          "卵",
+          "幼虫",
+          "蛹",
+          "成虫"
+        ],
+        "reproduction": "有性繁殖，雌蛾释放信息素吸引雄蛾",
+        "behaviors": [
+          "趋光行为",
+          "静止时拟态枯叶"
+        ],
+        "lifespan": "通常数日至一周",
+        "habitat_types": [
+          "落叶阔叶林",
+          "城市公园林缘",
+          "灌木丛"
+        ],
+        "seasonality": "北方一年一代，南方可能两代",
+        "habitat_relation": "幼虫取食多种树木；成虫趋光；蛹在落叶层或树皮缝隙中越冬",
+        "notes": "本种翅形与颜色高度拟态枯叶，静止时极难被发现。前翅中部蓝紫色反光区域为拍摄反光，非真实色素。",
+        "encounter": {
+          "encounter_id": "ENCOUNTER-012",
+          "date": "2026.12.05",
+          "time": "19:09:57",
+          "place": "杭州超山风景区",
+          "coords": "30.42°N, 120.20°E",
+          "method": "夜间灯诱观察",
+          "light_source": "UV LED",
+          "wavelength_nm": 365,
+          "illuminance_lx": 120,
+          "ambient_light": "道路灯、建筑照明",
+          "temperature_c": 13,
+          "humidity_rh": 78,
+          "wind_ms": 1.8,
+          "rain_mm": 0,
+          "cloud": "多云",
+          "moon_phase": "盈凸月",
+          "vegetation": "常绿乔木、灌木",
+          "habitat": "城市公园林缘"
+        }
+      },
+      "display_layout": {
+        "kind": "winged",
+        "confidence": 0.85,
+        "head": [
+          0.6385,
+          0.143
+        ],
+        "tail": [
+          0.4697,
+          0.4974
+        ],
+        "wing_roots": [
+          [
+            0.45,
+            0.25
+          ],
+          [
+            0.55,
+            0.28
+          ]
+        ],
+        "thorax": [
+          0.52,
+          0.22,
+          0.06,
+          0.04
+        ],
+        "abdomen": [
+          0.68,
+          0.38,
+          0.08,
+          0.06
+        ],
+        "legs": [],
+        "source": "model+geometry"
+      },
+      "pos": {
+        "x": -0.396,
+        "y": -0.073,
+        "z": -0.595
+      },
+      "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-191004-edd68a.webp?v=3540076430",
+      "kind": "winged",
+      "frames": [],
+      "head_axis": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "id": "20261205-184940-760d5f",
+      "name": "夜蛾科未定种 · 001",
+      "owner": "未署名",
+      "species": "夜蛾科未定种",
+      "latin": "—",
+      "date": "2026-12-05",
+      "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-184940-760d5f.glb?v=6dce2b004f",
+      "span": "5.2–6.8 cm",
+      "len": "3.9 cm",
+      "mass": "未称量",
+      "joints": 0,
+      "animation": {
+        "preset": "idle",
+        "wing": {
+          "present": true,
+          "count": 4,
+          "hz": 12.0,
+          "amp": 0.9
+        },
+        "leg": {
+          "hz": 0.9,
+          "amp": 0.8,
+          "gait": "tripod"
+        },
+        "antenna": {
+          "style": "filiform",
+          "hz": 1.5,
+          "amp": 1.0
+        },
+        "abdomen": {
+          "breath_hz": 0.25
+        },
+        "notes": "参数由分类/形态/行为规则推导，可在发布前覆盖",
+        "scope": "full"
+      },
+      "record": {
+        "name_zh": "夜蛾科未定种",
+        "scientific": null,
+        "classification": [
+          "动物界",
+          "节肢动物门",
+          "昆虫纲",
+          "鳞翅目",
+          "夜蛾科"
+        ],
+        "confidence": 0.65,
+        "needs_review": true,
+        "features": [
+          "棕褐色前翅",
+          "后翅基部橙黑相间斑纹",
+          "细长触角",
+          "静止时翅呈三角形覆盖背部"
+        ],
+        "wingspan_cm": [
+          5.2,
+          6.8
+        ],
+        "body_length_cm": [
+          2.1,
+          2.8
+        ],
+        "colors": [
+          "棕褐色",
+          "橙色",
+          "黑色",
+          "灰白色"
+        ],
+        "patterns": [
+          "后翅基部具橙黑相间斑块",
+          "前翅散布细小斑点",
+          "翅缘略呈锯齿状"
+        ],
+        "structures": [
+          "前翅",
+          "后翅",
+          "头部",
+          "胸部",
+          "腹部",
+          "丝状触角",
+          "三对足"
+        ],
+        "special_features": "待核实",
+        "activity": "成虫夜间活动",
+        "diet": "成虫可能吸食花蜜或不取食；幼虫取食植物叶片",
+        "lifecycle": [
+          "卵",
+          "幼虫",
+          "蛹",
+          "成虫"
+        ],
+        "reproduction": "有性繁殖，雌蛾释放信息素吸引雄蛾",
+        "behaviors": [
+          "趋光行为",
+          "夜间静止栖息"
+        ],
+        "lifespan": "通常数日至一周",
+        "habitat_types": [
+          "林缘",
+          "公园绿地",
+          "灌木丛"
+        ],
+        "seasonality": "待核实",
+        "habitat_relation": "幼虫可能为植食性；成虫趋光，常见于人工光源附近",
+        "notes": "本种因缺乏清晰翅脉与生殖器特征，暂定为夜蛾科未定种。后翅橙黑斑纹具警戒或拟态功能，需进一步比对图鉴确认。",
+        "encounter": {
+          "encounter_id": "ENCOUNTER-010",
+          "date": "2026.12.05",
+          "time": "18:49:38",
+          "place": "杭州超山风景区",
+          "coords": "30.42°N, 120.20°E",
+          "method": "夜间灯诱观察",
+          "light_source": "UV LED",
+          "wavelength_nm": 365,
+          "illuminance_lx": 120,
+          "ambient_light": "道路灯、建筑照明",
+          "temperature_c": 13,
+          "humidity_rh": 78,
+          "wind_ms": 1.8,
+          "rain_mm": 0,
+          "cloud": "多云",
+          "moon_phase": "盈凸月",
+          "vegetation": "常绿乔木、灌木",
+          "habitat": "城市公园林缘"
+        }
+      },
+      "display_layout": {
+        "kind": "winged",
+        "confidence": 0.85,
+        "head": [
+          0.58,
+          0.42
+        ],
+        "tail": [
+          0.62,
+          0.68
+        ],
+        "wing_roots": [
+          [
+            0.56,
+            0.45
+          ],
+          [
+            0.6,
+            0.46
+          ]
+        ],
+        "thorax": [
+          0.59,
+          0.48,
+          0.06,
+          0.04
+        ],
+        "abdomen": [
+          0.61,
+          0.58,
+          0.05,
+          0.08
+        ],
+        "legs": []
+      },
+      "pos": {
+        "x": -0.223,
+        "y": -0.158,
+        "z": 0.648
+      },
+      "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-184940-760d5f.webp?v=2a94c4f8a4",
+      "kind": "winged",
+      "frames": [],
+      "head_axis": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
     {
       "id": "20261205-182404-6e82a8",
       "name": "粪金龟 · 001",
@@ -105,8 +973,8 @@
           "encounter_id": "ENCOUNTER-014",
           "date": "2026.12.05",
           "time": "18:24:03",
-          "place": "xxxh公园·林缘灯诱点",
-          "coords": "35.6812°N, 139.7671°E",
+          "place": "杭州超山风景区",
+          "coords": "30.42°N, 120.20°E",
           "method": "夜间灯诱观察",
           "light_source": "UV LED",
           "wavelength_nm": 365,
@@ -381,8 +1249,8 @@
           "encounter_id": "ENCOUNTER-013",
           "date": "2026.12.05",
           "time": "17:58:01",
-          "place": "xxxh公园·林缘灯诱点",
-          "coords": "35.6812°N, 139.7671°E",
+          "place": "杭州超山风景区",
+          "coords": "30.42°N, 120.20°E",
           "method": "夜间灯诱观察",
           "light_source": "UV LED",
           "wavelength_nm": 365,
@@ -669,8 +1537,8 @@
           "encounter_id": "ENCOUNTER-012",
           "date": "2026.12.05",
           "time": "17:42:48",
-          "place": "xxxh公园·林缘灯诱点",
-          "coords": "35.6812°N, 139.7671°E",
+          "place": "杭州超山风景区",
+          "coords": "30.42°N, 120.20°E",
           "method": "夜间灯诱观察",
           "light_source": "UV LED",
           "wavelength_nm": 365,
@@ -851,8 +1719,8 @@
           "encounter_id": "ENCOUNTER-007",
           "date": "2026.11.30",
           "time": "00:09:06",
-          "place": "xxxh公园·林缘灯诱点",
-          "coords": "35.6812°N, 139.7671°E",
+          "place": "杭州超山风景区",
+          "coords": "30.42°N, 120.20°E",
           "method": "夜间灯诱观察",
           "light_source": "UV LED",
           "wavelength_nm": 365,
@@ -1129,8 +1997,8 @@
           "encounter_id": "ENCOUNTER-015",
           "date": "2026.11.29",
           "time": "16:47:42",
-          "place": "xxxh公园·林缘灯诱点",
-          "coords": "35.6812°N, 139.7671°E",
+          "place": "杭州超山风景区",
+          "coords": "30.42°N, 120.20°E",
           "method": "夜间灯诱观察",
           "light_source": "UV LED",
           "wavelength_nm": 365,
@@ -1409,8 +2277,8 @@
           "encounter_id": "ENCOUNTER-005",
           "date": "2026.11.29",
           "time": "23:24:52",
-          "place": "xxxh公园·林缘灯诱点",
-          "coords": "35.6812°N, 139.7671°E",
+          "place": "杭州超山风景区",
+          "coords": "30.42°N, 120.20°E",
           "method": "夜间灯诱观察",
           "light_source": "UV LED",
           "wavelength_nm": 365,

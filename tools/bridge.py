@@ -611,8 +611,8 @@ def _write_observation_context(work, captured_at=None):
         "encounter_id": f"ENCOUNTER-{serial:03d}",
         "date": moment.strftime("%Y.%m.%d"),
         "time": moment.strftime("%H:%M:%S"),
-        "place": "xxxh公园·林缘灯诱点",
-        "coords": "35.6812°N, 139.7671°E",
+        "place": "杭州超山风景区",
+        "coords": "30.42°N, 120.20°E",
         "method": "夜间灯诱观察",
         "light_source": "UV LED",
         "wavelength_nm": 365,
@@ -625,7 +625,7 @@ def _write_observation_context(work, captured_at=None):
         "cloud": "多云",
         "moon_phase": "盈凸月",
         "vegetation": "常绿乔木、灌木",
-        "habitat": "城市公园林缘",
+        "habitat": "山地林缘",
     }
     (work / "observation_context.json").write_text(
         json.dumps(context, ensure_ascii=False, indent=2), encoding="utf-8")
