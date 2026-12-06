@@ -88,7 +88,7 @@ tar -xzf /tmp/gallery.tar.gz -C /var/www/life-probe   # 解压即站点
 
 ### 观察记录与物种识别
 
-生成完点云后有一个 `identify` 阶段：把抠好的图交给视觉模型（默认 `hy-vision-2.0-instruct`），产出 `observation.json` 与 `observation.md`（就是你那份“观察编号…生态小知识”的版式）。
+生成完点云后有一个 `identify` 阶段：把抠好的图交给视觉模型（默认 `deepseek-v4.1-flash-1017`；原 `hy-vision-2.0-instruct` 于 2026-12-30 下线），产出 `observation.json` 与 `observation.md`（就是你那份“观察编号…生态小知识”的版式）。识别结果按「原始帧 SHA-256 + 模型 + PROMPT_VERSION」缓存在 `work/_identify_cache/`，同图复跑不再调用模型。
 
 - **环境数据不许模型编**：地点、坐标、天气、时间从 `work/<job>/observation_context.json` 读，模板见 `assets/observation_context.example.json`；模型只负责图里看得见的部分。
 - **置信度门槛**：`< 0.55` 名称降级为“疑似”；不到物种级或 `< 0.7` 标记 `needs_review`，记录里写“需人工复核”。

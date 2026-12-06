@@ -16,7 +16,7 @@
 
 环境变量：
     TOKENHUB_API_KEY   必填
-    VISION_MODEL       默认 hy-vision-2.0-instruct
+    VISION_MODEL       默认沿用 identify.DEFAULT_MODEL（deepseek-v4.1-flash-1017）
 """
 import argparse
 import json
@@ -56,10 +56,13 @@ def ask(views, model=None):
         content.append({"type": "image_url", "image_url": {"url": I._data_url(view)}})
     body = {
         "model": model,
-        "temperature": 0.1,
-        "max_tokens": 600,
+        "temperature": 0,
+        "max_tokens": 1200,
         "messages": [{"role": "user", "content": content}],
     }
+    # 与 identify 同因：deepseek 默认开深度思考，推理 token 会把正文挤成空串
+    if model.startswith("deepseek"):
+        body["thinking"] = {"type": "disabled"}
     response = I._session().post(
         I.BASE + "/v1/chat/completions",
         headers={"Authorization": f"Bearer {os.environ['TOKENHUB_API_KEY']}"},

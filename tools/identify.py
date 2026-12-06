@@ -11,7 +11,9 @@
 
 环境变量：
     TOKENHUB_API_KEY   必填
-    VISION_MODEL       默认 hy-vision-2.0-instruct
+    VISION_MODEL       默认 deepseek-v4.1-flash-1017
+                       （hy-vision-2.0-instruct 于 2026-12-30 下线，见公告 2602）
+    IDENTIFY_CACHE_DIR 识别缓存目录，默认 work/_identify_cache
     IDENTIFY_TIMEOUT   默认 120 秒
 """
 import argparse
@@ -23,13 +25,25 @@ import sys
 import time
 from pathlib import Path
 
+import identify_cache
+
 BASE = "https://tokenhub.tencentmaas.com"
-DEFAULT_MODEL = "hy-vision-2.0-instruct"
+# hy-vision-2.0-instruct 将于 2026-12-30 下线（公告 2602，不自动切换），
+# 实测 hy4 / hy4-flash 在物种定名上明显弱于视觉专用模型，故切到 deepseek 多模态。
+DEFAULT_MODEL = "deepseek-v4.1-flash-1017"
+# 改 PROMPT 正文、温度、请求体结构时手动 +1；它参与识别缓存键，不 bump 会复用旧结果。
+PROMPT_VERSION = 4
 
 PROMPT = """你是昆虫形态与生态记录助手。只输出一个 JSON 对象，不要 markdown 代码块，不要任何解释。
 
 要求：
-1. 依据图片判断种类，给候选与置信度 confidence（0–1）。不确定就填 null 或降低置信度，禁止硬猜。
+1. taxon 必须给出你判断的「最可能物种」：scientific 用双名法「属名 种加词」（如 Geotrupes stercorarius），
+   name_zh 给对应的中文种名。把握不大也要给出最可能的那个种，用 confidence（0–1）表达不确定程度，
+   不要用 null 代替判断。
+2. 另外输出 candidates：按可能性从高到低给 3 个候选物种，每项含 name_zh / scientific / rank / confidence，
+   第一项必须与 taxon 完全一致。只有确实无法归入任何已知种时，才把该项写成「属名 sp.」或科名，
+   并在 reason 里写清卡在哪一步（例如「仅见背面，无法看清腹面与足部结构」）。
+3. 禁止编造学名。双名法拼写必须真实存在；宁可给更宽的分类阶元，也绝不能拼错或臆造一个种名。
 2. encounter / light / atmosphere 三块是「设备侧记录」（编号、日期、时间、地点、坐标、方式、灯诱参数、气象）：这些不在图片里，只有我在消息里给出 context 时才原样回填，没给就整块 null，禁止自行编造或美化。
 3. 生态知识若不确定，在对应字段里写“待核实”。
 4. classification 用中文分类阶元，从界到科/属，能确定的才写。
@@ -46,6 +60,12 @@ JSON 结构：
     "classification": ["动物界", "节肢动物门", "昆虫纲", "鳞翅目", "天蚕蛾科", "月蛾属"],
     "confidence": 0.0
   },
+  "candidates": [
+    {"name_zh": null, "scientific": null, "rank": "species", "confidence": 0.0},
+    {"name_zh": null, "scientific": null, "rank": "species", "confidence": 0.0},
+    {"name_zh": null, "scientific": null, "rank": "species", "confidence": 0.0}
+  ],
+  "reason": null,
   "identification": {"features": ["浅绿色翅膀", "透明眼状斑", "细长后翅尾突"]},
   "morphology": {
     "wingspan_cm": [7.5, 10.5],
@@ -74,7 +94,7 @@ JSON 结构：
 }
 
 示例（few-shot）。输入：一张月蛾照片 + 以下 context：
-context = {"encounter_id":"ENCOUNTER-001","date":"2026.11.30","time":"20:12:08","place":"xxxh公园·林缘灯诱点","coords":"35.6812°N, 139.7671°E","method":"夜间灯诱观察","light_source":"UV LED","wavelength_nm":365,"illuminance_lx":120,"ambient_light":"道路灯、建筑照明","temperature_c":13,"humidity_rh":78,"wind_ms":1.8,"rain_mm":0,"cloud":"多云","moon_phase":"盈凸月","vegetation":"常绿乔木、灌木","habitat":"城市公园林缘"}
+context = {"encounter_id":"ENCOUNTER-001","date":"2026.11.30","time":"20:12:08","place":"杭州超山风景区","coords":"30.42°N, 120.20°E","method":"夜间灯诱观察","light_source":"UV LED","wavelength_nm":365,"illuminance_lx":120,"ambient_light":"道路灯、建筑照明","temperature_c":13,"humidity_rh":78,"wind_ms":1.8,"rain_mm":0,"cloud":"多云","moon_phase":"盈凸月","vegetation":"常绿乔木、灌木","habitat":"城市公园林缘"}
 
 输出：
 {
@@ -108,7 +128,7 @@ context = {"encounter_id":"ENCOUNTER-001","date":"2026.11.30","time":"20:12:08",
     "relationship": "幼虫依赖寄主树木；蛹通常在寄主植物下方落叶层越冬；成虫具趋光行为"
   },
   "notes": "月蛾成虫没有功能性取食能力，主要依靠幼虫阶段积累的能量完成交配和繁殖。幼虫取食桦树、胡桃树、柿树和枫香树等叶片。",
-  "encounter": {"encounter_id": "ENCOUNTER-001", "date": "2026.11.30", "time": "20:12:08", "place": "xxxh公园·林缘灯诱点", "coords": "35.6812°N, 139.7671°E", "method": "夜间灯诱观察"},
+  "encounter": {"encounter_id": "ENCOUNTER-001", "date": "2026.11.30", "time": "20:12:08", "place": "杭州超山风景区", "coords": "30.42°N, 120.20°E", "method": "夜间灯诱观察"},
   "light": {"light_source": "UV LED", "wavelength_nm": 365, "illuminance_lx": 120, "ambient_light": "道路灯、建筑照明"},
   "atmosphere": {"temperature_c": 13, "humidity_rh": 78, "wind_ms": 1.8, "rain_mm": 0, "cloud": "多云", "moon_phase": "盈凸月"}
 }"""
@@ -163,7 +183,11 @@ kind 只有看到可活动的外露翅面才填 winged；闭合鞘翅、无外�
 ground 时在 legs 里仅标注可辨认的步足，避开触角和重叠不清的足。每条包含
 side（将头朝上时画面左或右，left/right）、index（同侧前到后 1–3）、
 hip（接到胸部的位置）、knee（腿的主要弯折点）、foot（足尖）、confidence（0–1）。
-三个点都要对应图中可见的同一条腿，拿不准就省略该腿。
+三个点都要对应图中可见的同一条腿。昆虫成虫正常为六足（胸部三对：左 1–3、右 1–3），
+ground 类若确为成虫，请优先标全这六条：某条被身体、翅或别的腿挡住时，按可见的髋部与膝关节
+朝外延长估计足尖，把该条 confidence 降到 0.65 左右，只有连髋部都看不到才省略。
+若标本为幼虫、足部退化类群（介壳虫、蓑蛾雌虫、捻翅虫等），或并非昆虫（如蛛形纲八足），
+按实际可见数量填写，禁止为凑足六条而虚构。禁止把触角、口器、翅脉、尾须当作足。
 display_layout 的 JSON 结构：
 {"kind":"winged|ground","confidence":0.0,"head":null,"tail":null,"wing_roots":null,"thorax":null,"abdomen":null,
  "legs":[{"side":"left","index":1,"hip":[0.48,0.41],"knee":[0.31,0.36],"foot":[0.22,0.27],"confidence":0.9}]}
@@ -173,16 +197,21 @@ display_layout 的 JSON 结构：
                   json.dumps(context, ensure_ascii=False)
     body = {
         "model": model,
-        "temperature": 0.1,
-        "max_tokens": 3000,
+        "temperature": 0,
+        "max_tokens": 4000,
         "messages": [{
             "role": "user",
             "content": [
                 {"type": "text", "text": prompt},
-                {"type": "image_url", "image_url": {"url": _data_url(image_path)}},
+                {"type": "image_url", "image_url": {"url": _data_url(image_path),
+                                                    "detail": "high"}},
             ],
         }],
     }
+    # deepseek 多模态默认开深度思考，推理 token 会吃满 max_tokens 让正文变成空串；
+    # 提取结构化 JSON 不需要它思考。hy-vision 系不接受该参数，不能无脑传。
+    if model.startswith("deepseek"):
+        body["thinking"] = {"type": "disabled"}
     started = time.time()
     response = _session().post(BASE + "/v1/chat/completions",
                                headers={"Authorization": f"Bearer {os.environ['TOKENHUB_API_KEY']}"},
@@ -286,6 +315,25 @@ def display_layout(raw):
             "legs": list(legs.values())}
 
 
+def _source_frame(work):
+    """原始相机帧路径：input_manifest.json 里选中那条。没有就返回 None（不缓存）。"""
+    manifest = work / "input_manifest.json"
+    if not manifest.is_file():
+        return None
+    try:
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    axis = data.get("selected_axis")
+    entries = [c for c in (data.get("candidates") or []) if isinstance(c, dict)]
+    for entry in entries:
+        if entry.get("axis") == axis and entry.get("path"):
+            path = Path(entry["path"])
+            if path.is_file():
+                return path
+    return None
+
+
 def build(work, context=None, model=None):
     work = Path(work)
     manifest = work / "prepared" / "prepared_manifest.json"
@@ -300,8 +348,19 @@ def build(work, context=None, model=None):
     if auto.is_file():
         context = {**json.loads(auto.read_text(encoding="utf-8")), **context}
 
-    raw, meta = _call_vision(image, model or (os.environ.get("VISION_MODEL") or DEFAULT_MODEL), context)
-    taxon = raw.get("taxon") or {}
+    chosen = model or (os.environ.get("VISION_MODEL") or DEFAULT_MODEL)
+    key = identify_cache.frame_key(_source_frame(work), chosen, PROMPT_VERSION)
+    visual = identify_cache.get(key)
+    if visual is not None:
+        raw = visual
+        meta = {"model": chosen, "seconds": 0, "tokens": 0, "request_id": None,
+                "cache_hit": True}
+    else:
+        raw, meta = _call_vision(image, chosen, context)
+        meta["cache_hit"] = False
+        identify_cache.put(key, raw, chosen, PROMPT_VERSION)
+    # 拷贝一份：下面会原地加「疑似」前缀，不能改到 raw（缓存要多处复用同一份原始输出）
+    taxon = dict(raw.get("taxon") or {})
     confidence = float(taxon.get("confidence") or 0)
     if confidence < 0.55:
         taxon["rank"] = "uncertain"
@@ -310,11 +369,16 @@ def build(work, context=None, model=None):
     morphology = raw.get("morphology") or {}
     ecology = raw.get("ecology") or {}
     habitat = raw.get("habitat") or {}
+    # Top-3 候选只做留痕：下游只读 taxon 主字段，候选留给复核与审计
+    candidates = [c for c in (raw.get("candidates") or [])
+                  if isinstance(c, dict) and (c.get("scientific") or c.get("name_zh"))][:3]
 
     observation = {
         "schema_version": 1,
         "encounter": {k: (context or {}).get(k) for k in CONTEXT_FIELDS},
         "taxon": taxon,
+        "candidates": candidates,
+        "reason": raw.get("reason"),
         "identification": raw.get("identification") or {},
         "morphology": morphology,
         "display_layout": display_layout(raw.get("display_layout")),
@@ -323,7 +387,7 @@ def build(work, context=None, model=None):
         "notes": raw.get("notes"),
         "animation": _motion(taxon, morphology, ecology),
         # 只到科/属级也算「需人工复核」：标本记录要的是物种身份，不是科名
-        "provenance": {**meta, "image": str(image),
+        "provenance": {**meta, "image": str(image), "prompt_version": PROMPT_VERSION,
                        "needs_review": confidence < 0.7 or taxon.get("rank") != "species"},
     }
     (work / "observation.json").write_text(
@@ -433,7 +497,7 @@ def main():
     cli = argparse.ArgumentParser(description="看图识别昆虫并生成观察记录")
     cli.add_argument("--work", required=True, help="任务目录，需已有 prepared/edited.png")
     cli.add_argument("--context", help="观察环境 JSON（地点/天气/时间等）")
-    cli.add_argument("--model", help="视觉模型，默认 hy-vision-2.0-instruct")
+    cli.add_argument("--model", help=f"视觉模型，默认 {DEFAULT_MODEL}")
     args = cli.parse_args()
 
     if not (os.environ.get("TOKENHUB_API_KEY") or "").strip():
