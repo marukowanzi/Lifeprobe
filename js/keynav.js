@@ -90,12 +90,42 @@
     paint(active);
   }
 
+  // 一屏里的「主操作键」：默认选中优先落在它身上，次级文字按钮只是备选
+  var MAIN = '.btn-primary, .btn-solid, .btn-release';
+
+  function pick() {
+    var list = candidates();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].matches(MAIN)) return list[i];
+    }
+    return list[0] || null;
+  }
+
+  // 主按钮只是暂时禁用（加载 / 转圈中）：这时不要顺手把次级按钮选成默认
+  function mainPending() {
+    return !!document.querySelector(MAIN + '[disabled]');
+  }
+
+  var mainWasPending = false;   // 上一轮主按钮是否处于「临时禁用」
+
   /** 按钮显隐 / 切屏之后：选中项失效就换一个，候选数量变了就重新分配置灰 */
   function ensure() {
     if (!armed || handedOver()) return active;
     var list = candidates();
+    var next = pick();
+    var isMain = !!(next && next.matches(MAIN));
+    var pending = mainPending();
+    // 主按钮刚从「转圈禁用」恢复：把默认位还给它。只做一次，
+    // 之后用户用 WASD 挪到次级按钮上也别再抢回来。
+    if (!pending && mainWasPending && isMain) {
+      mainWasPending = false;
+      setActive(next);
+      return active;
+    }
+    mainWasPending = pending;
     if (!active || list.indexOf(active) < 0) {
-      setActive(list[0] || null);
+      if (!isMain && pending) { setActive(null); retrySoon(); return active; }
+      setActive(next);
       if (!active) retrySoon();     // 这一屏暂时没有按钮（扫描中 / 动画还没结束）
       return active;
     }
@@ -113,8 +143,10 @@
       retryTimer = 0;
       if (!armed) { retries = 0; return; }
       if (active && visible(active)) { retries = 0; return; }
-      var list = candidates();
-      if (list.length) { retries = 0; setActive(list[0]); }
+      var next = pick();
+      // 主按钮还在转圈：继续等它，别把次级按钮顶上默认位
+      if (next && !next.matches(MAIN) && mainPending()) { retrySoon(); return; }
+      if (next) { retries = 0; setActive(next); }
       else retrySoon();
     }, 300);
   }
@@ -169,7 +201,7 @@
     var list = candidates();
     if (!list.length) return;
     // 还没选中就直接确认：先把默认项选中，同时一并按下，不用按两下
-    if (!active || list.indexOf(active) < 0) setActive(list[0]);
+    if (!active || list.indexOf(active) < 0) setActive(pick());
     if (active) {
       press(active);
       active.click();

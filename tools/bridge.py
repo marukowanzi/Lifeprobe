@@ -245,23 +245,23 @@ def run_pipeline(job, frames=None, resume_job=None, pending_retries=4):
 
         if code == 0:
             if job.state != "done":
-                _emit(job, {"ev": "error", "msg": "流水线结束但没有交付产物"})
+                _emit(job, {"ev": "error", "msg": "Pipeline finished without delivering an artifact"})
             return
         if code == 3 and pending.get("job_id") and attempt < pending_retries:
             attempt += 1
             resume_job = pending["job_id"]
             frames = None
-            _emit(job, {"ev": "log", "msg": f"{20 * attempt}s 后自动续查任务 {resume_job}"})
+            _emit(job, {"ev": "log", "msg": f"Re-checking job {resume_job} in {20 * attempt}s"})
             for _ in range(20 * attempt):
                 time.sleep(1)
                 if job.state != "running":
                     return
             continue
         if code == 3:
-            _emit(job, {"ev": "error", "msg": "云端任务长时间未完成；稍后可用同一任务 ID 续查"})
+            _emit(job, {"ev": "error", "msg": "Cloud job still unfinished; re-check later with the same job ID"})
             return
         if job.state != "error":
-            _emit(job, {"ev": "error", "msg": f"流水线退出码 {code}"})
+            _emit(job, {"ev": "error", "msg": f"Pipeline exited with code {code}"})
         return
 
 
@@ -331,7 +331,7 @@ def replay_catalog():
 
 def run_replay(job, sample="ground"):
     if not REPLAY.is_file():
-        _emit(job, {"ev": "error", "msg": "既没有云端凭证，也没有可回放的运行记录"})
+        _emit(job, {"ev": "error", "msg": "No cloud credentials and no recorded run to replay"})
         return
     data = json.loads(REPLAY.read_text(encoding="utf-8"))
     done = replay_sample(data, sample)
@@ -340,8 +340,8 @@ def run_replay(job, sample="ground"):
     cutout = done.get("cutout") or replay_input()
     preview = {"ev": "preview", "cutout": cutout, "kind": info["kind"],
                "display_layout": info.get("display_layout")}
-    reason = "指定了 LIFE_MODE=replay" if MODE == "replay" else "未检测到云端凭证"
-    _emit(job, {"ev": "log", "msg": f"{reason}，回放上一次真实运行（预制输入 + 同一份产物）", "kind": "hi"})
+    reason = "LIFE_MODE=replay requested" if MODE == "replay" else "No cloud credentials detected"
+    _emit(job, {"ev": "log", "msg": f"{reason}; replaying the last real run (prepared input + same artifacts)", "kind": "hi"})
     previous = 0
     events = data.get("events", [])
     if sample == "winged":
@@ -375,7 +375,7 @@ def run_publish(body):
     """把一次已完成的产物发布进 dist/gallery/（瘦身 + 登记 catalog）。同步执行。"""
     job_id = str(body.get("job") or "").strip()
     if job_id and not SAFE_JOB.match(job_id):
-        raise ValueError("job 名不合法")
+        raise ValueError("invalid job name")
     cmd = [str(VENV_PYTHON), str(PUBLISH)]
     cmd += ["--work", str(WORK / job_id)] if job_id else ["--latest"]
     if body.get("upload"):
@@ -397,11 +397,11 @@ def run_publish(body):
     proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True, timeout=600)
     if proc.returncode != 0:
         detail = (proc.stderr or proc.stdout or "").strip()[-400:]
-        raise RuntimeError(detail or "发布失败")
+        raise RuntimeError(detail or "publish failed")
     try:
         return json.loads(proc.stdout)
     except json.JSONDecodeError:
-        raise RuntimeError("发布脚本没有返回可解析的结果") from None
+        raise RuntimeError("publish script returned no parsable result") from None
 
 
 # ---------------------------------------------------------------- HTTP
@@ -488,7 +488,7 @@ class Handler(SimpleHTTPRequestHandler):
         if path == "/api/replay-catalog" and REPLAY.is_file():
             return self._json(200, replay_catalog())
         if path.startswith("/api/") and path != "/api/health" and not self._authorized():
-            return self._json(401, {"error": "需要访问口令"})
+            return self._json(401, {"error": "passphrase required"})
         if path == "/api/health":
             live = live_mode()
             return self._json(200, {"ready": True, "mode": "live" if live else "replay",
@@ -548,7 +548,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_POST(self):
         path = urlparse(self.path).path
         if not self._authorized():
-            return self._json(401, {"error": "需要访问口令"})
+            return self._json(401, {"error": "passphrase required"})
         if path not in ("/api/forge", "/api/publish"):
             return self._json(404, {"error": "not found"})
         length = int(self.headers.get("Content-Length") or 0)
@@ -564,7 +564,7 @@ class Handler(SimpleHTTPRequestHandler):
             job = JOBS.get(job_id)
             if job and (job.result or {}).get("replay"):
                 return self._json(200, {"skipped": True, "replay": True,
-                                        "message": "回放演示不写入图谱"})
+                                        "message": "Replay demos are not published to the atlas"})
             try:
                 return self._json(200, run_publish(body))
             except Exception as exc:  # noqa: BLE001
@@ -583,7 +583,7 @@ class Handler(SimpleHTTPRequestHandler):
         frames = _decode_frames(job, body.get("frames") or []) if (live and body.get("frames")) else None
         use_mock = (not live) or bool(body.get("mock")) or not frames
         if live and use_mock and not MOCK.is_file():
-            return self._json(400, {"error": "缺少 mock 照片 assets/mock/beetle_capture.png"})
+            return self._json(400, {"error": "missing mock photo assets/mock/beetle_capture.png"})
 
         target = run_pipeline if live else run_replay
         sample = "winged" if body.get("sample") == "winged" else "ground"
@@ -611,21 +611,21 @@ def _write_observation_context(work, captured_at=None):
         "encounter_id": f"ENCOUNTER-{serial:03d}",
         "date": moment.strftime("%Y.%m.%d"),
         "time": moment.strftime("%H:%M:%S"),
-        "place": "杭州超山风景区",
+        "place": "Chaoshan Scenic Area, Hangzhou",
         "coords": "30.42°N, 120.20°E",
-        "method": "夜间灯诱观察",
+        "method": "night survey, light trap",
         "light_source": "UV LED",
         "wavelength_nm": 365,
         "illuminance_lx": 120,
-        "ambient_light": "道路灯、建筑照明",
+        "ambient_light": "street lamps, building lighting",
         "temperature_c": 13,
         "humidity_rh": 78,
         "wind_ms": 1.8,
         "rain_mm": 0,
-        "cloud": "多云",
-        "moon_phase": "盈凸月",
-        "vegetation": "常绿乔木、灌木",
-        "habitat": "山地林缘",
+        "cloud": "cloudy",
+        "moon_phase": "waxing gibbous",
+        "vegetation": "evergreen trees, shrubs",
+        "habitat": "montane forest edge",
     }
     (work / "observation_context.json").write_text(
         json.dumps(context, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -635,7 +635,7 @@ def _guard(fn, args, job):
     try:
         fn(*args)
     except Exception as exc:  # noqa: BLE001
-        _emit(job, {"ev": "error", "msg": f"桥接异常：{exc}"})
+        _emit(job, {"ev": "error", "msg": f"Bridge error: {exc}"})
         traceback.print_exc()
 
 
@@ -644,35 +644,35 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port", type=int, default=8848)
     cli.add_argument("--host", default="127.0.0.1")
-    cli.add_argument("--open", action="store_true", help="启动后打开浏览器")
+    cli.add_argument("--open", action="store_true", help="open the browser after starting")
     cli.add_argument("--access-key", default=os.environ.get("LIFE_ACCESS_KEY", ""),
-                     help="公网部署时给 /api 加的口令；留空则不限")
+                     help="passphrase guarding /api when deployed publicly; empty means none")
     cli.add_argument("--mode", choices=("auto", "live", "replay"),
                      default=os.environ.get("LIFE_MODE") or "auto",
-                     help="auto 有凭证就真实生成；live 缺凭证直接退出；replay 强制回放")
+                     help="auto: generate for real when credentials exist; live: exit without credentials; replay: force replay")
     args = cli.parse_args()
 
     global MODE
     MODE = args.mode
     ACCESS_KEY = (args.access_key or "").strip()
     if not VENV_PYTHON.is_file():
-        print("缺少 .venv：先运行  python -m venv .venv  然后  .venv\\Scripts\\pip install numpy pillow requests")
-        print("（Windows 也可以装 uv 后运行  uv venv --python 3.12 .venv && uv pip install numpy pillow requests）")
+        print("missing .venv: run  python -m venv .venv  then  .venv\\Scripts\\pip install numpy pillow requests")
+        print("(on Windows you can install uv and run  uv venv --python 3.12 .venv && uv pip install numpy pillow requests)")
         return 1
     if MODE == "live" and not cloud_gen.has_credentials():
         print(cloud_gen.MISSING_CREDENTIALS)
-        print("（想先用回放演示：set LIFE_MODE=replay 后运行 start.bat）")
+        print("(to try a replay demo first: set LIFE_MODE=replay and run start.bat)")
         return 2
     WORK.mkdir(exist_ok=True)
 
     server = ThreadingHTTPServer((args.host, args.port), Handler)
     url = f"http://{args.host}:{args.port}/"
-    print("生命探索 · LIFE PROBE")
+    print("LIFE PROBE")
     print(url)
     source = cloud_gen.credential_source()
-    print(f"工作流模式：{'真实生成（云端已连接 · ' + source + '）' if live_mode() else '回放上次真实运行（未提供云端凭证）'}")
-    print(f"技能：insect-multiview-rig · mock 照片：{'有' if MOCK.is_file() else '缺'}")
-    print("关掉这个窗口就停止服务")
+    print(f"Workflow mode: {'live generation (cloud connected · ' + source + ')' if live_mode() else 'replay of the last real run (no cloud credentials)'}")
+    print(f"Skill: insect-multiview-rig · mock photo: {'present' if MOCK.is_file() else 'missing'}")
+    print("close this window to stop the server")
     if args.open:
         import webbrowser
 
@@ -680,7 +680,7 @@ def main():
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\n已停止")
+        print("\nStopped")
     return 0
 
 

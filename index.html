@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
 <meta name="theme-color" content="#070a08" />
-<title>生命探索 · LIFE PROBE</title>
+<title>LIFE PROBE · Life Exploration</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23070a08'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%238ceab4' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23e8ab54'/%3E%3C/svg%3E" />
 <!-- 样式表一律用「每次加载都不同的 URL」引入，彻底绕开浏览器缓存：
      旧做法是手写 ?v=xxx，改完还得记得改版本号，Safari 照样复用旧副本。
@@ -104,11 +104,11 @@
       <span class="mark">
         <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="8" cy="8" r="2.1" fill="currentColor"/></svg>
       </span>
-      <span class="mark-text">LIFE PROBE<i>/ 生命探测仪</i></span>
+      <span class="mark-text">LIFE PROBE<i>/ Life Detector</i></span>
     </div>
     <div class="hud-right">
       <span id="hud-step" class="hud-step">01 / 08</span>
-      <span id="hud-title" class="hud-title">开始</span>
+      <span id="hud-title" class="hud-title">Start</span>
     </div>
   </header>
 
@@ -117,10 +117,10 @@
     <!-- 01 开始（Life Cocoon — 移植自 LUMEN start-life-cocoon-v03） -->
     <section class="screen cocoon-screen is-active" data-screen="start">
       <main class="phone">
-        <div id="viewer" tabindex="0" role="region" aria-label="装置线框与汇聚的灯箱粒子，可缩放和拖动" aria-describedby="cocoon-help">
-          <img id="device" src="./assets/device-wireframe.png" alt="灯诱装置正视线框" draggable="false">
+        <div id="viewer" tabindex="0" role="region" aria-label="Device wireframe and gathering light particles; scroll to zoom, drag to pan" aria-describedby="cocoon-help">
+          <img id="device" src="./assets/device-wireframe.png" alt="Light-trap device front wireframe" draggable="false">
           <canvas id="particles" aria-hidden="true"></canvas>
-          <p id="loading" role="status">正在载入线框</p>
+          <p id="loading" role="status">Loading wireframe</p>
         </div>
         <header class="invitation" lang="en" aria-label="Life Cocoon">
           <svg viewBox="0 0 393 140" role="presentation" aria-hidden="true">
@@ -135,24 +135,24 @@
           <p class="poem" lang="en" aria-label="Linger around the Life Cocoon. Observe the insects gathering here, and choose a life you wish to know.">
             <span>Linger around the “Life Cocoon”.</span><span>Observe the insects gathering here,</span><span>and choose a life you wish to know.</span>
           </p>
-          <button id="start" type="button" data-action="begin">按下启动</button>
+          <button id="start" type="button" data-action="begin">Press to Start</button>
         </footer>
       </main>
-      <p id="cocoon-help" class="sr-only">滚轮或双指缩放，拖动查看局部。双击恢复居中。键盘加减号缩放，方向键移动，Home 复位。</p>
+      <p id="cocoon-help" class="sr-only">Scroll or pinch to zoom, drag to inspect details. Double-click to recenter. Use the plus/minus keys to zoom, arrow keys to move, Home to reset.</p>
     </section>
 
     <!-- 02 放入观察罩（Life Cocoon 落盘动画 — 移植自 LUMEN scan） -->
     <section class="screen place-cocoon" data-screen="place">
       <canvas id="place-light" hidden></canvas>
       <canvas id="place-forest" aria-hidden="true"></canvas>
-      <canvas id="place-scene" aria-label="透明观察盒，光粒子飞入后合盖"></canvas>
+      <canvas id="place-scene" aria-label="Transparent observation box; light particles fly in and the lid closes"></canvas>
       <div class="place-overlay">
         <header class="place-head">
           <span class="eyebrow">ACTIAS / PLACE</span>
-          <h2 class="place-title">请将昆虫小心放入顶部观察罩</h2>
+          <h2 class="place-title">Carefully place the insect inside the observation chamber at the top of the device.</h2>
         </header>
         <footer class="place-foot">
-          <button id="place-done" type="button" data-action="placed">已完成放置</button>
+          <button id="place-done" type="button" data-action="placed">Placement Complete</button>
         </footer>
       </div>
     </section>
@@ -161,14 +161,14 @@
     <section class="screen" data-screen="capture">
       <header class="capture-head">
         <span class="eyebrow">ACTIAS / CAPTURE</span>
-        <h2 class="capture-title">记录生命形态</h2>
-        <p class="capture-sub">每一次相遇，都值得被温柔地记录</p>
+        <h2 class="capture-title">Documenting Living Forms</h2>
+        <p class="capture-sub">Every encounter deserves to be documented with care.</p>
       </header>
       <div class="pad center-col">
 
         <div class="viewfinder" id="viewfinder">
           <video id="cam" playsinline muted autoplay></video>
-          <img id="vf-photo" class="vf-photo" alt="已采集的照片" hidden>
+          <img id="vf-photo" class="vf-photo" alt="Captured photo" hidden>
           <div class="vf-corner a"></div><div class="vf-corner b"></div>
           <div class="vf-corner c"></div><div class="vf-corner d"></div>
           <div class="vf-cross"></div>
@@ -176,16 +176,16 @@
             <span id="vf-frame">FRAME 0000 / 0120</span>
             <span class="rec"><i></i>REC</span>
           </div>
-          <div class="vf-hint">对准观察罩</div>
+          <div class="vf-hint">Aim at the cocoon</div>
         </div>
 
         <p class="hint-line" id="upload-hint"></p>
       </div>
       <footer class="cap-foot">
-        <button class="btn btn-primary" data-action="shoot" id="btn-shoot">开始记录</button>
-        <button class="btn btn-solid hidden" data-action="scan" id="btn-scan">开始生成标本</button>
-        <button class="btn btn-link hidden" data-action="retake" id="btn-retake">重新拍摄</button>
-        <button class="btn btn-link" data-action="upload-photo" id="btn-upload">或上传一张照片</button>
+        <button class="btn btn-primary" data-action="shoot" id="btn-shoot">Start Documentation</button>
+        <button class="btn btn-solid hidden" data-action="scan" id="btn-scan">Generate</button>
+        <button class="btn btn-link hidden" data-action="retake" id="btn-retake">Retake</button>
+        <button class="btn btn-link" data-action="upload-photo" id="btn-upload">or upload a photo</button>
         <input type="file" id="photo-input" accept="image/*" hidden>
       </footer>
     </section>
@@ -196,50 +196,50 @@
 
       <header class="scan-head">
         <span class="eyebrow">ACTIAS / CAPTURE</span>
-        <h2 class="scan-title" id="scan-title">正在生成数字身影 ......</h2>
+        <h2 class="scan-title" id="scan-title">Generating a Digital Form...</h2>
       </header>
 
       <div class="scan-status">
         <div class="scan-steps-wrap">
           <div class="scan-steps" id="scan-steps"><div class="scan-steps-roll" id="scan-steps-roll"></div></div>
-          <span class="scan-note" id="scan-state">正在采集点云</span>
+          <span class="scan-note" id="scan-state">Collecting point cloud</span>
         </div>
         <b><span id="scan-pct">0</span><i>%</i></b>
       </div>
 
       <div class="scan-actions">
-        <button class="btn btn-solid" data-action="" id="btn-scan-next" disabled>生成中<em>↗</em></button>
+        <button class="btn btn-solid" data-action="" id="btn-scan-next" disabled>Generating...</button>
       </div>
     </section>
 
     <!-- 05 查看模型 -->
     <section class="screen" data-screen="model">
       <div class="pad overlay-bottom">
-        <button class="btn btn-primary" data-action="to-release">收藏这次相遇</button>
+        <button class="btn btn-primary" data-action="to-release">Collect This Encounter</button>
       </div>
     </section>
 
     <!-- 06 档案 -->
     <section class="screen" data-screen="naming">
       <div class="pad">
-        <div class="step-tag">06 — 档案</div>
-        <h2 class="headline sm">它自己<br/>记住的样子</h2>
+        <div class="step-tag">06 — Record</div>
+        <h2 class="headline sm">The form it<br/>remembers itself</h2>
 
         <div class="data-list">
-          <div class="data-row"><span>物种识别</span><b id="d-species">—</b></div>
-          <div class="data-row"><span>学名</span><b id="d-latin">—</b></div>
-          <div class="data-row"><span>分类</span><b id="d-class">—</b></div>
-          <div class="data-row"><span>置信度</span><b id="d-conf">—</b></div>
-          <div class="data-row"><span>识别特征</span><b id="d-features">—</b></div>
-          <div class="data-row"><span>颜色</span><b id="d-colors">—</b></div>
-          <div class="data-row"><span>结构</span><b id="d-structures">—</b></div>
-          <div class="data-row"><span>活动</span><b id="d-activity">—</b></div>
-          <div class="data-row"><span>食性</span><b id="d-diet">—</b></div>
-          <div class="data-row"><span>采集时间</span><b id="d-time">—</b></div>
-          <div class="data-row"><span>小知识</span><b id="d-notes">—</b></div>
+          <div class="data-row"><span>Species</span><b id="d-species">—</b></div>
+          <div class="data-row"><span>Scientific name</span><b id="d-latin">—</b></div>
+          <div class="data-row"><span>Taxonomy</span><b id="d-class">—</b></div>
+          <div class="data-row"><span>Confidence</span><b id="d-conf">—</b></div>
+          <div class="data-row"><span>Key features</span><b id="d-features">—</b></div>
+          <div class="data-row"><span>Colors</span><b id="d-colors">—</b></div>
+          <div class="data-row"><span>Structure</span><b id="d-structures">—</b></div>
+          <div class="data-row"><span>Activity</span><b id="d-activity">—</b></div>
+          <div class="data-row"><span>Diet</span><b id="d-diet">—</b></div>
+          <div class="data-row"><span>Captured</span><b id="d-time">—</b></div>
+          <div class="data-row"><span>Field note</span><b id="d-notes">—</b></div>
         </div>
 
-        <button class="btn btn-primary" data-action="confirm-name" id="btn-confirm-name">继续</button>
+        <button class="btn btn-primary" data-action="confirm-name" id="btn-confirm-name">Continue</button>
       </div>
     </section>
 
@@ -249,8 +249,8 @@
       <canvas class="stage-canvas" id="cv-release"></canvas>
       <header class="release-head">
         <span class="eyebrow">ACTIAS / RELEASE</span>
-        <h2 class="release-title" id="rel-title">让生命回归自然</h2>
-        <p class="release-sub">请轻轻打开观察罩，将它放归到原有的自然生境</p>
+        <h2 class="release-title" id="rel-title">Let Life Return to Nature</h2>
+        <p class="release-sub">Gently open the observation chamber and release the insect back into its original habitat.</p>
       </header>
       <div class="pad overlay-bottom">
         <div class="release-card" id="rel-card" hidden>
@@ -258,11 +258,11 @@
           <span id="rel-card-when">—</span>
           <span id="rel-card-size">—</span>
         </div>
-        <button class="btn btn-release" data-action="release" id="btn-release"><span>确认放归</span></button>
-        <a class="btn btn-link hidden" id="rel-open" href="./gallery.html" target="_blank" rel="noopener">打开图谱</a>
+        <button class="btn btn-release" data-action="release" id="btn-release"><span>I Have Released the insect</span></button>
+        <a class="btn btn-link hidden" id="rel-open" href="./gallery.html" target="_blank" rel="noopener">Open atlas</a>
         <p class="hint-line tiny hidden" id="rel-status"></p>
-        <button class="btn btn-link hidden" data-action="back-model">再看看</button>
-        <button class="btn btn-link hidden" id="rel-again" data-action="again">再放一只</button>
+        <button class="btn btn-link hidden" data-action="back-model">Look again</button>
+        <button class="btn btn-link" id="rel-again" data-action="again">Place Another Insect</button>
       </div>
     </section>
 
@@ -273,9 +273,9 @@
   <!-- 放归后在同一页全屏看图谱：竖屏小主机不需要跳标签页。
        「返回」不是回到放归屏，而是退出图谱、回到整个界面的最开始（01 开始） -->
   <div class="gallery-layer" id="gallery-layer" aria-hidden="true">
-    <iframe id="gallery-frame" title="生命图谱" loading="eager" tabindex="0"></iframe>
-    <p class="gallery-loading" id="gallery-loading">接通图谱…</p>
-    <button class="gallery-back" id="gallery-back" type="button" aria-label="返回到开始">返回</button>
+    <iframe id="gallery-frame" title="Life Atlas" loading="eager" tabindex="0"></iframe>
+    <p class="gallery-loading" id="gallery-loading">Connecting to the atlas…</p>
+    <button class="gallery-back" id="gallery-back" type="button" aria-label="Back to start">Back</button>
   </div>
 
 </div>

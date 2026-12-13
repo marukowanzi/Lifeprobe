@@ -16,55 +16,55 @@ RAW_LIMIT, BASE64_LIMIT = 5_800_000, 7_800_000
 
 def absolute_path(value, label):
     if not isinstance(value, str) or not Path(value).is_absolute():
-        raise ValueError(f"{label} 必须是绝对路径")
+        raise ValueError(f"{label} must be an absolute path")
     return Path(value).resolve()
 
 
 def validate_manifest(data):
     if not isinstance(data, dict):
-        raise ValueError("manifest 必须是对象")
+        raise ValueError("manifest must be an object")
     if data.get("views", []) != []:
-        raise ValueError("本技能只生成单图，禁止提供额外 views")
+        raise ValueError("This skill generates from a single image; extra views are not allowed")
     candidates = data.get("candidates")
     # 单图生成只需要一张主图：允许只上传实际拍到的机位（1–3 张），
     # 但同一张照片不得冒充当多个相机。
     if not isinstance(candidates, list) or not 1 <= len(candidates) <= 3:
-        raise ValueError("candidates 必须包含 1–3 张上游照片（X/Y/Z 中实际有的机位）")
+        raise ValueError("candidates must contain 1–3 upstream photos (only the axes actually captured, X/Y/Z)")
     seen, paths, entries = set(), set(), {}
     for entry in candidates:
         if not isinstance(entry, dict):
-            raise ValueError("每个候选图片条目必须是对象")
+            raise ValueError("each candidate image entry must be an object")
         axis = entry.get("axis")
         if not isinstance(axis, str) or axis not in {"X", "Y", "Z"} or axis in seen:
-            raise ValueError(f"相机轴必须为不重复的 X/Y/Z：{axis!r}")
+            raise ValueError(f"camera axis must be a unique X/Y/Z: {axis!r}")
         seen.add(axis)
         source = absolute_path(entry.get("path"), "path")
         identity = (source.stat().st_dev, source.stat().st_ino) if source.is_file() else None
         if source in paths or (identity is not None and identity in paths):
-            raise ValueError("同一源图不得假装多个相机的照片")
+            raise ValueError("the same source image must not masquerade as multiple camera frames")
         paths.add(source)
         if identity is not None:
             paths.add(identity)
         entries[axis] = entry
     if all(isinstance(candidate.get("assessment"), dict) and
            candidate["assessment"].get("valid") is False for candidate in candidates):
-        raise ValueError("提供的照片均无效；停止抠图和生成，反馈上游重拍")
+        raise ValueError("all supplied photos are invalid; stop cutout and generation and ask upstream to recapture")
     selected = data.get("selected_axis")
     if not isinstance(selected, str) or selected not in entries:
-        raise ValueError("selected_axis 必须指定唯一选中的 X/Y/Z 相机")
+        raise ValueError("selected_axis must name exactly one selected X/Y/Z camera")
     entry = entries[selected]
     assessment = entry.get("assessment")
     if not isinstance(assessment, dict) or type(assessment.get("valid")) is not bool:
-        raise ValueError(f"{selected}：确认选中图可用后填写 assessment.valid=true")
+        raise ValueError(f"{selected}: set assessment.valid=true once the selected frame is confirmed usable")
     if not assessment["valid"]:
-        raise ValueError("不得选择无效照片用于生成")
+        raise ValueError("invalid photos must not be selected for generation")
     view = entry.get("view", "unknown")
     if not isinstance(view, str) or view not in VIEWS | {"unknown"}:
-        raise ValueError("view 必须是实际解剖视角或 unknown，不能把 X/Y/Z 当解剖视角")
+        raise ValueError("view must be an actual anatomical view or unknown; X/Y/Z are not anatomical views")
     if "mask" in entry:
         absolute_path(entry["mask"], "mask")
     if "rotate_degrees" in entry and type(entry["rotate_degrees"]) is not int:
-        raise ValueError("rotate_degrees 必须是显式整数")
+        raise ValueError("rotate_degrees must be an explicit integer")
     return [{**entry, "view": view}]
 
 
@@ -73,16 +73,16 @@ def alpha_stats(alpha):
     count = alpha.width * alpha.height
     bbox = alpha.getbbox()
     if bbox is None:
-        raise ValueError("抠图 mask 全空，拒绝生成输入")
+        raise ValueError("cutout mask is empty; refusing to build the generation input")
     if histogram[255] == count:
-        raise ValueError("抠图 mask 全不透明，拒绝把原图当作抠图结果")
+        raise ValueError("cutout mask is fully opaque; the original must not be used as the cutout")
     fraction = 1 - histogram[0] / count
     touches = bbox[0] == 0 or bbox[1] == 0 or bbox[2] == alpha.width or bbox[3] == alpha.height
     warnings = []
     if fraction < 0.005 or fraction > 0.95:
-        warnings.append("前景比例异常，请人工检查昆虫、触角和腿是否完整")
+        warnings.append("foreground ratio abnormal; check by hand that the insect, antennae and legs are intact")
     if touches:
-        warnings.append("前景包围框触及图像边缘，源图可能已截断触角或腿")
+        warnings.append("foreground bounding box touches the image edge; the source may have clipped antennae or legs")
     return {"size": list(alpha.size), "bbox": list(bbox), "foreground_fraction": fraction,
             "opaque_fraction": histogram[255] / count,
             "soft_alpha_fraction": sum(histogram[1:255]) / count,
@@ -97,7 +97,7 @@ class BackgroundRemover:
         try:
             from rembg import new_session, remove
             if self.session is None:
-                print(f"初始化官方 rembg CPU 模型 {self.model}；首次可能自动下载 ONNX，请等待。", file=sys.stderr)
+                print(f"Initialising the official rembg CPU model {self.model}; the ONNX file may download on first use, please wait.", file=sys.stderr)
                 self.session = new_session(self.model, providers=["CPUExecutionProvider"])
             result = remove(rgb, session=self.session, only_mask=True,
                             post_process_mask=False, alpha_matting=False)
@@ -106,10 +106,10 @@ class BackgroundRemover:
                 with Image.open(io.BytesIO(result)) as image:
                     result = image.copy()
             if result.mode != "L" or result.size != rgb.size:
-                raise ValueError("rembg 返回的 mask 必须是同尺寸 L 灰度图")
+                raise ValueError("the mask returned by rembg must be a same-size L grayscale image")
             return result
         except Exception as exc:
-            raise RuntimeError(f"真实抠图失败，未生成成功结果：{exc}。请检查依赖、网络与模型缓存。") from exc
+            raise RuntimeError(f"Real cutout failed, no result produced: {exc}. Check dependencies, network and model cache.") from exc
 
 
 def cutout(entry, remover):
@@ -125,7 +125,7 @@ def cutout(entry, remover):
             mask_raw = absolute_path(entry["mask"], "mask").read_bytes()
             with Image.open(io.BytesIO(mask_raw)) as supplied:
                 if supplied.mode != "L" or supplied.size != image.size:
-                    raise ValueError(f"{entry['view']}：mask 必须为 EXIF 校正后同尺寸 L 灰度图，期望 {image.size}")
+                    raise ValueError(f"{entry['view']}: mask must be a same-size L grayscale image after EXIF correction, expected {image.size}")
                 alpha = supplied.copy()
             method, mask_hash = "user_mask", hashlib.sha256(mask_raw).hexdigest()
         else:
@@ -145,8 +145,8 @@ def cutout(entry, remover):
     rgba = rgb.convert("RGBA")
     rgba.putalpha(alpha)
     for warning in stats["warnings"]:
-        print(f"[{entry['view']}] 提醒：{warning}", file=sys.stderr)
-    print(f"[{entry['view']}] 已获得真实 alpha（{method}）；仍须人工查看对照图。", file=sys.stderr)
+        print(f"[{entry['view']}] note: {warning}", file=sys.stderr)
+    print(f"[{entry['view']}] real alpha obtained ({method}); the comparison sheet still needs manual review.", file=sys.stderr)
     return rgba, stats
 
 
@@ -179,9 +179,9 @@ def fit_payload(images, initial_size):
             return squares, buffers, {"resolution": size, "raw_bytes": raw, "base64_bytes": encoded,
                                        "raw_limit": RAW_LIMIT, "base64_limit": BASE64_LIMIT}
         if size == 512:
-            raise ValueError("512 分辨率仍超出图片传输预算；请检查选中图的抠图背景残留")
+            raise ValueError("512 resolution still exceeds the image transfer budget; check for leftover background in the selected cutout")
         size = max(512, size - 128)
-        print(f"图片总字节数超限，统一降至 {size}×{size}；不输出巨量 base64。", file=sys.stderr)
+        print(f"Total image bytes over budget; downscaling to {size}×{size}; no massive base64 output.", file=sys.stderr)
 
 
 def contact_sheet(images, entries, path):
@@ -209,18 +209,18 @@ def prepare(manifest, output, model="isnet-general-use", size=1024):
     data = json.loads(manifest.read_text(encoding="utf-8"))
     entries = validate_manifest(data)
     if not output.parent.is_dir():
-        raise ValueError("输出目录的父目录必须已存在")
+        raise ValueError("the parent of the output directory must already exist")
     names = {"prepared_manifest.json", "contact_sheet.jpg", "alpha_stats.json"}
     for entry in entries:
         names.update(f"{entry['view']}_{suffix}" for suffix in ("cutout.png", "alpha_stats.json"))
     protected = {manifest, *(absolute_path(e["path"], "path") for e in data["candidates"]),
                  *(absolute_path(e["mask"], "mask") for e in data["candidates"] if "mask" in e)}
     if any((output / name).resolve() in protected for name in names):
-        raise ValueError("输出文件会覆盖源图、mask 或原 manifest，已拒绝")
+        raise ValueError("output files would overwrite the source image, mask or original manifest; refused")
     if any((output / name).exists() for name in names):
-        raise FileExistsError("此目录已有预处理产物；选择新的输出目录，禁止覆盖")
+        raise FileExistsError("this directory already holds prepared artifacts; choose a new output directory, overwriting is forbidden")
     if size not in (1024, 1280):
-        raise ValueError("初始统一分辨率只能是 1024 或 1280")
+        raise ValueError("initial normalised resolution must be 1024 or 1280")
     remover = BackgroundRemover(model)
     extracted = [cutout(entry, remover) for entry in entries]
     squares, buffers, budget = fit_payload([item[0] for item in extracted], size)
@@ -244,7 +244,7 @@ def prepare(manifest, output, model="isnet-general-use", size=1024):
               "contact_sheet": str(sheet), "requires_review": True}
     result_path = output / "prepared_manifest.json"
     result_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"预处理输出：{result_path}；须人工检查 {sheet} 后再用于 3D 生成。")
+    print(f"Prepared output: {result_path}; inspect {sheet} by hand before 3D generation.")
     return result
 
 
@@ -271,13 +271,13 @@ def self_test():
             self.assertEqual(rgba.getchannel("A").getpixel((12, 12)), 255)
             self.assertEqual(stats["method"], "user_mask")
             manifest = self.root / "manifest.json"
-            candidates = [{**self.entry, "axis": "X", "assessment": {"valid": True, "review_note": "清晰主体"}},
+            candidates = [{**self.entry, "axis": "X", "assessment": {"valid": True, "review_note": "clear subject"}},
                           {"axis": "Y", "path": str(self.root / "y.jpg"),
-                           "assessment": {"valid": False, "review_note": "舱壁遮挡"}},
+                           "assessment": {"valid": False, "review_note": "chamber wall occlusion"}},
                           {"axis": "Z", "path": str(self.root / "z.jpg"),
-                           "assessment": {"valid": False, "review_note": "未见可用主体"}}]
+                           "assessment": {"valid": False, "review_note": "no usable subject found"}}]
             manifest.write_text(json.dumps({"candidates": candidates, "selected_axis": "X",
-                                            "selection_note": "仅 X 可用于生成"}), encoding="utf-8")
+                                            "selection_note": "only X is usable for generation"}), encoding="utf-8")
             result = prepare(manifest, self.root / "out")
             self.assertLess(result["payload"]["base64_bytes"], BASE64_LIMIT)
             path = Path(result["primary"]["path"])
@@ -350,7 +350,7 @@ def self_test():
             self.assertEqual(fake.remove.call_args.kwargs, {"session": remover.session,
                              "only_mask": True, "post_process_mask": False, "alpha_matting": False})
 
-    print("自测使用 tempfile 临时目录；不联网、不修改用户原图。")
+    print("self-test uses a tempfile directory; no network, no changes to user originals.")
     return unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(Tests)).wasSuccessful()
 
 
@@ -364,15 +364,15 @@ def main():
     args = parser.parse_args()
     try:
         if not (3, 11) <= sys.version_info[:2] < (3, 14):
-            raise RuntimeError("请使用 Python 3.11–3.13；不修改或自动下载系统 Python")
+            raise RuntimeError("use Python 3.11–3.13; the system Python is never modified or auto-downloaded")
         if args.self_test:
             return 0 if self_test() else 1
         if not args.manifest or not args.out:
-            parser.error("必须同时指定 --manifest absolute.json 和 --out absoluteDir")
+            parser.error("--manifest absolute.json and --out absoluteDir must both be given")
         prepare(args.manifest, args.out, args.model, args.size)
         return 0
     except Exception as exc:
-        print(f"错误：{exc}", file=sys.stderr)
+        print(f"Error: {exc}", file=sys.stderr)
         return 1
 
 

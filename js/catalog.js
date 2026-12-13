@@ -56,7 +56,7 @@ export async function loadCatalog() {
       lastError = e;
     }
   }
-  throw lastError || new Error('没找到 catalog.json');
+  throw lastError || new Error('catalog.json not found');
 }
 
 function shape(raw) {

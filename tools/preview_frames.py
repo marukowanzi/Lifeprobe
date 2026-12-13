@@ -20,7 +20,7 @@ from string import Template
 
 MIME = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
 
-PAGE = Template("""<!doctype html><html lang="zh"><head><meta charset="utf-8">
+PAGE = Template("""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>$title</title>
 <style>
 body{background:#0d1117;color:#c9d4dd;font:14px/1.6 "PingFang SC",system-ui,sans-serif;margin:0;
@@ -38,7 +38,7 @@ input[type=range]{width:150px;accent-color:#5b9dd9}
 <canvas id="c" width="$w" height="$h"></canvas>
 <div class="meta">$meta</div>
 <div class="bar">
-  <button id="toggle">暂停</button>
+  <button id="toggle">Pause</button>
   <input id="rate" type="range" min="1" max="40" step="1" value="$fps">
   <span class="fps" id="fps">$fps fps</span>
 </div>
@@ -58,7 +58,7 @@ for (const src of FRAMES) {
   images.push(img);
 }
 
-/* 帧率可调：滑块直接改播放速度，慢放看拾腿顺序，加速看整体节奏 */
+/* adjustable frame rate: the slider changes playback speed; slow down to inspect leg pick-up order, speed up for overall rhythm */
 function loop(now) {
   if (!last) last = now;
   const step = 1000 / Number(rate.value);
@@ -79,7 +79,7 @@ requestAnimationFrame(loop);
 
 toggle.onclick = () => {
   playing = !playing;
-  toggle.textContent = playing ? '暂停' : '播放';
+  toggle.textContent = playing ? 'Pause' : 'Play';
 };
 rate.oninput = () => { fpsText.textContent = rate.value + ' fps'; };
 </script>
@@ -91,7 +91,7 @@ def collect(folder):
     """目录里的帧，按文件名排序（bake_frames 写的是 00/01/…，字典序即帧序）。"""
     folder = Path(folder)
     if not folder.is_dir():
-        raise SystemExit(f"帧目录不存在：{folder}")
+        raise SystemExit(f"Frame directory not found: {folder}")
     return sorted(p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in MIME)
 
 
@@ -127,11 +127,11 @@ def build_page(frames, title, layout, fps):
     bits = [title or frames[0].parent.name]
     if layout.get("kind"):
         bits.append(f"kind={layout['kind']}")
-    bits.append(f"帧 {len(frames)}")
+    bits.append(f"{len(frames)} frames")
     if layout.get("legs"):
-        bits.append(f"腿 {len(layout['legs'])} 条")
+        bits.append(f"{len(layout['legs'])} legs")
     if layout.get("source"):
-        bits.append(f"来源 {layout['source']}")
+        bits.append(f"source {layout['source']}")
     bits.append(f"{total // 1024} KB")
 
     return PAGE.substitute(
@@ -156,12 +156,12 @@ def write_one(frames, out, title, layout_path, fps):
     return out
 
 
-INDEX = Template("""<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>$title</title>
+INDEX = Template("""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>$title</title>
 <style>body{background:#0d1117;color:#c9d4dd;font:14px/1.7 "PingFang SC",sans-serif;margin:0;padding:40px}
 h1{font-size:18px;font-weight:600;margin:0 0 6px}p{color:#7d8b99;font-size:12px;margin:0 0 22px}
 a{display:block;color:#8fc3ee;text-decoration:none;padding:8px 0;border-bottom:1px solid #1d262d}
 a:hover{color:#c9d4dd}</style></head>
-<body><h1>$title</h1><p>点开就是动画（链接自动带时间戳，永远是最新渲染）</p>
+<body><h1>$title</h1><p>Click to play (links carry timestamps, so you always get the latest render)</p>
 <div>$links</div>
 <script>document.querySelectorAll('a').forEach(a => {
   a.href = a.getAttribute('href') + '?t=' + Date.now();
@@ -173,7 +173,7 @@ a:hover{color:#c9d4dd}</style></head>
 def batch(parent, out_dir, fps, layout_path=""):
     parent = Path(parent)
     if not parent.is_dir():
-        raise SystemExit(f"批量目录不存在：{parent}")
+        raise SystemExit(f"Batch directory not found: {parent}")
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     links, made = [], 0
@@ -181,14 +181,14 @@ def batch(parent, out_dir, fps, layout_path=""):
         frames = collect(folder)
         if len(frames) < 2:
             continue
-        target = out_dir / f"{folder.name}-动画预览.html"
+        target = out_dir / f"{folder.name}-animation-preview.html"
         if write_one(frames, target, folder.name, layout_path, fps):
             links.append(f'<a href="{target.name}">{folder.name}</a>')
             made += 1
     if not links:
-        raise SystemExit(f"{parent} 下没有可用的帧目录")
+        raise SystemExit(f"No usable frame directories under {parent}")
     index = out_dir / "index.html"
-    index.write_text(INDEX.substitute(title=f"{parent.name} 动画预览", links="\n".join(links)),
+    index.write_text(INDEX.substitute(title=f"{parent.name} animation preview", links="\n".join(links)),
                      encoding="utf-8")
     print(json.dumps({"index": str(index), "pages": made}, ensure_ascii=False))
 
@@ -197,12 +197,12 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     source = cli.add_mutually_exclusive_group(required=True)
-    source.add_argument("--frames", help="帧目录")
-    source.add_argument("--batch", help="父目录：每个含帧的子目录各出一页 + 索引页")
-    cli.add_argument("--out", help="单个模式的输出 html；批量模式的输出目录（默认与帧同目录）")
-    cli.add_argument("--title", default="", help="标题，默认取目录名")
-    cli.add_argument("--layout", default="", help="display_layout 的 JSON 文件或字面量；缺省自动找 *.layout.json")
-    cli.add_argument("--fps", type=int, default=18, help="初始帧率，默认 18（页面里可拖）")
+    source.add_argument("--frames", help="frame directory")
+    source.add_argument("--batch", help="parent directory: one page per frame subdirectory, plus an index page")
+    cli.add_argument("--out", help="output html in single mode; output directory in batch mode (defaults to the frame directory)")
+    cli.add_argument("--title", default="", help="title, defaults to the directory name")
+    cli.add_argument("--layout", default="", help="display_layout JSON file or literal; auto-detects *.layout.json by default")
+    cli.add_argument("--fps", type=int, default=18, help="initial frame rate, default 18 (adjustable in the page)")
     args = cli.parse_args()
 
     if args.batch:
@@ -210,8 +210,8 @@ def main():
         return 0
     frames = collect(args.frames)
     if len(frames) < 2:
-        raise SystemExit(f"{args.frames} 里帧不够（至少 2 张）")
-    out = args.out or Path(frames[0].parent) / f"{Path(args.frames).name}-动画预览.html"
+        raise SystemExit(f"{args.frames} has too few frames (at least 2)")
+    out = args.out or Path(frames[0].parent) / f"{Path(args.frames).name}-animation-preview.html"
     write_one(frames, out, args.title or Path(args.frames).name, args.layout, args.fps)
     return 0
 

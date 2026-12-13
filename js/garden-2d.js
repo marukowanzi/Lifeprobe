@@ -47,7 +47,7 @@ const segDist = (px, py, ax, ay, bx, by) => {
 /** 给单只标本的载入设上限：现场烘焙偶尔会卡很久，不能让整屏陪着等 */
 const withTimeout = (promise, ms) => Promise.race([
   promise,
-  new Promise((_, reject) => setTimeout(() => reject(new Error(`载入超时 ${ms}ms`)), ms))
+  new Promise((_, reject) => setTimeout(() => reject(new Error(`Load timeout ${ms}ms`)), ms))
 ]);
 
 const SPRITE = 512;                 // 颗粒贴图边长（最大放大 2.4 倍也够用）
@@ -400,7 +400,7 @@ function framesFor(urls) {
       const img = new Image();
       img.decoding = 'async';
       img.onload = () => resolve(img);
-      img.onerror = () => reject(new Error(`预烘焙帧载入失败：${src}`));
+      img.onerror = () => reject(new Error(`Pre-baked frame failed to load: ${src}`));
       img.src = src;
     }))).then((frames) => ({ frames, walking: frames.length > 1 }));
     p.catch(() => BAKED.delete(key));
@@ -655,7 +655,7 @@ export class Garden2d {
               spriteFor(data.cutout, kind, data.display_layout, walkFramesFor(data)), 2500);
           }
         } catch (e) {
-          console.warn('[garden] 标本帧载入失败：', data.name, e);
+          console.warn('[garden] specimen frame failed to load:', data.name, e);
         }
         // 预烘焙帧缺失或损坏时退回现场烘焙：慢，但不至于让标本空着
         if (!sprite && baked && data.cutout) {
@@ -663,7 +663,7 @@ export class Garden2d {
             sprite = await withTimeout(
               spriteFor(data.cutout, kind, data.display_layout, walkFramesFor(data)), 8000);
           } catch (e) {
-            console.warn('[garden] 回退现场烘焙失败：', data.name, e);
+            console.warn('[garden] fallback live bake failed:', data.name, e);
           }
         }
         prepared[i] = (!sprite && !data.glb) ? null : { data, kind, sprite };
@@ -774,7 +774,7 @@ export class Garden2d {
     const name = document.createElement('b');
     const species = d.species || '';
     // 命名就用清单里的名字（天牛 · 001 这种「品种 · 序号」），别改回物种名
-    const title = (d.name || '').trim() || species || '未命名';
+    const title = (d.name || '').trim() || species || 'Untitled';
     const sp = species && species !== title && !title.startsWith(species) ? `（${species}）` : '';
     name.textContent = `${title}${sp}`;
     el.append(name);
@@ -782,7 +782,7 @@ export class Garden2d {
     const day = d.date || d.captured_at || '';
     if (day) {
       const when = document.createElement('span');
-      when.textContent = `相遇于：${fmtWhen(day)}`;
+      when.textContent = `Encountered: ${fmtWhen(day)}`;
       el.append(when);
     }
     // 尺寸字段同理：span/len 之外，回放数据叫 wingspan / bodyLength。
@@ -792,7 +792,7 @@ export class Garden2d {
     const cm = /\d\s*cm/.test(raw) ? raw : raw.endsWith('u') ? '' : raw;
     if (cm) {
       const size = document.createElement('span');
-      size.textContent = `体长：${fmtSize(cm)}`;
+      size.textContent = `Body length: ${fmtSize(cm)}`;
       el.append(size);
     }
     this.labels.appendChild(el);

@@ -32,9 +32,9 @@ DEFAULT_FACE_COUNT = int(os.environ.get("FACE_COUNT") or 60000)
 # 也当成生成凭证用，不然会「明明配了密钥却一直进回放」。
 CREDENTIAL_ALIASES = (("COS_SECRET_ID", "TENCENTCLOUD_SECRET_ID"),
                       ("COS_SECRET_KEY", "TENCENTCLOUD_SECRET_KEY"))
-MISSING_CREDENTIALS = ("缺少生成凭证：在 .env.local 里写 TENCENTCLOUD_SECRET_ID / "
-                       "TENCENTCLOUD_SECRET_KEY（或 TOKENHUB_API_KEY）；"
-                       "已有的 COS_SECRET_ID / COS_SECRET_KEY 会被自动沿用")
+MISSING_CREDENTIALS = ("Missing generation credentials: set TENCENTCLOUD_SECRET_ID / "
+                       "TENCENTCLOUD_SECRET_KEY in .env.local (or TOKENHUB_API_KEY); "
+                       "existing COS_SECRET_ID / COS_SECRET_KEY are reused automatically")
 
 
 def adopt_aliases():
@@ -207,11 +207,11 @@ class TokenHubApi:
         try:
             data = response.json()
         except ValueError:
-            raise RuntimeError(f"{path} 返回非 JSON（HTTP {response.status_code}）")
+            raise RuntimeError(f"{path} returned non-JSON (HTTP {response.status_code})")
         if response.status_code >= 400:
             raise RuntimeError(f"{path} HTTP {response.status_code}：{json.dumps(data, ensure_ascii=False)[:200]}")
         if data.get("error"):
-            raise RuntimeError(f"{path} 失败：{data['error']}")
+            raise RuntimeError(f"{path} failed: {data['error']}")
         return data
 
     def submit(self, body):
@@ -219,7 +219,7 @@ class TokenHubApi:
         body.setdefault("model", self.model)
         data = self._post("/v1/api/3d/submit", body)
         if not data.get("id"):
-            raise RuntimeError(f"提交未返回任务 id：{json.dumps(data, ensure_ascii=False)[:200]}")
+            raise RuntimeError(f"Submit returned no job id: {json.dumps(data, ensure_ascii=False)[:200]}")
         return {"JobId": data["id"], "Status": "WAIT", "official": data}
 
     def query(self, job_id):
@@ -285,11 +285,11 @@ class TencentApi:
         try:
             data = response.json()
         except ValueError:
-            raise RuntimeError(f"{action} 返回非 JSON（HTTP {response.status_code}）")
+            raise RuntimeError(f"{action} returned non-JSON (HTTP {response.status_code})")
         result = data.get("Response") or {}
         error = result.get("Error")
         if error:
-            raise RuntimeError(f"{action} 失败：{error.get('Code')} · {error.get('Message')}")
+            raise RuntimeError(f"{action} failed: {error.get('Code')} · {error.get('Message')}")
         return result
 
     def submit(self, body):
@@ -303,7 +303,7 @@ def provider_order():
     """生成通道偏好：auto = 先 TokenHub，再直连。"""
     want = (os.environ.get("GEN_PROVIDER") or "auto").strip().lower()
     if want not in ("auto", "tencent", "tokenhub"):
-        raise RuntimeError("GEN_PROVIDER 只能是 auto / tencent / tokenhub")
+        raise RuntimeError("GEN_PROVIDER must be auto / tencent / tokenhub")
     return {"auto": ("tokenhub", "tencent"), "tencent": ("tencent",),
             "tokenhub": ("tokenhub",)}[want]
 
@@ -312,17 +312,17 @@ def gen_tier():
     """极速版（hy-3d-express，默认）还是专业版（hy-3d-3.1）。"""
     tier = (os.environ.get("GEN_TIER") or "express").strip().lower()
     if tier not in ("express", "pro"):
-        raise RuntimeError("GEN_TIER 只能是 express / pro")
+        raise RuntimeError("GEN_TIER must be express / pro")
     return tier
 
 
 def describe_request():
     """一行描述当前提交参数，日志与界面都用它，避免两处写死。"""
-    pbr = "PBR" if pbr_enabled() else "无 PBR"
+    pbr = "PBR" if pbr_enabled() else "no PBR"
     if gen_tier() == "express":
-        return f"极速版 · 图生 3D · {pbr} · 面数由云端决定"
+        return f"Express · image-to-3D · {pbr} · face count set by the cloud"
     faces = DEFAULT_FACE_COUNT
-    return f"3.1 · Normal · {pbr} · " + (f"{faces // 10000} 万面" if faces > 0 else "云端默认面数")
+    return f"3.1 · Normal · {pbr} · " + (f"{faces // 1000}k faces" if faces > 0 else "cloud default face count")
 
 
 def effective_provider():
@@ -352,13 +352,13 @@ def pick_backend():
             return TokenHubApi(os.environ["TOKENHUB_API_KEY"].strip(),
                                model="hy-3d-express" if tier == "express" else "hy-3d-3.1")
         if tier == "express":
-            raise RuntimeError("直连没有极速版接口；用 GEN_PROVIDER=tokenhub，或 GEN_TIER=pro 走直连专业版")
+            raise RuntimeError("the direct connection has no express endpoint; use GEN_PROVIDER=tokenhub, or GEN_TIER=pro for the direct pro model")
         return TencentApi(os.environ["TENCENTCLOUD_SECRET_ID"].strip(),
                           os.environ["TENCENTCLOUD_SECRET_KEY"].strip())
     if wanted == ("tokenhub",):
-        raise RuntimeError("GEN_PROVIDER=tokenhub 但缺少 TOKENHUB_API_KEY")
+        raise RuntimeError("GEN_PROVIDER=tokenhub but TOKENHUB_API_KEY is missing")
     if wanted == ("tencent",):
-        raise RuntimeError("GEN_PROVIDER=tencent 但缺少 TENCENTCLOUD_SECRET_ID / TENCENTCLOUD_SECRET_KEY")
+        raise RuntimeError("GEN_PROVIDER=tencent but TENCENTCLOUD_SECRET_ID / TENCENTCLOUD_SECRET_KEY is missing")
     raise RuntimeError(MISSING_CREDENTIALS)
 
 
@@ -448,19 +448,19 @@ def generate(work, manifest_path, face_count=DEFAULT_FACE_COUNT, resume_job=None
     previous = state.get("job_id")
     resume = resume_job or (previous if state.get("status") not in (None, "DONE", "FAIL", "ERROR") else None)
     if resume and previous and resume != previous:
-        raise ValueError(f"目录已有原任务 {previous}，只能查询该任务")
+        raise ValueError(f"Directory already holds job {previous}; only that job can be queried")
 
     backend = pick_backend()
     transport = ("TokenHub · Bearer Key" if isinstance(backend, TokenHubApi)
-                 else "腾讯云 API 直连 · TC3")
+                 else "Tencent Cloud API direct · TC3")
 
     if resume:
-        say(ev="log", msg=f"查询原任务 {resume}", kind="hi")
+        say(ev="log", msg=f"Querying existing job {resume}", kind="hi")
         job_id = resume
         body_images = None
     else:
         images, summary = gm.prepare_manifest(Path(manifest_path))
-        say(ev="log", msg=(f"主图校验通过 {summary['images'][0]['width']}×{summary['images'][0]['height']} "
+        say(ev="log", msg=(f"Primary image validated {summary['images'][0]['width']}×{summary['images'][0]['height']} "
                            f"PNG·RGBA · {summary['raw_bytes'] // 1024} KB"), kind="ok")
         if gen_tier() == "express":
             body = body_express(images)
@@ -468,16 +468,16 @@ def generate(work, manifest_path, face_count=DEFAULT_FACE_COUNT, resume_job=None
             body = body_tokenhub(images, face_count)
         else:
             body = _body(summary, images, face_count)
-        say(ev="log", msg=f"提交混元 3D · {describe_request()} · {transport}", kind="hi")
+        say(ev="log", msg=f"Submitting to Hunyuan 3D · {describe_request()} · {transport}", kind="hi")
         submit = backend.submit(body)
         job_id = submit.get("JobId")
         if not job_id:
-            raise RuntimeError(f"提交未返回任务 ID：{json.dumps(submit, ensure_ascii=False)[:300]}")
+            raise RuntimeError(f"Submit returned no job ID: {json.dumps(submit, ensure_ascii=False)[:300]}")
         state = {"job_id": job_id, "status": "SUBMITTED", "submitted_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
         gm.atomic_json(state_path, state)
-        say(ev="log", msg=f"任务已提交 {job_id}", kind="ok")
+        say(ev="log", msg=f"Job submitted {job_id}", kind="ok")
 
-    say(ev="log", msg="等待云端返回（通常 1–5 分钟）")
+    say(ev="log", msg="Waiting for the cloud (usually 1–5 minutes)")
     deadline, started, last = time.time() + max_poll, time.time(), ""
     status = state.get("status", "SUBMITTED")
     network_fails = 0
@@ -486,7 +486,7 @@ def generate(work, manifest_path, face_count=DEFAULT_FACE_COUNT, resume_job=None
             result = backend.query(job_id)
             network_fails = 0
         except SystemExit:
-            raise RuntimeError("云端查询返回错误，任务保留，可稍后用同一任务 ID 继续查询")
+            raise RuntimeError("Cloud query returned an error; the job is kept and can be re-checked later with the same job ID")
         except Exception as exc:  # noqa: BLE001
             # 轮询撞上网络抖动（SSL EOF / 连接被重置）不能judge任务失败：云端的任务还在跑。
             # 之前一次 SSLEOFError 就让整条流水线报错退出，用户看到的是「生成到 32% 然后加载失败」。
@@ -497,10 +497,10 @@ def generate(work, manifest_path, face_count=DEFAULT_FACE_COUNT, resume_job=None
                 state["status"] = "NETWORK"
                 gm.atomic_json(state_path, state)
                 say(ev="pending", job_id=job_id, status="NETWORK",
-                    msg=f"连续 {network_fails} 次查询失败（{type(exc).__name__}），稍后自动续查")
+                    msg=f"{network_fails} consecutive query failures ({type(exc).__name__}); will re-check automatically")
                 return {"status": "PENDING", "job_id": job_id}
             wait = min(30, 3 * network_fails)
-            say(ev="log", msg=f"查询抖动（{type(exc).__name__}），{wait}s 后重查 "
+            say(ev="log", msg=f"Query jitter ({type(exc).__name__}), re-checking in {wait}s "
                               f"（{network_fails}/{NETWORK_RETRIES}）")
             time.sleep(wait)
             continue
@@ -509,16 +509,16 @@ def generate(work, manifest_path, face_count=DEFAULT_FACE_COUNT, resume_job=None
                 "COMPLETED": "DONE", "FAILED": "FAIL", "QUEUED": "QUEUED",
                 "IN_PROGRESS": "PROCESSING", "WAIT": "QUEUED", "RUN": "PROCESSING"}.get(status, status)
         if code != last:
-            say(ev="log", msg=f"云端状态 {code} · 已等待 {int(time.time() - (deadline - max_poll))}s")
+            say(ev="log", msg=f"Cloud status {code} · waited {int(time.time() - (deadline - max_poll))}s")
             last = code
         if code == "DONE":
             break
         if code in ("FAIL", "FAILED"):
-            raise RuntimeError(f"云端生成失败：{result.get('ErrorMessage') or result.get('JobErrorMsg') or 'FAIL'}")
+            raise RuntimeError(f"Cloud generation failed: {result.get('ErrorMessage') or result.get('JobErrorMsg') or 'FAIL'}")
         if time.time() > deadline:
             state["status"] = code if code not in ("UNKNOWN",) else "RUNNING"
             gm.atomic_json(state_path, state)
-            say(ev="pending", job_id=job_id, status=state["status"], msg="云端仍在生成，稍后自动续查")
+            say(ev="pending", job_id=job_id, status=state["status"], msg="Cloud job still running; will re-check automatically")
             return {"status": "PENDING", "job_id": job_id}
         # 每次轮询推一次进度（约 5 分钟爬到 95%），别让进度条停在起点像卡死
         say(ev="cloud_progress", ratio=round(min(0.95, (time.time() - started) / 300), 3))
@@ -533,18 +533,18 @@ def generate(work, manifest_path, face_count=DEFAULT_FACE_COUNT, resume_job=None
             except Exception:  # noqa: BLE001
                 url = None
         if not url:
-            raise RuntimeError("返回里没有可下载的 GLB 地址")
+            raise RuntimeError("Response contains no downloadable GLB URL")
         gm.download_glb(url, target, overwrite=False)
     except Exception as exc:  # noqa: BLE001
         report["download_error"] = {"type": type(exc).__name__,
-                                    "message": re.sub(r"https?://\S+", "[远程地址已隐藏]", str(exc))}
+                                    "message": re.sub(r"https?://\S+", "[remote URL hidden]", str(exc))}
         gm.atomic_json(result_path, report)
-        raise RuntimeError(f"GLB 下载失败：{report['download_error']['message']}")
+        raise RuntimeError(f"GLB download failed: {report['download_error']['message']}")
     report["glb"] = str(target)
     state["status"] = "DONE"
     gm.atomic_json(state_path, state)
     gm.atomic_json(result_path, report)
-    say(ev="log", msg=f"GLB 已下载并校验 {target.stat().st_size // 1024} KB", kind="ok")
+    say(ev="log", msg=f"GLB downloaded and validated {target.stat().st_size // 1024} KB", kind="ok")
     return {"status": "DONE", "job_id": job_id, "glb": str(target)}
 
 
@@ -559,7 +559,7 @@ def main():
     if args.dry_run:
         gm = load_helpers()
         images, summary = gm.prepare_manifest(Path(args.manifest))
-        summary = dict(summary, dry_run=True, transport="腾讯云 ai3d · ImageBase64")
+        summary = dict(summary, dry_run=True, transport="Tencent Cloud ai3d · ImageBase64")
         print(json.dumps(summary, ensure_ascii=False, indent=2))
         return 0
     if not has_credentials():

@@ -108,10 +108,10 @@ function init() {
 
   /* ---------- 循环渲染 ---------- */
   const PHASE_TEXT = {
-    arriving: '光粒子正在进入',
-    closing: '正在合盖',
-    hold: '已入盒',
-    reopening: '准备下一轮',
+    arriving: 'Light particles entering',
+    closing: 'Closing the lid',
+    hold: 'Specimen enclosed',
+    reopening: 'Preparing the next loop',
   };
   let prev = performance.now();
   let time = 0;

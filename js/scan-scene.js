@@ -409,7 +409,7 @@ export class ScanScene {
 
   /** 抠图就绪后采样成 2.5D 粒子，等当前这圈完整播完再显影 */
   revealCutout(url, { kind, layout }) {
-    if (!url) return Promise.reject(new Error('扫描没有取得透明抠图'));
+    if (!url) return Promise.reject(new Error('Scan produced no transparent cutout'));
     return this._prepareSpecimen(url, { kind, layout }).then((prepared) => {
       if (this.mode === 'scanning') {
         // 模型已完成但正在循环扫描：挂起，等当前圈走完（不掐断）再显影

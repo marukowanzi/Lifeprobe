@@ -12,7 +12,7 @@
   --line-3:     rgba(180, 225, 195, 0.42);
   --text:       #eaf0e8;
   --muted:      rgba(214, 228, 216, 0.56);
-  --faint:      rgba(214, 228, 216, 0.32);
+  --faint:      rgba(214, 228, 216, 0.55);
   --amber:      #e8ab54;
   --amber-2:    #f6cf92;
   --amber-dim:  rgba(232, 171, 84, 0.14);
@@ -178,7 +178,7 @@ body { overflow: hidden; }
   font-size: 10px;
   line-height: 1.7;
   letter-spacing: 0.03em;
-  color: rgba(214, 228, 216, 0.34);
+  color: rgba(214, 228, 216, 0.58);
   margin: 14px 0 0;
 }
 .hint-line.tiny { font-size: 9.5px; margin: 2px 0 0; text-align: center; letter-spacing: 0.08em; }
@@ -310,10 +310,10 @@ body { overflow: hidden; }
 @keyframes btn-spin { to { transform: rotate(360deg); } }
 
 .btn-link {
-  border: none; background: none; color: var(--faint);
+  border: none; background: none; color: rgba(214, 228, 216, 0.86);
   font-size: 11px; letter-spacing: 0.18em; padding: 10px;
 }
-.btn-link:hover { color: var(--muted); }
+.btn-link:hover { color: var(--text); }
 
 
 .hidden { display: none !important; }
@@ -577,14 +577,14 @@ body { overflow: hidden; }
   display: grid; grid-template-columns: max-content 1fr; align-items: baseline; column-gap: 7px;
   font-size: 6.5px; line-height: 1.5;
 }
-.mfield dt { color: rgba(190, 230, 200, 0.3); white-space: nowrap; }
+.mfield dt { color: rgba(190, 230, 200, 0.55); white-space: nowrap; }
 .mfield dd { margin: 0; color: rgba(226, 238, 228, 0.72); text-align: left; overflow-wrap: anywhere; }
 .mfield .m-notes-text,
 .mfield p { margin: 0; font-size: 6.5px; line-height: 1.65; color: rgba(226, 238, 228, 0.72); overflow-wrap: anywhere; }
 
 /* 八块散落：照参考稿（01-specimen）的错落——字很小、绕着标本四周边走，
    中间留给模型本体。位置不用对齐网格，看起来是排过的。 */
-.m-encounter  { top: 8%;  left: 36%; width: 38%; }
+.m-encounter  { top: 8%;  left: 42%; width: 38%; }
 .m-identity   { top: 22%; left: 5%;  width: 34%; }
 .m-light      { top: 30%; right: 6%; width: 38%; }
 .m-atmos      { top: 37%; left: 4%;  width: 34%; }
@@ -647,18 +647,14 @@ body { overflow: hidden; }
    与 place 屏共用同一份声明；此处只补层级与事件穿透 */
 [data-screen="capture"] .capture-head { z-index: 2; pointer-events: none; }
 
-/* 各屏标题 / 副标题统一：标题 24px 加粗，副标题 20px 浅灰。
+/* 各屏标题 / 副标题统一：标题 22px 加粗，副标题 18px 浅灰。
    加 #app 提高权重，压过 place-cocoon.css 里共用的 [data-screen] 声明。 */
 #app .place-title,
 #app .capture-title,
 #app .release-title,
-#app .scan-title {
-  font-size: 24px;
-  font-weight: 600;
-}
-/* 05 标本屏的标本名单独用 20px */
+#app .scan-title,
 #app .model-title {
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 600;
 }
 /* 07 放归屏：副标题不换行，放同一排（标题区加宽，字距收一点） */
@@ -668,11 +664,12 @@ body { overflow: hidden; }
 #app [data-screen="release"] .release-sub {
   letter-spacing: .02em;
 }
+#app .place-sub,
 #app .capture-sub,
 #app .release-sub,
 #app .scan-sub,
 #app .model-sub {
-  font-size: 20px;
+  font-size: 18px;
   color: #c9c9c9;
 }
 
@@ -699,19 +696,19 @@ body { overflow: hidden; }
   padding: 10px 24px;
   font-size: var(--btn-fs-sm);
   letter-spacing: 0.18em;
-  color: rgba(214, 228, 216, 0.36);
+  color: rgba(214, 228, 216, 0.82);
 }
-[data-screen="capture"] .cap-foot #btn-retake:hover { color: var(--muted); }
+[data-screen="capture"] .cap-foot #btn-retake:hover { color: var(--text); }
 /* 「上传照片」：和重新拍摄同排同调，垫在快门/生成按钮下面 */
 [data-screen="capture"] .cap-foot #btn-upload {
   height: auto;
-  margin: 0 auto;
+  margin: 12px auto 0;
   padding: 10px 24px;
   font-size: var(--btn-fs-sm);
   letter-spacing: 0.18em;
-  color: rgba(214, 228, 216, 0.36);
+  color: rgba(214, 228, 216, 0.82);
 }
-[data-screen="capture"] .cap-foot #btn-upload:hover { color: var(--muted); }
+[data-screen="capture"] .cap-foot #btn-upload:hover { color: var(--text); }
 
 
 .data-list {
@@ -724,7 +721,7 @@ body { overflow: hidden; }
   border-bottom: 1px solid var(--line);
   font-size: 12px;
 }
-.data-row span { color: rgba(214, 228, 216, 0.4); font-weight: 300; }
+.data-row span { color: rgba(214, 228, 216, 0.6); font-weight: 300; }
 .data-row b { font-weight: 400; color: rgba(232, 240, 232, 0.86); font-family: var(--mono); font-size: 11px; letter-spacing: 0.03em; }
 
 /* ---------------------------------------------------------- 放飞 */
@@ -760,7 +757,7 @@ body { overflow: hidden; }
 #rel-again {
   font-size: var(--btn-fs);
   letter-spacing: 0.18em;
-  color: var(--muted);
+  color: rgba(214, 228, 216, 0.9);
 }
 #rel-again:hover { color: var(--text); }
 
@@ -1034,7 +1031,7 @@ body { overflow: hidden; }
   .mfield { width: 30%; }
   .mfield h4 { letter-spacing: 0.18em; }
   .mfield dl > div { column-gap: 10px; }
-  .m-encounter  { top: 8%;  left: 36%; width: 30%; }
+  .m-encounter  { top: 8%;  left: 44%; width: 30%; }
   .m-identity   { top: 22%; left: 5%;  width: 28%; }
   .m-light      { top: 30%; right: 6%; width: 30%; }
   .m-atmos      { top: 37%; left: 4%;  width: 28%; }
@@ -1104,7 +1101,7 @@ a.btn:focus-visible,
 /* 纯文字按钮没有底和边，只亮字 */
 .kbd-focus.btn-link { background: none !important; }
 
-.kbd-dim { opacity: 0.45; }
+.kbd-dim { opacity: 0.7; }
 
 /* 按下：按钮自己那一圈「亮一下」，用内阴影实现——还在框里，不往外套圈。
    不用 border-color 动画：选中态那条 border-color 带 !important，动画会被它压死。 */

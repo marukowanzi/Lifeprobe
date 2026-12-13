@@ -37,7 +37,7 @@ def config():
                (("COS_SECRET_ID", secret_id), ("COS_SECRET_KEY", secret_key), ("COS_BUCKET", bucket))
                if not value]
     if missing:
-        raise CosError("缺少环境变量：" + "、".join(missing))
+        raise CosError("missing environment variables: " + "、".join(missing))
     return {"secret_id": secret_id, "secret_key": secret_key, "bucket": bucket, "region": region}
 
 
@@ -83,12 +83,12 @@ def put_file(local_path, key, content_type="application/octet-stream", cache_con
     try:
         with _OPENER.open(request, timeout=180) as response:
             if response.status not in (200, 201, 204):
-                raise CosError(f"上传失败：HTTP {response.status}")
+                raise CosError(f"upload failed: HTTP {response.status}")
     except urllib.error.HTTPError as exc:
         body = exc.read().decode("utf-8", "replace")[:300]
-        raise CosError(f"上传 {key} 失败：HTTP {exc.code} {body}") from None
+        raise CosError(f"upload {key} failed: HTTP {exc.code} {body}") from None
     except urllib.error.URLError as exc:
-        raise CosError(f"连不上 COS：{exc.reason}") from None
+        raise CosError(f"cannot reach COS: {exc.reason}") from None
 
     return public_url(cfg["bucket"], cfg["region"], key)
 
@@ -134,11 +134,11 @@ def delete(key):
     try:
         with _OPENER.open(request, timeout=60) as response:
             if response.status not in (200, 204):
-                raise CosError(f"删除失败：HTTP {response.status}")
+                raise CosError(f"delete failed: HTTP {response.status}")
     except urllib.error.HTTPError as exc:
         if exc.code == 404:
             return
         body = exc.read().decode("utf-8", "replace")[:300]
-        raise CosError(f"删除 {key} 失败：HTTP {exc.code} {body}") from None
+        raise CosError(f"delete {key} failed: HTTP {exc.code} {body}") from None
     except urllib.error.URLError as exc:
-        raise CosError(f"连不上 COS：{exc.reason}") from None
+        raise CosError(f"cannot reach COS: {exc.reason}") from None

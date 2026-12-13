@@ -52,13 +52,13 @@ MODELS = {
 
 # 去背指令 + 绿幕要求（模型不返回 alpha，只能靠背景色反解）
 PROMPT = (
-    "提取图片中的昆虫，去除透明盒、手和其他背景，输出只保留昆虫主体的图。"
-    "严格保持虫体本身的颜色、明暗和纹理，不要给虫体加绿色反光、滤镜或色偏；"
-    "保留全部可见的足、触角、翅膀，足尖不要粘连或省略。"
-    "主体居中，四周留约 10% 的纯绿幕边距（#00FF00，颜色均匀）。"
-    "不要出现任何线条、阴影、地面、文字、边框或棋盘格。"
+    "Extract the insect from the image, removing the transparent box, hands and any other background; output an image containing only the insect."
+    "Preserve the insect's own colours, lighting and texture exactly; do not add green reflections, filters or colour casts."
+    "Keep every visible leg, antenna and wing; do not merge or omit leg tips."
+    "Centre the subject with about 10% pure green-screen margin on all sides (#00FF00, even colour)."
+    "No lines, shadows, ground, text, borders or checkerboard patterns."
 )
-BACKDROP_HINT = "纯绿色 #00FF00 绿幕"
+BACKDROP_HINT = "pure green #00FF00 screen"
 
 
 def enabled():
@@ -89,11 +89,11 @@ def resolve_model():
     explicit = (os.environ.get("EDIT_MODEL") or "").strip()
     if explicit:
         if explicit not in MODELS:
-            raise RuntimeError(f"未知 EDIT_MODEL={explicit}；可选：{', '.join(MODELS)}")
+            raise RuntimeError(f"Unknown EDIT_MODEL={explicit}; available: {', '.join(MODELS)}")
         return explicit
     provider = (os.environ.get("EDIT_PROVIDER") or DEFAULT_PROVIDER).strip().lower()
     if provider not in PROVIDER_MODELS:
-        raise RuntimeError(f"未知 EDIT_PROVIDER={provider}；可选：{', '.join(PROVIDER_MODELS)}")
+        raise RuntimeError(f"Unknown EDIT_PROVIDER={provider}; available: {', '.join(PROVIDER_MODELS)}")
     return PROVIDER_MODELS[provider]
 
 
@@ -106,7 +106,7 @@ def _download(session, url, timeout):
                 return response.content
         except Exception:  # noqa: BLE001
             continue
-    raise RuntimeError("图像编辑结果下载失败（签名地址可能已过期）")
+    raise RuntimeError("Failed to download the image-edit result (the signed URL may have expired)")
 
 
 def _call(image, model):
@@ -143,18 +143,18 @@ def _call(image, model):
                             json=body, timeout=timeout)
     elapsed = time.time() - started
     if response.status_code == 402:
-        raise RuntimeError("TokenHub 未开通后付费/无体验额度：去 "
-                           "https://console.cloud.tencent.com/tokenhub/inference 开启后重试")
+        raise RuntimeError("TokenHub pay-as-you-go is not enabled / no trial quota: go to "
+                           "https://console.cloud.tencent.com/tokenhub/inference to enable it, then retry")
     if response.status_code >= 400:
-        raise RuntimeError(f"图像编辑 HTTP {response.status_code}：{response.text[:200]}")
+        raise RuntimeError(f"Image edit HTTP {response.status_code}: {response.text[:200]}")
     data = response.json()
     if data.get("error"):
-        raise RuntimeError(f"图像编辑失败：{data['error']}")
+        raise RuntimeError(f"Image edit failed: {data['error']}")
 
     if protocol == "messages":
         image_url = ((data.get("choices") or [{}])[0].get("delta") or {}).get("image", {}).get("url")
         if not image_url:
-            raise RuntimeError(f"图像编辑未返回图片：{json.dumps(data, ensure_ascii=False)[:200]}")
+            raise RuntimeError(f"Image edit returned no image: {json.dumps(data, ensure_ascii=False)[:200]}")
         raw = _download(session, image_url, timeout)
     else:
         item = (data.get("data") or [{}])[0]
@@ -163,7 +163,7 @@ def _call(image, model):
         elif item.get("url"):
             raw = _download(session, item["url"], timeout)
         else:
-            raise RuntimeError(f"图像编辑未返回图片：{json.dumps(data, ensure_ascii=False)[:200]}")
+            raise RuntimeError(f"Image edit returned no image: {json.dumps(data, ensure_ascii=False)[:200]}")
 
     usage = (data.get("tokenhub_usage") or {}).get("total_tokens")
     return raw, {"model": model, "seconds": round(elapsed, 1), "tokens": usage,
@@ -209,9 +209,9 @@ def _review(alpha_image):
     stats = P.alpha_stats(alpha_image)
     fraction = stats["foreground_fraction"]
     if fraction <= 0.01:
-        raise RuntimeError(f"编辑结果几乎全透明（前景 {fraction:.1%}），模型没保住虫体")
+        raise RuntimeError(f"Edit result is almost fully transparent (foreground {fraction:.1%}); the model lost the insect")
     if fraction >= 0.92:
-        raise RuntimeError(f"编辑结果几乎全不透明（前景 {fraction:.1%}），绿幕提取失败")
+        raise RuntimeError(f"Edit result is almost fully opaque (foreground {fraction:.1%}); green-screen extraction failed")
     return stats
 
 
@@ -257,7 +257,7 @@ def run(work, prepared, size=1024):
         "path": str(transparent),
         "cutout": str(transparent),
         "quality": {**stats, "method": "generative_image_edit", "approved": True,
-                    "review_note": f"生成式图像编辑（{model}）+ 本地绿幕反解 alpha",
+                    "review_note": f"Generative image edit ({model}) + local green-screen alpha recovery",
                     "alpha_stats": str(stat_path),
                     "edit": {"provider": "tokenhub", "model": meta["model"],
                              "tokens": meta.get("tokens"), "seconds": meta.get("seconds"),

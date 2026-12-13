@@ -9,85 +9,85 @@ const MARKUP = `      <canvas class="forest-bg" id="cv-forest" aria-hidden="true
       </header>
 
       <section class="mfield m-encounter">
-        <h4>观察记录<i>/ Encounter</i></h4>
+<h4>Encounter<i>/ record</i></h4>
         <dl>
-          <div><dt>观察编号</dt><dd id="m-enc-id">—</dd></div>
-          <div><dt>观察日期</dt><dd id="m-enc-date">—</dd></div>
-          <div><dt>发现时间</dt><dd id="m-enc-time">—</dd></div>
-          <div><dt>观察地点</dt><dd id="m-enc-place">—</dd></div>
-          <div><dt>地理坐标</dt><dd id="m-enc-coords">—</dd></div>
-          <div><dt>观察方式</dt><dd id="m-enc-method">—</dd></div>
+<div><dt>Encounter ID</dt><dd id="m-enc-id">—</dd></div>
+<div><dt>Date</dt><dd id="m-enc-date">—</dd></div>
+<div><dt>Time</dt><dd id="m-enc-time">—</dd></div>
+<div><dt>Locality</dt><dd id="m-enc-place">—</dd></div>
+<div><dt>Coordinates</dt><dd id="m-enc-coords">—</dd></div>
+<div><dt>Method</dt><dd id="m-enc-method">—</dd></div>
         </dl>
       </section>
 
       <section class="mfield m-light">
-        <h4>灯诱条件<i>/ UV field</i></h4>
+<h4>UV field<i>/ light trap</i></h4>
         <dl>
-          <div><dt>灯诱光源</dt><dd id="m-light-source">—</dd></div>
-          <div><dt>峰值波长</dt><dd id="m-light-nm">—</dd></div>
-          <div><dt>光照强度</dt><dd id="m-light-lx">—</dd></div>
-          <div><dt>周边人工照明</dt><dd id="m-light-ambient">—</dd></div>
+<div><dt>Light source</dt><dd id="m-light-source">—</dd></div>
+<div><dt>Peak wavelength</dt><dd id="m-light-nm">—</dd></div>
+<div><dt>Illuminance</dt><dd id="m-light-lx">—</dd></div>
+<div><dt>Ambient light</dt><dd id="m-light-ambient">—</dd></div>
         </dl>
       </section>
 
       <section class="mfield m-atmos">
-        <h4>环境<i>/ Atmosphere</i></h4>
+<h4>Atmosphere<i>/ environment</i></h4>
         <dl>
-          <div><dt>气温</dt><dd id="m-at-temp">—</dd></div>
-          <div><dt>相对湿度</dt><dd id="m-at-rh">—</dd></div>
-          <div><dt>风速</dt><dd id="m-at-wind">—</dd></div>
-          <div><dt>降雨</dt><dd id="m-at-rain">—</dd></div>
-          <div><dt>云量</dt><dd id="m-at-cloud">—</dd></div>
-          <div><dt>月相</dt><dd id="m-at-moon">—</dd></div>
-          <div><dt>周边植被</dt><dd id="m-hab-veg">—</dd></div>
-          <div><dt>周边生境</dt><dd id="m-hab-type">—</dd></div>
+<div><dt>Temperature</dt><dd id="m-at-temp">—</dd></div>
+<div><dt>Humidity</dt><dd id="m-at-rh">—</dd></div>
+<div><dt>Wind</dt><dd id="m-at-wind">—</dd></div>
+<div><dt>Rainfall</dt><dd id="m-at-rain">—</dd></div>
+<div><dt>Cloud cover</dt><dd id="m-at-cloud">—</dd></div>
+<div><dt>Moon phase</dt><dd id="m-at-moon">—</dd></div>
+<div><dt>Surrounding vegetation</dt><dd id="m-hab-veg">—</dd></div>
+<div><dt>Surrounding habitat</dt><dd id="m-hab-type">—</dd></div>
         </dl>
       </section>
 
       <section class="mfield m-identity">
-        <h4>物种身份<i>/ Identity</i></h4>
+<h4>Identity<i>/ species</i></h4>
         <dl>
-          <div><dt>名称</dt><dd id="m-id-name">—</dd></div>
-          <div><dt>学名</dt><dd id="m-id-scientific">—</dd></div>
-          <div><dt>分类</dt><dd id="m-id-classification">—</dd></div>
-          <div><dt>识别特征</dt><dd id="m-id-features">—</dd></div>
+<div><dt>Name</dt><dd id="m-id-name">—</dd></div>
+<div><dt>Scientific name</dt><dd id="m-id-scientific">—</dd></div>
+<div><dt>Taxonomy</dt><dd id="m-id-classification">—</dd></div>
+<div><dt>Key features</dt><dd id="m-id-features">—</dd></div>
         </dl>
       </section>
 
       <section class="mfield m-ecology">
-        <h4>生态知识<i>/ Ecology</i></h4>
+<h4>Ecology<i>/ field note</i></h4>
         <dl>
-          <div><dt>活动时间</dt><dd id="m-eco-activity">—</dd></div>
-          <div><dt>食性</dt><dd id="m-eco-diet">—</dd></div>
-          <div><dt>生命周期</dt><dd id="m-eco-lifecycle">—</dd></div>
-          <div><dt>繁殖方式</dt><dd id="m-eco-reproduction">—</dd></div>
-          <div><dt>行为特征</dt><dd id="m-eco-behaviors">—</dd></div>
-          <div><dt>成虫寿命</dt><dd id="m-eco-lifespan">—</dd></div>
+<div><dt>Activity</dt><dd id="m-eco-activity">—</dd></div>
+<div><dt>Diet</dt><dd id="m-eco-diet">—</dd></div>
+<div><dt>Life cycle</dt><dd id="m-eco-lifecycle">—</dd></div>
+<div><dt>Reproduction</dt><dd id="m-eco-reproduction">—</dd></div>
+<div><dt>Behavior</dt><dd id="m-eco-behaviors">—</dd></div>
+<div><dt>Adult lifespan</dt><dd id="m-eco-lifespan">—</dd></div>
         </dl>
       </section>
 
       <section class="mfield m-morphology">
-        <h4>形态特征<i>/ Morphology</i></h4>
+<h4>Morphology<i>/ form</i></h4>
         <dl>
-          <div><dt>尺寸</dt><dd id="m-morph-size">—</dd></div>
-          <div><dt>颜色</dt><dd id="m-morph-colors">—</dd></div>
-          <div><dt>纹样</dt><dd id="m-morph-patterns">—</dd></div>
-          <div><dt>结构</dt><dd id="m-morph-structures">—</dd></div>
-          <div><dt>特殊特征</dt><dd id="m-morph-special">—</dd></div>
+<div><dt>Size</dt><dd id="m-morph-size">—</dd></div>
+<div><dt>Colors</dt><dd id="m-morph-colors">—</dd></div>
+<div><dt>Patterns</dt><dd id="m-morph-patterns">—</dd></div>
+<div><dt>Structure</dt><dd id="m-morph-structures">—</dd></div>
+<div><dt>Special features</dt><dd id="m-morph-special">—</dd></div>
         </dl>
       </section>
 
       <section class="mfield m-habitat">
-        <h4>生境与分布<i>/ Habitat</i></h4>
+<h4>Habitat<i>/ distribution</i></h4>
         <dl>
-          <div><dt>生境类型</dt><dd id="m-hab-habitat_types">—</dd></div>
-          <div><dt>季节分布</dt><dd id="m-hab-seasonality">—</dd></div>
-          <div><dt>环境关系</dt><dd id="m-hab-relation">—</dd></div>
+<div><dt>Habitat type</dt><dd id="m-hab-habitat_types">—</dd></div>
+<div><dt>Seasonality</dt><dd id="m-hab-seasonality">—</dd></div>
+<div><dt>Habitat relation</dt><dd id="m-hab-relation">—</dd></div>
         </dl>
       </section>
 
       <section class="mfield m-notes">
-        <h4>生态小知识<i>/ Notes</i></h4>
+<h4>Field note<i>/ Notes</i></h4>
         <p id="m-notes">—</p>
       </section>`;
 
@@ -100,7 +100,7 @@ export function fillModelScreen(screen, info, displayName) {
   const enc = rec.encounter || {};
 
   const nameEl = screen.querySelector('#m-name');
-  if (nameEl) nameEl.textContent = displayName || (rec.name_zh || (info && info.species)) || '待鉴定';
+  if (nameEl) nameEl.textContent = displayName || (rec.name_zh || (info && info.species)) || 'Unidentified';
 
   const num = (v) => (v === null || v === undefined ? null : String(v).trim());
   const plain = (v) => (num(v) === null || num(v) === '' ? '—' : num(v));
@@ -121,7 +121,7 @@ export function fillModelScreen(screen, info, displayName) {
     : (typeof v === 'number' && v > 0 ? `${v} cm` : ''));
   const span = cmText(rec.wingspan_cm);
   const body = cmText(rec.body_length_cm);
-  const sizeText = [span ? `翅展约 ${span}` : '', body ? `体长约 ${body}` : ''].filter(Boolean).join(' · ') || '—';
+  const sizeText = [span ? `Wingspan ~ ${span}` : '', body ? `Body length ~ ${body}` : ''].filter(Boolean).join(' · ') || '—';
 
   // 观察记录
   set('m-enc-id', plain(enc.encounter_id));

@@ -102,7 +102,7 @@ def photo_mask(path, size):
     alpha = np.asarray(Image.open(path).convert("RGBA"))[:, :, 3] > 32
     ys, xs = np.nonzero(alpha)
     if not len(ys):
-        raise ValueError(f"原图没有前景：{path}")
+        raise ValueError(f"Source frame has no foreground: {path}")
     sub = alpha[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
     im = Image.fromarray((sub * 255).astype(np.uint8))
     side = max(im.size)
@@ -344,7 +344,7 @@ def _enclosure_contact(scale, origin_xyz=(0.2, -0.42, 4.9)):
     t = (e2 * q).sum(1) * inv
     hit = ok & (u >= 0) & (u <= 1) & (v >= 0) & (v + u <= 1) & (t > 0)
     if not hit.any():
-        raise ValueError("射线没有命中灯箱")
+        raise ValueError("Ray did not hit the enclosure")
     idx = int(np.argmin(np.where(hit, t, np.inf)))
     point = origin + direction * t[idx]
     normal = np.cross(e1[idx], e2[idx])
@@ -504,7 +504,7 @@ def apply(glb, rotation, out=None):
     scene = doc.get("scenes", [{}])[doc.get("scene", 0)]
     roots = scene.get("nodes") or []
     if not roots:
-        raise ValueError("GLB 没有场景根节点，无法摆正")
+        raise ValueError("GLB has no scene root node; cannot orient")
     for i in roots:
         node = doc["nodes"][i]
         matrix = r4 @ node_matrix(node)
@@ -542,7 +542,7 @@ def check_dir(directory):
     """
     files = sorted(Path(directory).glob("*.glb"))
     if not files:
-        raise SystemExit(f"{directory} 里没有 .glb")
+        raise SystemExit(f"No .glb in {directory}")
     bad = geom_bad = 0
     for f in files:
         hint_file = f.with_suffix(".dorsal")
@@ -554,13 +554,13 @@ def check_dir(directory):
         bad += 0 if ok else 1
         if hint is None and not ok:
             geom_bad += 1
-        mark = "" if hint is None else f" hint={hint}" + ("(几何反对)" if d.get("hint_conflict") else "")
-        print(f"{'OK ' if ok else 'BAD'} {f.stem:12s} 背朝上={final[2]:+.2f} "
+        mark = "" if hint is None else f" hint={hint}" + ("(geometry disagrees)" if d.get("hint_conflict") else "")
+        print(f"{'OK ' if ok else 'BAD'} {f.stem:12s} dorsal-up={final[2]:+.2f} "
               f"src={d['source']}{mark} "
               f"align={d['+1']['align']:.2f}/{d['-1']['align']:.2f} "
               f"blocks={d['+1']['blocks']}/{d['-1']['blocks']} votes={d['votes']}")
-    print(f"—— {len(files) - bad}/{len(files)} 背面朝上"
-          + (f"（其中纯几何判错 {geom_bad} 只）" if geom_bad else ""))
+    print(f"— {len(files) - bad}/{len(files)} dorsal side up"
+          + (f"({geom_bad} misjudged by geometry alone)" if geom_bad else ""))
     return 1 if bad else 0
 
 
@@ -572,13 +572,13 @@ def main():
     p.add_argument("--out")
     p.add_argument("--size", type=int, default=200)
     p.add_argument("--check", metavar="DIR",
-                   help="回归：目录内已摆正的 GLB 逐只判背面是否被误翻，有误翻则退出码 1")
+                   help="regression: for each already-oriented GLB in the directory, check whether the dorsal side was flipped; exit code 1 on any flip")
     args = p.parse_args()
 
     if args.check:
         raise SystemExit(check_dir(args.check))
     if not args.glb:
-        p.error("需要 --glb 或 --check")
+        p.error("requires --glb or --check")
     info = analyze(args.glb, args.photo, args.size)
     if args.out:
         target = args.out

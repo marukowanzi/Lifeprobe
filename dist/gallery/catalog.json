@@ -4,15 +4,15 @@
   "items": [
     {
       "id": "20261205-203916-8bde05",
-      "name": "粉蝶灯蛾 · 001",
-      "owner": "未署名",
-      "species": "粉蝶灯蛾",
+      "name": "White-winged Tiger Moth · 001",
+      "owner": "Anonymous",
+      "species": "White-winged Tiger Moth",
       "latin": "Nyctemera adversata",
       "date": "2026-12-05",
       "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-203916-8bde05.glb?v=67452c6c86",
       "span": "4.2–5.1 cm",
       "len": "2.8 cm",
-      "mass": "未称量",
+      "mass": "Not weighed",
       "joints": 0,
       "animation": {
         "preset": "idle",
@@ -35,27 +35,27 @@
         "abdomen": {
           "breath_hz": 0.25
         },
-        "notes": "参数由分类/形态/行为规则推导，可在发布前覆盖",
+        "notes": "Parameters derived from taxonomy / morphology / behaviour rules; overridable before publishing",
         "scope": "full"
       },
       "record": {
-        "name_zh": "粉蝶灯蛾",
+        "name_zh": "White-winged Tiger Moth",
         "scientific": "Nyctemera adversata",
         "classification": [
-          "动物界",
-          "节肢动物门",
-          "昆虫纲",
-          "鳞翅目",
-          "裳蛾科",
-          "粉蝶灯蛾属"
+          "Animalia",
+          "Arthropoda",
+          "Insecta",
+          "Lepidoptera",
+          "Erebidae",
+          "Nyctemera"
         ],
         "confidence": 0.85,
         "needs_review": false,
         "features": [
-          "前翅具白色斑块",
-          "翅面呈灰绿底色",
-          "胸部具黑点列",
-          "触角丝状"
+          "White patches on the forewings",
+          "Grey-green ground colour on the wings",
+          "Row of black dots on the thorax",
+          "Filiform antennae"
         ],
         "wingspan_cm": [
           4.2,
@@ -66,66 +66,66 @@
           2.3
         ],
         "colors": [
-          "灰绿色",
-          "乳白色",
-          "黑色斑点"
+          "Grey-green",
+          "Cream",
+          "Black spots"
         ],
         "patterns": [
-          "前翅具不规则白色斑块",
-          "后翅边缘具细黑点",
-          "胸部背板具纵向黑点列"
+          "Irregular white patches on the forewings",
+          "Fine black dots along the hindwing margin",
+          "Longitudinal row of black dots on the thoracic dorsum"
         ],
         "structures": [
-          "前翅",
-          "后翅",
-          "头部",
-          "胸部",
-          "腹部",
-          "丝状触角",
-          "三对足"
+          "Forewings",
+          "Hindwings",
+          "Head",
+          "Thorax",
+          "Abdomen",
+          "Filiform antennae",
+          "Three pairs of legs"
         ],
-        "special_features": "待核实",
-        "activity": "成虫夜间活动，具趋光性",
-        "diet": "成虫不取食；幼虫取食夹竹桃科植物",
+        "special_features": "To be verified",
+        "activity": "Adults are nocturnal and attracted to light",
+        "diet": "Adults do not feed; larvae feed on Apocynaceae",
         "lifecycle": [
-          "卵",
-          "幼虫",
-          "蛹",
-          "成虫"
+          "Egg",
+          "Larva",
+          "Pupa",
+          "Adult"
         ],
-        "reproduction": "有性繁殖，雌蛾产卵于寄主植物叶背",
+        "reproduction": "Sexual; females lay eggs on the underside of host leaves",
         "behaviors": [
-          "趋光行为",
-          "静止时翅平展"
+          "Attracted to light",
+          "Wings held flat at rest"
         ],
-        "lifespan": "约5–10天",
+        "lifespan": "About 5–10 days",
         "habitat_types": [
-          "城市绿地",
-          "公园林缘",
-          "灌木丛"
+          "Urban green space",
+          "Park forest edge",
+          "Shrubland"
         ],
-        "seasonality": "全年可见，温暖季节更活跃",
-        "habitat_relation": "幼虫专食夹竹桃科植物；成虫趋光，常在灯下聚集",
-        "notes": "粉蝶灯蛾翅面斑纹似粉蝶，但属蛾类，夜间活动。幼虫有毒，取食夹竹桃等含强心苷植物。",
+        "seasonality": "Seen year-round, more active in warm seasons",
+        "habitat_relation": "Larvae feed exclusively on Apocynaceae; adults are attracted to light and gather under lamps",
+        "notes": "The white-winged tiger moth resembles a pierid butterfly but is a moth and flies at night. Its larvae are toxic and feed on cardiac-glycoside plants such as oleander.",
         "encounter": {
           "encounter_id": "ENCOUNTER-015",
           "date": "2026.12.05",
           "time": "20:39:14",
-          "place": "杭州超山风景区",
+          "place": "Chaoshan Scenic Area, Hangzhou",
           "coords": "30.42°N, 120.20°E",
-          "method": "夜间灯诱观察",
+          "method": "night survey, light trap",
           "light_source": "UV LED",
           "wavelength_nm": 365,
           "illuminance_lx": 120,
-          "ambient_light": "道路灯、建筑照明",
+          "ambient_light": "street lamps, building lighting",
           "temperature_c": 13,
           "humidity_rh": 78,
           "wind_ms": 1.8,
           "rain_mm": 0,
-          "cloud": "多云",
-          "moon_phase": "盈凸月",
-          "vegetation": "常绿乔木、灌木",
-          "habitat": "城市公园林缘"
+          "cloud": "cloudy",
+          "moon_phase": "waxing gibbous",
+          "vegetation": "evergreen trees, shrubs",
+          "habitat": "urban park forest edge"
         }
       },
       "display_layout": {
@@ -179,15 +179,15 @@
     },
     {
       "id": "20261205-202357-cf8048",
-      "name": "钩蛾 · 001",
-      "owner": "未署名",
-      "species": "钩蛾",
+      "name": "Hook-tip Moth · 001",
+      "owner": "Anonymous",
+      "species": "Hook-tip Moth",
       "latin": "—",
       "date": "2026-12-05",
       "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-202357-cf8048.glb?v=fa56f58864",
       "span": "3.2–4.1 cm",
       "len": "2.2 cm",
-      "mass": "未称量",
+      "mass": "Not weighed",
       "joints": 0,
       "animation": {
         "preset": "idle",
@@ -210,25 +210,25 @@
         "abdomen": {
           "breath_hz": 0.25
         },
-        "notes": "参数由分类/形态/行为规则推导，可在发布前覆盖",
+        "notes": "Parameters derived from taxonomy / morphology / behaviour rules; overridable before publishing",
         "scope": "full"
       },
       "record": {
-        "name_zh": "钩蛾",
+        "name_zh": "Hook-tip Moth",
         "scientific": null,
         "classification": [
-          "动物界",
-          "节肢动物门",
-          "昆虫纲",
-          "鳞翅目",
-          "钩蛾科"
+          "Animalia",
+          "Arthropoda",
+          "Insecta",
+          "Lepidoptera",
+          "Drepanidae"
         ],
         "confidence": 0.75,
         "needs_review": true,
         "features": [
-          "黄色翅膀",
-          "翅缘呈钩状",
-          "翅面有不规则斑点"
+          "Yellow wings",
+          "Hooked wing apex",
+          "Irregular spots on the wing surface"
         ],
         "wingspan_cm": [
           3.2,
@@ -239,64 +239,64 @@
           2.0
         ],
         "colors": [
-          "黄色",
-          "浅褐色"
+          "Yellow",
+          "Light brown"
         ],
         "patterns": [
-          "翅面散布深色斑点",
-          "翅缘钩状突起"
+          "Dark spots scattered over the wing surface",
+          "Hooked projection at the wing apex"
         ],
         "structures": [
-          "前翅",
-          "后翅",
-          "头部",
-          "胸部",
-          "腹部",
-          "丝状触角",
-          "三对足"
+          "Forewings",
+          "Hindwings",
+          "Head",
+          "Thorax",
+          "Abdomen",
+          "Filiform antennae",
+          "Three pairs of legs"
         ],
-        "special_features": "待核实",
-        "activity": "成虫多在夜间活动",
-        "diet": "成虫可能不取食或吸食花蜜；幼虫取食植物叶片",
+        "special_features": "To be verified",
+        "activity": "Adults are mostly nocturnal",
+        "diet": "Adults may not feed or may take nectar; larvae feed on leaves",
         "lifecycle": [
-          "卵",
-          "幼虫",
-          "蛹",
-          "成虫"
+          "Egg",
+          "Larva",
+          "Pupa",
+          "Adult"
         ],
-        "reproduction": "有性繁殖，雌蛾释放信息素吸引雄蛾",
+        "reproduction": "Sexual; females release pheromones to attract males",
         "behaviors": [
-          "趋光行为",
-          "静止时翅平展"
+          "Attracted to light",
+          "Wings held flat at rest"
         ],
-        "lifespan": "通常数天至一周",
+        "lifespan": "Usually a few days to a week",
         "habitat_types": [
-          "林地",
-          "公园",
-          "灌木丛"
+          "Woodland",
+          "Park",
+          "Shrubland"
         ],
-        "seasonality": "待核实",
-        "habitat_relation": "幼虫取食多种阔叶植物；成虫趋光",
-        "notes": "钩蛾科昆虫翅形独特，前翅末端常呈钩状，本种体色偏黄，斑点分布不规则，符合钩蛾科特征。",
+        "seasonality": "To be verified",
+        "habitat_relation": "Larvae feed on various broadleaf plants; adults are attracted to light",
+        "notes": "Hook-tip moths have distinctive wings with a hooked forewing apex. This specimen is yellowish with irregularly scattered spots, consistent with Drepanidae.",
         "encounter": {
           "encounter_id": "ENCOUNTER-014",
           "date": "2026.12.05",
           "time": "20:23:53",
-          "place": "杭州超山风景区",
+          "place": "Chaoshan Scenic Area, Hangzhou",
           "coords": "30.42°N, 120.20°E",
-          "method": "夜间灯诱观察",
+          "method": "night survey, light trap",
           "light_source": "UV LED",
           "wavelength_nm": 365,
           "illuminance_lx": 120,
-          "ambient_light": "道路灯、建筑照明",
+          "ambient_light": "street lamps, building lighting",
           "temperature_c": 13,
           "humidity_rh": 78,
           "wind_ms": 1.8,
           "rain_mm": 0,
-          "cloud": "多云",
-          "moon_phase": "盈凸月",
-          "vegetation": "常绿乔木、灌木",
-          "habitat": "城市公园林缘"
+          "cloud": "cloudy",
+          "moon_phase": "waxing gibbous",
+          "vegetation": "evergreen trees, shrubs",
+          "habitat": "urban park forest edge"
         }
       },
       "display_layout": {
@@ -350,15 +350,15 @@
     },
     {
       "id": "20261205-192806-6a3274",
-      "name": "枯叶尺蛾 · 001",
-      "owner": "未署名",
-      "species": "枯叶尺蛾",
+      "name": "Dead-leaf Geometer · 001",
+      "owner": "Anonymous",
+      "species": "Dead-leaf Geometer",
       "latin": "Euchlaena amoenaria",
       "date": "2026-12-05",
       "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-192806-6a3274.glb?v=baebd98092",
       "span": "3.2–4.1 cm",
       "len": "2.9 cm",
-      "mass": "未称量",
+      "mass": "Not weighed",
       "joints": 0,
       "animation": {
         "preset": "idle",
@@ -381,26 +381,26 @@
         "abdomen": {
           "breath_hz": 0.25
         },
-        "notes": "参数由分类/形态/行为规则推导，可在发布前覆盖",
+        "notes": "Parameters derived from taxonomy / morphology / behaviour rules; overridable before publishing",
         "scope": "full"
       },
       "record": {
-        "name_zh": "枯叶尺蛾",
+        "name_zh": "Dead-leaf Geometer",
         "scientific": "Euchlaena amoenaria",
         "classification": [
-          "动物界",
-          "节肢动物门",
-          "昆虫纲",
-          "鳞翅目",
-          "尺蛾科",
-          "Euchlaena属"
+          "Animalia",
+          "Arthropoda",
+          "Insecta",
+          "Lepidoptera",
+          "Geometridae",
+          "Euchlaena (genus)"
         ],
         "confidence": 0.85,
         "needs_review": false,
         "features": [
-          "翅膀呈枯叶状",
-          "边缘不规则缺刻",
-          "体色灰褐带斑驳纹理"
+          "Dead-leaf-like wings",
+          "Irregularly notched margins",
+          "Grey-brown body with mottled texture"
         ],
         "wingspan_cm": [
           3.2,
@@ -411,64 +411,64 @@
           2.0
         ],
         "colors": [
-          "灰褐色",
-          "浅棕黄"
+          "Grey-brown",
+          "Pale tawny"
         ],
         "patterns": [
-          "叶脉状纹路",
-          "边缘破损模拟枯叶"
+          "Vein-like markings",
+          "Torn margins mimic a dead leaf"
         ],
         "structures": [
-          "前翅",
-          "后翅",
-          "头部",
-          "胸部",
-          "腹部",
-          "丝状触角",
-          "三对足"
+          "Forewings",
+          "Hindwings",
+          "Head",
+          "Thorax",
+          "Abdomen",
+          "Filiform antennae",
+          "Three pairs of legs"
         ],
-        "special_features": "待核实",
-        "activity": "成虫夜间活动",
-        "diet": "成虫不取食；幼虫取食多种阔叶树叶片",
+        "special_features": "To be verified",
+        "activity": "Adults are nocturnal",
+        "diet": "Adults do not feed; larvae feed on many broadleaf trees",
         "lifecycle": [
-          "卵",
-          "幼虫",
-          "蛹",
-          "成虫"
+          "Egg",
+          "Larva",
+          "Pupa",
+          "Adult"
         ],
-        "reproduction": "有性繁殖，雌蛾产卵于寄主植物叶背",
+        "reproduction": "Sexual; females lay eggs on the underside of host leaves",
         "behaviors": [
-          "静止时拟态枯叶",
-          "趋光行为"
+          "Mimics a dead leaf at rest",
+          "Attracted to light"
         ],
-        "lifespan": "约5–10天",
+        "lifespan": "About 5–10 days",
         "habitat_types": [
-          "落叶林",
-          "公园林缘",
-          "灌木丛"
+          "Deciduous forest",
+          "Park forest edge",
+          "Shrubland"
         ],
-        "seasonality": "北方一年一代，南方可能两代",
-        "habitat_relation": "幼虫取食栎、枫、桦等阔叶树；成虫趋光，常于灯下发现",
-        "notes": "本种以拟态枯叶著称，静止时极难被发现。翅形与颜色高度模拟凋落叶片，是自然选择下伪装适应的典型。",
+        "seasonality": "One generation per year in the north, possibly two in the south",
+        "habitat_relation": "Larvae feed on oak, maple, birch and other broadleaves; adults are attracted to light and often found at lamps",
+        "notes": "This species is famed for dead-leaf mimicry and is extremely hard to spot at rest. Wing shape and colour closely imitate fallen leaves, a classic case of camouflage by natural selection.",
         "encounter": {
           "encounter_id": "ENCOUNTER-013",
           "date": "2026.12.05",
           "time": "19:28:03",
-          "place": "杭州超山风景区",
+          "place": "Chaoshan Scenic Area, Hangzhou",
           "coords": "30.42°N, 120.20°E",
-          "method": "夜间灯诱观察",
+          "method": "night survey, light trap",
           "light_source": "UV LED",
           "wavelength_nm": 365,
           "illuminance_lx": 120,
-          "ambient_light": "道路灯、建筑照明",
+          "ambient_light": "street lamps, building lighting",
           "temperature_c": 13,
           "humidity_rh": 78,
           "wind_ms": 1.8,
           "rain_mm": 0,
-          "cloud": "多云",
-          "moon_phase": "盈凸月",
-          "vegetation": "常绿乔木、灌木",
-          "habitat": "城市公园林缘"
+          "cloud": "cloudy",
+          "moon_phase": "waxing gibbous",
+          "vegetation": "evergreen trees, shrubs",
+          "habitat": "urban park forest edge"
         }
       },
       "display_layout": {
@@ -522,15 +522,15 @@
     },
     {
       "id": "20261205-191004-edd68a",
-      "name": "枯叶蛾 · 001",
-      "owner": "未署名",
-      "species": "枯叶蛾",
+      "name": "Lappet Moth · 001",
+      "owner": "Anonymous",
+      "species": "Lappet Moth",
       "latin": "—",
       "date": "2026-12-05",
       "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-191004-edd68a.glb?v=e2be6abc34",
       "span": "8–10 cm",
       "len": "7.3 cm",
-      "mass": "未称量",
+      "mass": "Not weighed",
       "joints": 0,
       "animation": {
         "preset": "idle",
@@ -553,26 +553,26 @@
         "abdomen": {
           "breath_hz": 0.25
         },
-        "notes": "参数由分类/形态/行为规则推导，可在发布前覆盖",
+        "notes": "Parameters derived from taxonomy / morphology / behaviour rules; overridable before publishing",
         "scope": "full"
       },
       "record": {
-        "name_zh": "枯叶蛾",
+        "name_zh": "Lappet Moth",
         "scientific": null,
         "classification": [
-          "动物界",
-          "节肢动物门",
-          "昆虫纲",
-          "鳞翅目",
-          "枯叶蛾科"
+          "Animalia",
+          "Arthropoda",
+          "Insecta",
+          "Lepidoptera",
+          "Lasiocampidae"
         ],
         "confidence": 0.65,
         "needs_review": true,
         "features": [
-          "翅膀呈枯叶状",
-          "深褐色底色",
-          "边缘不规则锯齿状",
-          "前翅中部有深色斜带"
+          "Dead-leaf-like wings",
+          "Dark brown ground colour",
+          "Irregularly serrate margins",
+          "Dark oblique band across the mid-forewing"
         ],
         "wingspan_cm": [
           8.0,
@@ -583,66 +583,66 @@
           4.2
         ],
         "colors": [
-          "深褐色",
-          "灰褐色",
-          "局部蓝紫色反光"
+          "Dark brown",
+          "Grey-brown",
+          "Localised blue-purple reflection"
         ],
         "patterns": [
-          "枯叶纹理",
-          "翅缘锯齿",
-          "前翅斜向深色带"
+          "Dead-leaf texture",
+          "Serrate wing margins",
+          "Oblique dark band on the forewing"
         ],
         "structures": [
-          "前翅",
-          "后翅",
-          "头部",
-          "胸部",
-          "腹部",
-          "丝状触角",
-          "三对足"
+          "Forewings",
+          "Hindwings",
+          "Head",
+          "Thorax",
+          "Abdomen",
+          "Filiform antennae",
+          "Three pairs of legs"
         ],
-        "special_features": "待核实",
-        "activity": "成虫夜间活动",
-        "diet": "成虫不取食；幼虫取食多种阔叶树叶片",
+        "special_features": "To be verified",
+        "activity": "Adults are nocturnal",
+        "diet": "Adults do not feed; larvae feed on many broadleaf trees",
         "lifecycle": [
-          "卵",
-          "幼虫",
-          "蛹",
-          "成虫"
+          "Egg",
+          "Larva",
+          "Pupa",
+          "Adult"
         ],
-        "reproduction": "有性繁殖，雌蛾释放信息素吸引雄蛾",
+        "reproduction": "Sexual; females release pheromones to attract males",
         "behaviors": [
-          "趋光行为",
-          "静止时拟态枯叶"
+          "Attracted to light",
+          "Mimics a dead leaf at rest"
         ],
-        "lifespan": "通常数日至一周",
+        "lifespan": "Usually several days to a week",
         "habitat_types": [
-          "落叶阔叶林",
-          "城市公园林缘",
-          "灌木丛"
+          "Deciduous broadleaf forest",
+          "urban park forest edge",
+          "Shrubland"
         ],
-        "seasonality": "北方一年一代，南方可能两代",
-        "habitat_relation": "幼虫取食多种树木；成虫趋光；蛹在落叶层或树皮缝隙中越冬",
-        "notes": "本种翅形与颜色高度拟态枯叶，静止时极难被发现。前翅中部蓝紫色反光区域为拍摄反光，非真实色素。",
+        "seasonality": "One generation per year in the north, possibly two in the south",
+        "habitat_relation": "Larvae feed on various trees; adults are attracted to light; pupae overwinter in leaf litter or bark crevices",
+        "notes": "Wing shape and colour closely mimic a dead leaf, making this species very hard to spot at rest. The blue-purple sheen in the middle of the forewings is a photographic reflection, not real pigment.",
         "encounter": {
           "encounter_id": "ENCOUNTER-012",
           "date": "2026.12.05",
           "time": "19:09:57",
-          "place": "杭州超山风景区",
+          "place": "Chaoshan Scenic Area, Hangzhou",
           "coords": "30.42°N, 120.20°E",
-          "method": "夜间灯诱观察",
+          "method": "night survey, light trap",
           "light_source": "UV LED",
           "wavelength_nm": 365,
           "illuminance_lx": 120,
-          "ambient_light": "道路灯、建筑照明",
+          "ambient_light": "street lamps, building lighting",
           "temperature_c": 13,
           "humidity_rh": 78,
           "wind_ms": 1.8,
           "rain_mm": 0,
-          "cloud": "多云",
-          "moon_phase": "盈凸月",
-          "vegetation": "常绿乔木、灌木",
-          "habitat": "城市公园林缘"
+          "cloud": "cloudy",
+          "moon_phase": "waxing gibbous",
+          "vegetation": "evergreen trees, shrubs",
+          "habitat": "urban park forest edge"
         }
       },
       "display_layout": {
@@ -697,15 +697,15 @@
     },
     {
       "id": "20261205-184940-760d5f",
-      "name": "夜蛾科未定种 · 001",
-      "owner": "未署名",
-      "species": "夜蛾科未定种",
+      "name": "Unidentified Owlet Moth · 001",
+      "owner": "Anonymous",
+      "species": "Unidentified Owlet Moth",
       "latin": "—",
       "date": "2026-12-05",
       "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-184940-760d5f.glb?v=6dce2b004f",
       "span": "5.2–6.8 cm",
       "len": "3.9 cm",
-      "mass": "未称量",
+      "mass": "Not weighed",
       "joints": 0,
       "animation": {
         "preset": "idle",
@@ -728,26 +728,26 @@
         "abdomen": {
           "breath_hz": 0.25
         },
-        "notes": "参数由分类/形态/行为规则推导，可在发布前覆盖",
+        "notes": "Parameters derived from taxonomy / morphology / behaviour rules; overridable before publishing",
         "scope": "full"
       },
       "record": {
-        "name_zh": "夜蛾科未定种",
+        "name_zh": "Unidentified Owlet Moth",
         "scientific": null,
         "classification": [
-          "动物界",
-          "节肢动物门",
-          "昆虫纲",
-          "鳞翅目",
-          "夜蛾科"
+          "Animalia",
+          "Arthropoda",
+          "Insecta",
+          "Lepidoptera",
+          "Noctuidae"
         ],
         "confidence": 0.65,
         "needs_review": true,
         "features": [
-          "棕褐色前翅",
-          "后翅基部橙黑相间斑纹",
-          "细长触角",
-          "静止时翅呈三角形覆盖背部"
+          "Brown forewings",
+          "Orange-and-black pattern at the hindwing base",
+          "Slender antennae",
+          "Wings folded in a triangle over the back at rest"
         ],
         "wingspan_cm": [
           5.2,
@@ -758,67 +758,67 @@
           2.8
         ],
         "colors": [
-          "棕褐色",
-          "橙色",
-          "黑色",
-          "灰白色"
+          "Brown",
+          "Orange",
+          "Black",
+          "Grey-white"
         ],
         "patterns": [
-          "后翅基部具橙黑相间斑块",
-          "前翅散布细小斑点",
-          "翅缘略呈锯齿状"
+          "Orange-and-black patch at the hindwing base",
+          "Tiny spots scattered over the forewings",
+          "Slightly serrate wing margins"
         ],
         "structures": [
-          "前翅",
-          "后翅",
-          "头部",
-          "胸部",
-          "腹部",
-          "丝状触角",
-          "三对足"
+          "Forewings",
+          "Hindwings",
+          "Head",
+          "Thorax",
+          "Abdomen",
+          "Filiform antennae",
+          "Three pairs of legs"
         ],
-        "special_features": "待核实",
-        "activity": "成虫夜间活动",
-        "diet": "成虫可能吸食花蜜或不取食；幼虫取食植物叶片",
+        "special_features": "To be verified",
+        "activity": "Adults are nocturnal",
+        "diet": "Adults may take nectar or not feed at all; larvae feed on leaves",
         "lifecycle": [
-          "卵",
-          "幼虫",
-          "蛹",
-          "成虫"
+          "Egg",
+          "Larva",
+          "Pupa",
+          "Adult"
         ],
-        "reproduction": "有性繁殖，雌蛾释放信息素吸引雄蛾",
+        "reproduction": "Sexual; females release pheromones to attract males",
         "behaviors": [
-          "趋光行为",
-          "夜间静止栖息"
+          "Attracted to light",
+          "Rests motionless at night"
         ],
-        "lifespan": "通常数日至一周",
+        "lifespan": "Usually several days to a week",
         "habitat_types": [
-          "林缘",
-          "公园绿地",
-          "灌木丛"
+          "Forest edge",
+          "Park green space",
+          "Shrubland"
         ],
-        "seasonality": "待核实",
-        "habitat_relation": "幼虫可能为植食性；成虫趋光，常见于人工光源附近",
-        "notes": "本种因缺乏清晰翅脉与生殖器特征，暂定为夜蛾科未定种。后翅橙黑斑纹具警戒或拟态功能，需进一步比对图鉴确认。",
+        "seasonality": "To be verified",
+        "habitat_relation": "Larvae are probably herbivorous; adults are attracted to light and common near artificial sources",
+        "notes": "Lacking clear wing venation and genital characters, this is provisionally an unidentified owlet moth. The orange-and-black hindwing pattern may be aposematic or mimetic; confirmation needs comparison with reference plates.",
         "encounter": {
           "encounter_id": "ENCOUNTER-010",
           "date": "2026.12.05",
           "time": "18:49:38",
-          "place": "杭州超山风景区",
+          "place": "Chaoshan Scenic Area, Hangzhou",
           "coords": "30.42°N, 120.20°E",
-          "method": "夜间灯诱观察",
+          "method": "night survey, light trap",
           "light_source": "UV LED",
           "wavelength_nm": 365,
           "illuminance_lx": 120,
-          "ambient_light": "道路灯、建筑照明",
+          "ambient_light": "street lamps, building lighting",
           "temperature_c": 13,
           "humidity_rh": 78,
           "wind_ms": 1.8,
           "rain_mm": 0,
-          "cloud": "多云",
-          "moon_phase": "盈凸月",
-          "vegetation": "常绿乔木、灌木",
-          "habitat": "城市公园林缘"
+          "cloud": "cloudy",
+          "moon_phase": "waxing gibbous",
+          "vegetation": "evergreen trees, shrubs",
+          "habitat": "urban park forest edge"
         }
       },
       "display_layout": {
@@ -872,15 +872,15 @@
     },
     {
       "id": "20261205-182404-6e82a8",
-      "name": "粪金龟 · 001",
-      "owner": "未署名",
-      "species": "粪金龟",
+      "name": "Dor Beetle · 001",
+      "owner": "Anonymous",
+      "species": "Dor Beetle",
       "latin": "Geotrupes stercorarius",
       "date": "2026-12-05",
       "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-182404-6e82a8.glb?v=5b38627cb0",
       "span": "1.8–2.5 cm",
       "len": "1.8–2.5 cm",
-      "mass": "未称量",
+      "mass": "Not weighed",
       "joints": 0,
       "animation": {
         "preset": "idle",
@@ -903,26 +903,26 @@
         "abdomen": {
           "breath_hz": 0.25
         },
-        "notes": "参数由分类/形态/行为规则推导，可在发布前覆盖",
+        "notes": "Parameters derived from taxonomy / morphology / behaviour rules; overridable before publishing",
         "scope": "full"
       },
       "record": {
-        "name_zh": "粪金龟",
+        "name_zh": "Dor Beetle",
         "scientific": "Geotrupes stercorarius",
         "classification": [
-          "动物界",
-          "节肢动物门",
-          "昆虫纲",
-          "鞘翅目",
-          "金龟子科",
-          "粪金龟属"
+          "Animalia",
+          "Arthropoda",
+          "Insecta",
+          "Coleoptera",
+          "Scarabaeidae",
+          "Geotrupes"
         ],
         "confidence": 0.85,
         "needs_review": false,
         "features": [
-          "黑色鞘翅",
-          "体表具细密刻点",
-          "前足胫节具齿状突起"
+          "Black elytra",
+          "Finely punctate surface",
+          "Toothed projections on the foretibia"
         ],
         "wingspan_cm": [],
         "body_length_cm": [
@@ -930,64 +930,64 @@
           2.5
         ],
         "colors": [
-          "黑色",
-          "深蓝金属光泽"
+          "Black",
+          "Deep blue metallic sheen"
         ],
         "patterns": [
-          "鞘翅具纵向刻线"
+          "Longitudinal striae on the elytra"
         ],
         "structures": [
-          "鞘翅",
-          "头部",
-          "胸部",
-          "腹部",
-          "触角",
-          "三对足"
+          "Elytra",
+          "Head",
+          "Thorax",
+          "Abdomen",
+          "Antennae",
+          "Three pairs of legs"
         ],
-        "special_features": "雄性前足胫节齿更发达",
-        "activity": "成虫夜间活动，具趋光性",
-        "diet": "成虫取食腐殖质或粪便；幼虫以腐殖土或粪便为食",
+        "special_features": "Foretibial teeth more developed in males",
+        "activity": "Adults are nocturnal and attracted to light",
+        "diet": "Adults feed on humus or dung; larvae feed on humus-rich soil or dung",
         "lifecycle": [
-          "卵",
-          "幼虫",
-          "蛹",
-          "成虫"
+          "Egg",
+          "Larva",
+          "Pupa",
+          "Adult"
         ],
-        "reproduction": "雌虫在腐殖土中产卵，幼虫发育期较长",
+        "reproduction": "Females lay eggs in humus-rich soil; larval development is long",
         "behaviors": [
-          "掘土行为",
-          "趋光行为",
-          "夜间活动"
+          "Digging behaviour",
+          "Attracted to light",
+          "Nocturnal"
         ],
-        "lifespan": "数周至数月",
+        "lifespan": "Weeks to months",
         "habitat_types": [
-          "草地",
-          "林缘",
-          "牧场",
-          "城市公园"
+          "Grassland",
+          "Forest edge",
+          "Pasture",
+          "Urban park"
         ],
-        "seasonality": "温带地区一年一代，成虫多在春夏季出现",
-        "habitat_relation": "幼虫分解有机质；成虫具趋光性，常被灯光吸引",
-        "notes": "本种为常见粪食性甲虫，对土壤有机质循环有重要作用。前足特化适合挖掘，常在夜间被灯光吸引。",
+        "seasonality": "One generation per year in temperate regions; adults appear mostly in spring and summer",
+        "habitat_relation": "Larvae break down organic matter; adults are attracted to light",
+        "notes": "A common dung beetle that plays an important role in soil organic-matter cycling. Its forelegs are specialised for digging, and it is often drawn to lights at night.",
         "encounter": {
           "encounter_id": "ENCOUNTER-014",
           "date": "2026.12.05",
           "time": "18:24:03",
-          "place": "杭州超山风景区",
+          "place": "Chaoshan Scenic Area, Hangzhou",
           "coords": "30.42°N, 120.20°E",
-          "method": "夜间灯诱观察",
+          "method": "night survey, light trap",
           "light_source": "UV LED",
           "wavelength_nm": 365,
           "illuminance_lx": 120,
-          "ambient_light": "道路灯、建筑照明",
+          "ambient_light": "street lamps, building lighting",
           "temperature_c": 13,
           "humidity_rh": 78,
           "wind_ms": 1.8,
           "rain_mm": 0,
-          "cloud": "多云",
-          "moon_phase": "盈凸月",
-          "vegetation": "常绿乔木、灌木",
-          "habitat": "城市公园林缘"
+          "cloud": "cloudy",
+          "moon_phase": "waxing gibbous",
+          "vegetation": "evergreen trees, shrubs",
+          "habitat": "urban park forest edge"
         }
       },
       "display_layout": {
@@ -1151,15 +1151,15 @@
     },
     {
       "id": "20261205-175803-42456c",
-      "name": "叶甲科昆虫 · 001",
-      "owner": "未署名",
-      "species": "叶甲科昆虫",
+      "name": "Unidentified Leaf Beetle · 001",
+      "owner": "Anonymous",
+      "species": "Unidentified Leaf Beetle",
       "latin": "—",
       "date": "2026-12-05",
       "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-175803-42456c.glb?v=2aac912ce0",
       "span": "0.8–1.2 cm",
       "len": "0.8–1.2 cm",
-      "mass": "未称量",
+      "mass": "Not weighed",
       "joints": 0,
       "animation": {
         "preset": "idle",
@@ -1182,25 +1182,25 @@
         "abdomen": {
           "breath_hz": 0.25
         },
-        "notes": "参数由分类/形态/行为规则推导，可在发布前覆盖",
+        "notes": "Parameters derived from taxonomy / morphology / behaviour rules; overridable before publishing",
         "scope": "full"
       },
       "record": {
-        "name_zh": "叶甲科昆虫",
+        "name_zh": "Unidentified Leaf Beetle",
         "scientific": null,
         "classification": [
-          "动物界",
-          "节肢动物门",
-          "昆虫纲",
-          "鞘翅目",
-          "叶甲科"
+          "Animalia",
+          "Arthropoda",
+          "Insecta",
+          "Coleoptera",
+          "Chrysomelidae"
         ],
         "confidence": 0.75,
         "needs_review": true,
         "features": [
-          "椭圆形体躯",
-          "黄褐色鞘翅具细密刻点",
-          "黑色触角与足"
+          "Oval body",
+          "Tawny elytra with fine punctures",
+          "Black antennae and legs"
         ],
         "wingspan_cm": [],
         "body_length_cm": [
@@ -1208,62 +1208,62 @@
           1.2
         ],
         "colors": [
-          "黄褐色",
-          "黑色"
+          "Tawny",
+          "Black"
         ],
         "patterns": [
-          "鞘翅具细密纵向刻点纹路"
+          "Fine longitudinal punctures on the elytra"
         ],
         "structures": [
-          "鞘翅",
-          "头部",
-          "胸部",
-          "腹部",
-          "丝状触角",
-          "三对足"
+          "Elytra",
+          "Head",
+          "Thorax",
+          "Abdomen",
+          "Filiform antennae",
+          "Three pairs of legs"
         ],
-        "special_features": "待核实",
-        "activity": "成虫多在白天活动",
-        "diet": "植食性，取食植物叶片",
+        "special_features": "To be verified",
+        "activity": "Adults are mostly diurnal",
+        "diet": "Herbivorous; feeds on leaves",
         "lifecycle": [
-          "卵",
-          "幼虫",
-          "蛹",
-          "成虫"
+          "Egg",
+          "Larva",
+          "Pupa",
+          "Adult"
         ],
-        "reproduction": "有性繁殖，雌虫产卵于寄主植物附近",
+        "reproduction": "Sexual; females lay eggs near the host plant",
         "behaviors": [
-          "爬行缓慢",
-          "具趋光性"
+          "Slow crawler",
+          "Attracted to light"
         ],
-        "lifespan": "数周",
+        "lifespan": "A few weeks",
         "habitat_types": [
-          "林地",
-          "灌木丛",
-          "城市公园植被区"
+          "Woodland",
+          "Shrubland",
+          "Urban park vegetation"
         ],
-        "seasonality": "春夏季活跃，部分种类可多代",
-        "habitat_relation": "幼虫与成虫均取食植物，部分种类为农业害虫",
-        "notes": "本种为典型叶甲科形态，鞘翅覆盖腹部，无外露膜翅。具体属种需进一步比对标本细节。",
+        "seasonality": "Active in spring and summer; some species have multiple generations",
+        "habitat_relation": "Both larvae and adults feed on plants; some are agricultural pests",
+        "notes": "A typical leaf-beetle form: the elytra cover the abdomen with no exposed membranous wings. The exact genus and species need closer comparison with specimen details.",
         "encounter": {
           "encounter_id": "ENCOUNTER-013",
           "date": "2026.12.05",
           "time": "17:58:01",
-          "place": "杭州超山风景区",
+          "place": "Chaoshan Scenic Area, Hangzhou",
           "coords": "30.42°N, 120.20°E",
-          "method": "夜间灯诱观察",
+          "method": "night survey, light trap",
           "light_source": "UV LED",
           "wavelength_nm": 365,
           "illuminance_lx": 120,
-          "ambient_light": "道路灯、建筑照明",
+          "ambient_light": "street lamps, building lighting",
           "temperature_c": 13,
           "humidity_rh": 78,
           "wind_ms": 1.8,
           "rain_mm": 0,
-          "cloud": "多云",
-          "moon_phase": "盈凸月",
-          "vegetation": "常绿乔木、灌木",
-          "habitat": "城市公园林缘"
+          "cloud": "cloudy",
+          "moon_phase": "waxing gibbous",
+          "vegetation": "evergreen trees, shrubs",
+          "habitat": "urban park forest edge"
         }
       },
       "display_layout": {
@@ -1427,15 +1427,15 @@
     },
     {
       "id": "20261205-174249-a7cd2b",
-      "name": "白星天蛾 · 002",
-      "owner": "未署名",
-      "species": "白星天蛾",
+      "name": "White-starred Hawkmoth · 002",
+      "owner": "Anonymous",
+      "species": "White-starred Hawkmoth",
       "latin": "Dolbina inexacta",
       "date": "2026-12-05",
       "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-174249-a7cd2b.glb?v=d566eaa4c2",
       "span": "8–10 cm",
       "len": "7.5 cm",
-      "mass": "未称量",
+      "mass": "Not weighed",
       "joints": 0,
       "animation": {
         "preset": "idle",
@@ -1458,28 +1458,28 @@
         "abdomen": {
           "breath_hz": 0.25
         },
-        "notes": "参数由分类/形态/行为规则推导，可在发布前覆盖",
+        "notes": "Parameters derived from taxonomy / morphology / behaviour rules; overridable before publishing",
         "scope": "full"
       },
       "record": {
-        "name_zh": "白星天蛾",
+        "name_zh": "White-starred Hawkmoth",
         "scientific": "Dolbina inexacta",
         "classification": [
-          "动物界",
-          "节肢动物门",
-          "昆虫纲",
-          "鳞翅目",
-          "天蛾科",
-          "白星天蛾属"
+          "Animalia",
+          "Arthropoda",
+          "Insecta",
+          "Lepidoptera",
+          "Sphingidae",
+          "White-starred Hawkmoth genus"
         ],
         "confidence": 0.85,
         "needs_review": false,
         "features": [
-          "深褐底色",
-          "前翅具白色斑点",
-          "后翅边缘波浪纹",
-          "粗壮身体",
-          "羽状触角"
+          "Dark brown ground colour",
+          "White dots on the forewings",
+          "Wavy pattern along the hindwing margin",
+          "Stout body",
+          "Feathery antennae"
         ],
         "wingspan_cm": [
           8.0,
@@ -1490,68 +1490,68 @@
           5.0
         ],
         "colors": [
-          "深褐色",
-          "灰白色",
-          "黑色斑纹"
+          "Dark brown",
+          "Grey-white",
+          "Black markings"
         ],
         "patterns": [
-          "前翅散布白色斑点",
-          "后翅边缘呈波浪状浅色带",
-          "胸部具对称白色斑"
+          "White spots scattered over the forewings",
+          "Wavy pale band along the hindwing margin",
+          "Symmetrical white patches on the thorax"
         ],
         "structures": [
-          "前翅",
-          "后翅",
-          "头部",
-          "胸部",
-          "腹部",
-          "羽状触角",
-          "三对足"
+          "Forewings",
+          "Hindwings",
+          "Head",
+          "Thorax",
+          "Abdomen",
+          "Feathery antennae",
+          "Three pairs of legs"
         ],
-        "special_features": "雄蛾触角通常比雌蛾更浓密",
-        "activity": "成虫主要在黄昏至夜间活动",
-        "diet": "成虫吸食花蜜；幼虫取食木犀科植物叶片",
+        "special_features": "Male antennae are usually bushier than the female's",
+        "activity": "Adults are active mainly from dusk into the night",
+        "diet": "Adults take nectar; larvae feed on Oleaceae leaves",
         "lifecycle": [
-          "卵",
-          "幼虫",
-          "蛹",
-          "成虫"
+          "Egg",
+          "Larva",
+          "Pupa",
+          "Adult"
         ],
-        "reproduction": "有性繁殖，雌蛾产卵于寄主植物叶背",
+        "reproduction": "Sexual; females lay eggs on the underside of host leaves",
         "behaviors": [
-          "趋光行为",
-          "快速飞行",
-          "悬停吸蜜"
+          "Attracted to light",
+          "Fast flier",
+          "Hovers to feed on nectar"
         ],
-        "lifespan": "通常约1周",
+        "lifespan": "Usually about a week",
         "habitat_types": [
-          "城市公园",
-          "林缘",
-          "灌木丛",
-          "庭院"
+          "Urban park",
+          "Forest edge",
+          "Shrubland",
+          "Garden courtyard"
         ],
-        "seasonality": "一年发生2–3代，以蛹越冬",
-        "habitat_relation": "幼虫专食木犀科植物；成虫趋光性强，常被灯光吸引",
-        "notes": "白星天蛾是城市常见大型天蛾，翅面斑纹具伪装效果，夜间活动频繁，幼虫为园林害虫之一。",
+        "seasonality": "Two to three generations per year, overwintering as pupae",
+        "habitat_relation": "Larvae feed exclusively on Oleaceae; adults are strongly attracted to light",
+        "notes": "The white-starred hawkmoth is a large sphingid common in cities. Its wing pattern is cryptic, it flies frequently at night, and its larvae are among garden pests.",
         "encounter": {
           "encounter_id": "ENCOUNTER-012",
           "date": "2026.12.05",
           "time": "17:42:48",
-          "place": "杭州超山风景区",
+          "place": "Chaoshan Scenic Area, Hangzhou",
           "coords": "30.42°N, 120.20°E",
-          "method": "夜间灯诱观察",
+          "method": "night survey, light trap",
           "light_source": "UV LED",
           "wavelength_nm": 365,
           "illuminance_lx": 120,
-          "ambient_light": "道路灯、建筑照明",
+          "ambient_light": "street lamps, building lighting",
           "temperature_c": 13,
           "humidity_rh": 78,
           "wind_ms": 1.8,
           "rain_mm": 0,
-          "cloud": "多云",
-          "moon_phase": "盈凸月",
-          "vegetation": "常绿乔木、灌木",
-          "habitat": "城市公园林缘"
+          "cloud": "cloudy",
+          "moon_phase": "waxing gibbous",
+          "vegetation": "evergreen trees, shrubs",
+          "habitat": "urban park forest edge"
         }
       },
       "display_layout": {
@@ -1618,15 +1618,15 @@
     },
     {
       "id": "20261130-001603-e8da7d",
-      "name": "皮蠹 · 001",
-      "owner": "未署名",
-      "species": "皮蠹",
+      "name": "Carpet Beetle · 001",
+      "owner": "Anonymous",
+      "species": "Carpet Beetle",
       "latin": "Dermestes maculatus",
       "date": "2026-11-30",
       "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261130-001603-e8da7d.glb?v=c79007abf8",
       "span": "1–1.4 cm",
       "len": "1–1.4 cm",
-      "mass": "未称量",
+      "mass": "Not weighed",
       "joints": 0,
       "animation": {
         "preset": "idle",
@@ -1649,26 +1649,26 @@
         "abdomen": {
           "breath_hz": 0.25
         },
-        "notes": "参数由分类/形态/行为规则推导，可在发布前覆盖",
+        "notes": "Parameters derived from taxonomy / morphology / behaviour rules; overridable before publishing",
         "scope": "full"
       },
       "record": {
-        "name_zh": "皮蠹",
+        "name_zh": "Carpet Beetle",
         "scientific": "Dermestes maculatus",
         "classification": [
-          "动物界",
-          "节肢动物门",
-          "昆虫纲",
-          "鞘翅目",
-          "皮蠹科",
-          "皮蠹属"
+          "Animalia",
+          "Arthropoda",
+          "Insecta",
+          "Coleoptera",
+          "Dermestidae",
+          "Dermestes"
         ],
         "confidence": 0.85,
         "needs_review": false,
         "features": [
-          "椭圆形体",
-          "黑色与黄褐色相间",
-          "鞘翅上有黑色斑点"
+          "Oval body",
+          "Black and tawny banded",
+          "Black spots on the elytra"
         ],
         "wingspan_cm": [],
         "body_length_cm": [
@@ -1676,64 +1676,64 @@
           1.4
         ],
         "colors": [
-          "黑色",
-          "黄褐色"
+          "Black",
+          "Tawny"
         ],
         "patterns": [
-          "鞘翅中部黄褐色带黑色斑点",
-          "前后部黑色"
+          "Tawny mid-elytral band with black spots",
+          "Black front and rear"
         ],
         "structures": [
-          "头部",
-          "胸部",
-          "腹部",
-          "鞘翅",
-          "六足",
-          "触角"
+          "Head",
+          "Thorax",
+          "Abdomen",
+          "Elytra",
+          "Six legs",
+          "Antennae"
         ],
-        "special_features": "待核实",
-        "activity": "成虫和幼虫均可活动，常见于干燥有机物环境",
-        "diet": "成虫取食干燥动物物质、皮毛、标本；幼虫取食类似物质及谷物",
+        "special_features": "To be verified",
+        "activity": "Adults and larvae are both active; common in dry organic environments",
+        "diet": "Adults feed on dry animal matter, hides and specimens; larvae feed on similar material and grain",
         "lifecycle": [
-          "卵",
-          "幼虫",
-          "蛹",
-          "成虫"
+          "Egg",
+          "Larva",
+          "Pupa",
+          "Adult"
         ],
-        "reproduction": "有性繁殖，雌虫产卵于食物源附近",
+        "reproduction": "Sexual; females lay eggs near the food source",
         "behaviors": [
-          "趋光性弱",
-          "喜干燥环境"
+          "Weakly attracted to light",
+          "Prefers dry environments"
         ],
-        "lifespan": "数周至数月，视环境条件",
+        "lifespan": "Weeks to months, depending on conditions",
         "habitat_types": [
-          "仓库",
-          "博物馆",
-          "干燥有机物堆积处",
-          "动物标本室"
+          "Warehouse",
+          "Museum",
+          "Dry organic-matter deposits",
+          "Natural-history specimen room"
         ],
-        "seasonality": "全年可发生，温暖季节更活跃",
-        "habitat_relation": "幼虫为重要仓储害虫，可危害皮毛、标本、谷物等",
-        "notes": "皮蠹成虫体长约1–1.4厘米，鞘翅具明显黑黄斑纹，常见于储存物中，是标本和皮毛制品的重要害虫。",
+        "seasonality": "Can occur year-round, more active in warm seasons",
+        "habitat_relation": "Larvae are important stored-product pests that damage hides, specimens and grain",
+        "notes": "Adult carpet beetles are about 1–1.4 cm long with bold black-and-yellow elytral markings. They are common in stored goods and are major pests of specimens and hide products.",
         "encounter": {
           "encounter_id": "ENCOUNTER-007",
           "date": "2026.11.30",
           "time": "00:09:06",
-          "place": "杭州超山风景区",
+          "place": "Chaoshan Scenic Area, Hangzhou",
           "coords": "30.42°N, 120.20°E",
-          "method": "夜间灯诱观察",
+          "method": "night survey, light trap",
           "light_source": "UV LED",
           "wavelength_nm": 365,
           "illuminance_lx": 120,
-          "ambient_light": "道路灯、建筑照明",
+          "ambient_light": "street lamps, building lighting",
           "temperature_c": 13,
           "humidity_rh": 78,
           "wind_ms": 1.8,
           "rain_mm": 0,
-          "cloud": "多云",
-          "moon_phase": "盈凸月",
-          "vegetation": "常绿乔木、灌木",
-          "habitat": "城市公园林缘"
+          "cloud": "cloudy",
+          "moon_phase": "waxing gibbous",
+          "vegetation": "evergreen trees, shrubs",
+          "habitat": "urban park forest edge"
         }
       },
       "display_layout": {
@@ -1897,15 +1897,15 @@
     },
     {
       "id": "20261129-164743-d7ef50",
-      "name": "云斑天牛 · 001",
-      "owner": "未署名",
-      "species": "云斑天牛",
+      "name": "Cloud-banded Longhorn Beetle · 001",
+      "owner": "Anonymous",
+      "species": "Cloud-banded Longhorn Beetle",
       "latin": "Batocera lineolata",
       "date": "2026-11-29",
       "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261129-164743-d7ef50.glb?v=15e2d013a1",
       "span": "3.2–5.1 cm",
       "len": "3.2–5.1 cm",
-      "mass": "未称量",
+      "mass": "Not weighed",
       "joints": 0,
       "animation": {
         "preset": "idle",
@@ -1928,26 +1928,26 @@
         "abdomen": {
           "breath_hz": 0.25
         },
-        "notes": "参数由分类/形态/行为规则推导，可在发布前覆盖",
+        "notes": "Parameters derived from taxonomy / morphology / behaviour rules; overridable before publishing",
         "scope": "full"
       },
       "record": {
-        "name_zh": "云斑天牛",
+        "name_zh": "Cloud-banded Longhorn Beetle",
         "scientific": "Batocera lineolata",
         "classification": [
-          "动物界",
-          "节肢动物门",
-          "昆虫纲",
-          "鞘翅目",
-          "天牛科",
-          "天牛属"
+          "Animalia",
+          "Arthropoda",
+          "Insecta",
+          "Coleoptera",
+          "Cerambycidae",
+          "Batocera"
         ],
         "confidence": 0.85,
         "needs_review": false,
         "features": [
-          "长触角",
-          "鞘翅具细密刻点",
-          "体色棕褐带云斑"
+          "Long antennae",
+          "Fine punctures on the elytra",
+          "Brown body with cloud-like markings"
         ],
         "wingspan_cm": [],
         "body_length_cm": [
@@ -1955,63 +1955,63 @@
           5.1
         ],
         "colors": [
-          "棕褐色",
-          "深褐色"
+          "Brown",
+          "Dark brown"
         ],
         "patterns": [
-          "鞘翅具细密点刻",
-          "体表略带金属光泽"
+          "Finely punctate elytra",
+          "Slightly metallic surface"
         ],
         "structures": [
-          "鞘翅",
-          "头部",
-          "胸部",
-          "腹部",
-          "长触角",
-          "三对足"
+          "Elytra",
+          "Head",
+          "Thorax",
+          "Abdomen",
+          "Long antennae",
+          "Three pairs of legs"
         ],
-        "special_features": "雄虫触角通常更长",
-        "activity": "成虫多在白天活动，具趋光性",
-        "diet": "成虫取食嫩枝树皮；幼虫蛀食木质部",
+        "special_features": "Male antennae are usually longer",
+        "activity": "Adults are mostly diurnal and attracted to light",
+        "diet": "Adults feed on the bark of young twigs; larvae bore into xylem",
         "lifecycle": [
-          "卵",
-          "幼虫",
-          "蛹",
-          "成虫"
+          "Egg",
+          "Larva",
+          "Pupa",
+          "Adult"
         ],
-        "reproduction": "有性繁殖，雌虫产卵于树皮裂缝",
+        "reproduction": "Sexual; females lay eggs in bark crevices",
         "behaviors": [
-          "攀爬树干",
-          "趋光行为"
+          "Climbs tree trunks",
+          "Attracted to light"
         ],
-        "lifespan": "约1–2个月",
+        "lifespan": "About 1–2 months",
         "habitat_types": [
-          "阔叶林",
-          "果园",
-          "城市绿化带"
+          "Broadleaf forest",
+          "Orchard",
+          "Urban green belt"
         ],
-        "seasonality": "一年1–2代，以幼虫越冬",
-        "habitat_relation": "幼虫危害杨树、柳树、榆树等；成虫常在树干上活动",
-        "notes": "云斑天牛是重要的林木害虫，幼虫蛀干导致树木衰弱甚至死亡。成虫具强趋光性，常在灯下被发现。",
+        "seasonality": "One to two generations per year, overwintering as larvae",
+        "habitat_relation": "Larvae damage poplar, willow, elm and others; adults are often active on tree trunks",
+        "notes": "The cloud-banded longhorn is a serious forest pest; its larvae bore into trunks and weaken or kill trees. Adults are strongly attracted to light and are often found at lamps.",
         "encounter": {
           "encounter_id": "ENCOUNTER-015",
           "date": "2026.11.29",
           "time": "16:47:42",
-          "place": "杭州超山风景区",
+          "place": "Chaoshan Scenic Area, Hangzhou",
           "coords": "30.42°N, 120.20°E",
-          "method": "夜间灯诱观察",
+          "method": "night survey, light trap",
           "light_source": "UV LED",
           "wavelength_nm": 365,
           "illuminance_lx": 120,
-          "ambient_light": "道路灯、建筑照明",
+          "ambient_light": "street lamps, building lighting",
           "temperature_c": 13,
           "humidity_rh": 78,
           "wind_ms": 1.8,
           "rain_mm": 0,
-          "cloud": "多云",
-          "moon_phase": "盈凸月",
-          "vegetation": "常绿乔木、灌木",
-          "habitat": "城市公园林缘"
+          "cloud": "cloudy",
+          "moon_phase": "waxing gibbous",
+          "vegetation": "evergreen trees, shrubs",
+          "habitat": "urban park forest edge"
         }
       },
       "display_layout": {
@@ -2175,15 +2175,15 @@
     },
     {
       "id": "20261129-232455-c68360",
-      "name": "日本金龟子 · 001",
-      "owner": "未署名",
-      "species": "日本金龟子",
+      "name": "Japanese Beetle · 001",
+      "owner": "Anonymous",
+      "species": "Japanese Beetle",
       "latin": "Popillia japonica",
       "date": "2026-11-29",
       "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261129-232455-c68360.glb?v=5421fbfe4f",
       "span": "1.2–1.5 cm",
       "len": "1.2–1.5 cm",
-      "mass": "未称量",
+      "mass": "Not weighed",
       "joints": 0,
       "animation": {
         "preset": "idle",
@@ -2206,26 +2206,26 @@
         "abdomen": {
           "breath_hz": 0.25
         },
-        "notes": "参数由分类/形态/行为规则推导，可在发布前覆盖",
+        "notes": "Parameters derived from taxonomy / morphology / behaviour rules; overridable before publishing",
         "scope": "full"
       },
       "record": {
-        "name_zh": "日本金龟子",
+        "name_zh": "Japanese Beetle",
         "scientific": "Popillia japonica",
         "classification": [
-          "动物界",
-          "节肢动物门",
-          "昆虫纲",
-          "鞘翅目",
-          "金龟子科",
-          "丽金龟属"
+          "Animalia",
+          "Arthropoda",
+          "Insecta",
+          "Coleoptera",
+          "Scarabaeidae",
+          "Anomala"
         ],
         "confidence": 0.95,
         "needs_review": false,
         "features": [
-          "金属绿色头部与前胸背板",
-          "铜褐色鞘翅具纵向刻点",
-          "鳃叶状触角"
+          "Metallic green head and pronotum",
+          "Copper-brown elytra with longitudinal punctures",
+          "Lamellate antennae"
         ],
         "wingspan_cm": [],
         "body_length_cm": [
@@ -2233,65 +2233,65 @@
           1.5
         ],
         "colors": [
-          "金属绿",
-          "铜褐",
-          "古铜色"
+          "Metallic green",
+          "Copper-brown",
+          "Bronze"
         ],
         "patterns": [
-          "鞘翅具密集纵向刻线",
-          "前胸背板具细密点刻"
+          "Dense longitudinal striae on the elytra",
+          "Finely punctate pronotum"
         ],
         "structures": [
-          "头部",
-          "前胸背板",
-          "鞘翅",
-          "六足",
-          "触角"
+          "Head",
+          "Pronotum",
+          "Elytra",
+          "Six legs",
+          "Antennae"
         ],
-        "special_features": "雄虫触角鳃叶部较雌虫更发达",
-        "activity": "成虫白天活动，喜阳光充足环境",
-        "diet": "成虫取食多种植物叶片、花和果实；幼虫取食植物根系",
+        "special_features": "The lamellate antennal club is more developed in males",
+        "activity": "Adults are active by day and prefer sunny conditions",
+        "diet": "Adults feed on the leaves, flowers and fruit of many plants; larvae feed on roots",
         "lifecycle": [
-          "卵",
-          "幼虫",
-          "蛹",
-          "成虫"
+          "Egg",
+          "Larva",
+          "Pupa",
+          "Adult"
         ],
-        "reproduction": "雌虫在土壤中产卵，幼虫发育后化蛹",
+        "reproduction": "Females lay eggs in soil; larvae develop and then pupate",
         "behaviors": [
-          "趋光性弱",
-          "群聚取食",
-          "飞行能力中等"
+          "Weakly attracted to light",
+          "Gregarious feeding",
+          "Moderate flier"
         ],
-        "lifespan": "约30–45天",
+        "lifespan": "About 30–45 days",
         "habitat_types": [
-          "草坪",
-          "花园",
-          "果园",
-          "林缘开阔地"
+          "Lawn",
+          "Flower garden",
+          "Orchard",
+          "Open forest-edge clearing"
         ],
-        "seasonality": "一年一代，成虫5–9月活跃",
-        "habitat_relation": "幼虫为地下害虫，危害植物根系；成虫为多食性植食者",
-        "notes": "日本金龟子为重要农业害虫，原产东亚，现已入侵北美等地，对多种经济作物和观赏植物造成严重危害。",
+        "seasonality": "One generation per year; adults active from May to September",
+        "habitat_relation": "Larvae are soil pests damaging plant roots; adults are polyphagous herbivores",
+        "notes": "The Japanese beetle is a major agricultural pest native to East Asia, now invasive in North America and elsewhere, causing serious damage to many crops and ornamental plants.",
         "encounter": {
           "encounter_id": "ENCOUNTER-005",
           "date": "2026.11.29",
           "time": "23:24:52",
-          "place": "杭州超山风景区",
+          "place": "Chaoshan Scenic Area, Hangzhou",
           "coords": "30.42°N, 120.20°E",
-          "method": "夜间灯诱观察",
+          "method": "night survey, light trap",
           "light_source": "UV LED",
           "wavelength_nm": 365,
           "illuminance_lx": 120,
-          "ambient_light": "道路灯、建筑照明",
+          "ambient_light": "street lamps, building lighting",
           "temperature_c": 13,
           "humidity_rh": 78,
           "wind_ms": 1.8,
           "rain_mm": 0,
-          "cloud": "多云",
-          "moon_phase": "盈凸月",
-          "vegetation": "常绿乔木、灌木",
-          "habitat": "城市公园林缘"
+          "cloud": "cloudy",
+          "moon_phase": "waxing gibbous",
+          "vegetation": "evergreen trees, shrubs",
+          "habitat": "urban park forest edge"
         }
       },
       "display_layout": {

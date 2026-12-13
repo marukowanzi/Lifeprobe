@@ -26,7 +26,7 @@ def parse(path):
     data = Path(path).read_bytes()
     magic, version, total = struct.unpack_from("<III", data, 0)
     if magic != GLB_MAGIC:
-        raise SystemExit("不是 GLB 文件")
+        raise SystemExit("not a GLB file")
     offset, chunks = 12, {}
     while offset < total:
         length, kind = struct.unpack_from("<II", data, offset)

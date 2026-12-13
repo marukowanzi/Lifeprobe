@@ -54,7 +54,7 @@ def atomic_json(path, value, token=""):
 def image_dimensions(data):
     if data.startswith(b"\x89PNG\r\n\x1a\n"):
         if len(data) < 33 or data[12:16] != b"IHDR" or data[8:12] != b"\x00\x00\x00\r":
-            raise ValueError("PNG 的 IHDR 头无效")
+            raise ValueError("Invalid PNG IHDR header")
         return "png", struct.unpack(">II", data[16:24])
     if data.startswith(b"\xff\xd8"):
         offset = 2
@@ -83,46 +83,46 @@ def image_dimensions(data):
                 height, width = struct.unpack(">HH", data[offset + 3:offset + 7])
                 return "jpg", (width, height)
             offset += length
-        raise ValueError("JPEG 中没有有效的尺寸头")
-    raise ValueError("仅支持具有 PNG 或 JPEG 文件头的图片")
+        raise ValueError("No valid size header in the JPEG")
+    raise ValueError("Only images with a PNG or JPEG header are supported")
 
 
 def prepare_manifest(path):
     with path.open(encoding="utf-8") as stream:
         manifest = json.load(stream)
     if not isinstance(manifest, dict) or not isinstance(manifest.get("primary"), dict):
-        raise ValueError("manifest 必须包含抠图后的 primary 对象")
+        raise ValueError("manifest must contain the cutout primary object")
     selected = validate_manifest(manifest)[0]
     entry = manifest["primary"]
     if entry.get("axis") != selected["axis"] or entry.get("view") != selected["view"]:
-        raise ValueError("primary 必须对应唯一选中图的相机轴和实际视角")
+        raise ValueError("primary must match the camera axis and actual view of the single selected frame")
     if absolute_path(entry.get("source"), "source") != absolute_path(selected["path"], "path"):
-        raise ValueError("primary.source 与唯一选中原图不一致")
+        raise ValueError("primary.source does not match the single selected source frame")
     image_path = absolute_path(entry.get("path"), "primary.path").resolve(strict=True)
     if not image_path.is_file():
-        raise ValueError("主图路径不是文件")
+        raise ValueError("The primary image path is not a file")
     sources = {absolute_path(candidate["path"], "path") for candidate in manifest["candidates"]}
     if image_path in sources or any(source.is_file() and image_path.samefile(source) for source in sources):
-        raise ValueError("不得把上游原图直接作为抠图后的生成输入")
+        raise ValueError("Upstream originals must not be used directly as cutout generation input")
     with image_path.open("rb") as stream:
         data = stream.read(RAW_LIMIT + 1)
     image_type, (width, height) = image_dimensions(data)
     if not 128 < width < 5000 or not 128 < height < 5000:
-        raise ValueError("图片宽高必须严格大于 128 且小于 5000")
+        raise ValueError("Image width and height must be strictly greater than 128 and less than 5000")
     encoded_size = 4 * ((len(data) + 2) // 3)
     if len(data) > RAW_LIMIT or encoded_size > BASE64_LIMIT:
-        raise ValueError("单图 raw 不得超过 5.8 MB，base64 不得超过 7.8 MB（十进制）")
+        raise ValueError("Single image raw must not exceed 5.8 MB; base64 must not exceed 7.8 MB (decimal)")
     if image_type != "png":
-        raise ValueError("主图必须是带真实透明背景的 RGBA PNG，不能使用 JPEG 或白底图")
+        raise ValueError("The primary image must be an RGBA PNG with a genuinely transparent background; JPEG or white-background images are rejected")
     from PIL import Image
     with Image.open(io.BytesIO(data)) as image:
         if image.format != "PNG" or image.mode != "RGBA":
-            raise ValueError("主图必须是带 alpha 通道的 RGBA PNG，不能使用 RGB 白底图")
+            raise ValueError("The primary image must be an RGBA PNG with an alpha channel; RGB white-background images are rejected")
         image.load()
         alpha = image.getchannel("A")
         alpha_stats(alpha)
         if alpha.getextrema()[0] != 0:
-            raise ValueError("主图必须包含 alpha=0 的透明背景，不能仅整体降低不透明度")
+            raise ValueError("The primary image must contain a transparent background with alpha=0, not merely reduced overall opacity")
     summary = {"role": "primary", "axis": selected["axis"], "view": selected["view"],
                "path": str(image_path), "format": image_type, "width": width, "height": height,
                "bytes": len(data), "base64_bytes": encoded_size}
@@ -153,7 +153,7 @@ class ProgressTee:
         if submitted:
             job_id = submitted.group(1)
             if self.state.get("job_id") and self.state["job_id"] != job_id:
-                raise ValueError("官方脚本返回的任务 ID 与原任务不一致")
+                raise ValueError("The official script returned a job ID that differs from the original job")
             self.state.update(job_id=job_id, status="SUBMITTED")
             atomic_json(self.state_path, self.state, self.token)
         progress = re.search(r"\[INFO\] Job (\S+): status=([^,\s]+)", safe)
@@ -187,7 +187,7 @@ def call_official(script, arguments, state_path, state, token):
             except SystemExit as exc:
                 exit_code = exc.code if isinstance(exc.code, int) else (0 if exc.code is None else 1)
             except KeyboardInterrupt:
-                exit_code, failure = 130, "官方脚本被中断；不要重新提交任务"
+                exit_code, failure = 130, "The official script was interrupted; do not resubmit the job"
             except Exception as exc:
                 exit_code, failure = 1, str(exc)
     finally:
@@ -206,7 +206,7 @@ def call_official(script, arguments, state_path, state, token):
             break
     if result is None:
         result = {"error": "INVALID_OFFICIAL_OUTPUT",
-                  "message": failure or "官方脚本未输出有效的最终 JSON"}
+                  "message": failure or "The official script produced no valid final JSON"}
         exit_code = exit_code or 1
     elif failure:
         result["wrapper_error"] = redact(failure, token)
@@ -238,9 +238,9 @@ def glb_url(result):
             kind = str(item.get("Type") or item.get("type") or item.get("Format") or "").lower()
             if isinstance(url, str) and (kind == "glb" or urlparse(url).path.lower().endswith(".glb")):
                 if urlparse(url).scheme not in ("http", "https"):
-                    raise ValueError("GLB 下载地址必须使用 HTTP 或 HTTPS")
+                    raise ValueError("The GLB download URL must use HTTP or HTTPS")
                 return url
-    raise ValueError("DONE 结果未包含 GLB 文件；不会将 OBJ 或预览图当作成功结果")
+    raise ValueError("The DONE result contains no GLB file; OBJ or preview images are not treated as success")
 
 
 def validate_glb(path):
@@ -248,18 +248,18 @@ def validate_glb(path):
     with path.open("rb") as stream:
         header = stream.read(12)
         if len(header) != 12:
-            raise ValueError("GLB 下载不完整：文件头不足 12 字节")
+            raise ValueError("Incomplete GLB download: header shorter than 12 bytes")
         magic, version, declared = struct.unpack("<4sII", header)
         if magic != b"glTF" or version != 2 or declared != size or size < 20:
-            raise ValueError("GLB magic、版本或声明长度无效")
+            raise ValueError("Invalid GLB magic, version or declared length")
         first = True
         while stream.tell() < size:
             chunk = stream.read(8)
             if len(chunk) != 8:
-                raise ValueError("GLB chunk 头不完整")
+                raise ValueError("Incomplete GLB chunk header")
             length, kind = struct.unpack("<I4s", chunk)
             if length % 4 or stream.tell() + length > size or (first and kind != b"JSON"):
-                raise ValueError("GLB chunk 类型或长度无效")
+                raise ValueError("Invalid GLB chunk type or length")
             stream.seek(length, 1)
             first = False
 
@@ -268,7 +268,7 @@ def download_glb(url, target, overwrite):
     import requests
 
     if target.exists() and not overwrite:
-        raise FileExistsError("GLB 已存在；仅显式 --overwrite 才能覆盖")
+        raise FileExistsError("GLB already exists; only an explicit --overwrite may replace it")
     partial = target.with_name(target.name + ".partial")
     owned_partial = False
     try:
@@ -283,7 +283,7 @@ def download_glb(url, target, overwrite):
                 os.fsync(stream.fileno())
         validate_glb(partial)
         if target.exists() and not overwrite:
-            raise FileExistsError("下载期间出现同名 GLB；拒绝覆盖")
+            raise FileExistsError("A GLB with the same name appeared during download; refusing to overwrite")
         os.replace(str(partial), str(target))
     finally:
         if owned_partial and partial.exists():
@@ -291,18 +291,18 @@ def download_glb(url, target, overwrite):
 
 
 def parser():
-    cli = argparse.ArgumentParser(description="调用官方 Model 3.1 单图生成，仅上传选中抠图并下载 GLB")
-    cli.add_argument("--manifest", type=Path, required=True, help="prepared_manifest.json 路径")
-    cli.add_argument("--work-dir", type=Path, required=True, help="运行产物目录，必须为绝对路径")
+    cli = argparse.ArgumentParser(description="Call the official Model 3.1 single-image generator; uploads only the selected cutout and downloads the GLB")
+    cli.add_argument("--manifest", type=Path, required=True, help="path to prepared_manifest.json")
+    cli.add_argument("--work-dir", type=Path, required=True, help="run artifact directory; must be an absolute path")
     cli.add_argument("--generator-script", type=Path, required=True,
-                     help="运行时加载 buddy-multimodal-generation 后获得的官方脚本绝对路径")
+                     help="absolute path of the official script obtained after loading buddy-multimodal-generation")
     tokens = cli.add_mutually_exclusive_group()
-    tokens.add_argument("--token", default="", help="仅本次运行有效的 ck_t_ 凭证；不会写入文件")
-    tokens.add_argument("--token-stdin", action="store_true", help="从非交互标准输入读取一行凭证")
-    cli.add_argument("--face-count", type=int, default=200000, help="面数，10000 至 1500000")
-    cli.add_argument("--resume-job", help="仅查询此原任务一次，不提交、不等待循环")
-    cli.add_argument("--dry-run", action="store_true", help="仅验证并输出不含 base64 或凭证的结构摘要")
-    cli.add_argument("--overwrite", action="store_true", help="明确允许覆盖已有 generated.glb")
+    tokens.add_argument("--token", default="", help="ck_t_ credential valid for this run only; never written to disk")
+    tokens.add_argument("--token-stdin", action="store_true", help="read one line of credential from non-interactive stdin")
+    cli.add_argument("--face-count", type=int, default=200000, help="face count, 10000 to 1500000")
+    cli.add_argument("--resume-job", help="query this existing job once; no submit, no wait loop")
+    cli.add_argument("--dry-run", action="store_true", help="only validate and print a structural summary without base64 or credentials")
+    cli.add_argument("--overwrite", action="store_true", help="explicitly allow overwriting an existing generated.glb")
     return cli
 
 
@@ -313,26 +313,26 @@ def main(argv=None):
     active_run = False
     try:
         if not args.work_dir.is_absolute() or not args.generator_script.is_absolute():
-            raise ValueError("--work-dir 和 --generator-script 必须使用绝对路径")
+            raise ValueError("--work-dir and --generator-script must use absolute paths")
         script = args.generator_script.resolve(strict=True)
         if not script.is_file() or script.suffix != ".py":
-            raise ValueError("--generator-script 必须指向实际官方 Python 脚本")
+            raise ValueError("--generator-script must point to the real official Python script")
         if not 10000 <= args.face_count <= 1500000:
-            raise ValueError("--face-count 必须介于 10000 和 1500000")
+            raise ValueError("--face-count must be between 10000 and 1500000")
         if args.resume_job is not None and not re.fullmatch(r"[A-Za-z0-9_\-]+", args.resume_job):
-            raise ValueError("--resume-job 必须是有效且非空的原任务 ID")
+            raise ValueError("--resume-job must be a valid, non-empty original job ID")
         images, summary = prepare_manifest(args.manifest)
         work_dir = args.work_dir.resolve()
         skill_dir = Path(__file__).resolve().parent.parent
         if work_dir == skill_dir or skill_dir in work_dir.parents:
-            raise ValueError("运行 work-dir 不得位于 Skill 包内，避免打包带签名地址的结果")
+            raise ValueError("the run work-dir must not sit inside the skill package, to avoid packaging signed-URL results")
         state_path, result_path = work_dir / "job_state.json", work_dir / "result.json"
         if state_path.exists():
             with state_path.open(encoding="utf-8") as stream:
                 previous_state = json.load(stream)
             previous_id = previous_state.get("job_id") if isinstance(previous_state, dict) else None
             if previous_id and args.resume_job != previous_id:
-                raise ValueError("此目录已有原任务；只能使用 --resume-job " + str(previous_id) + " 查询")
+                raise ValueError("This directory already holds a job; use --resume-job " + str(previous_id) + " to query it")
             if previous_id:
                 state.update(job_id=previous_id, status=previous_state.get("status", "UNKNOWN"))
         if args.resume_job:
@@ -344,16 +344,16 @@ def main(argv=None):
                          "--face-count", str(args.face_count), "--image-base64", "<primary base64>"]
         target = work_dir / "generated.glb"
         if target.exists() and not args.overwrite:
-            raise FileExistsError("generated.glb 已存在；必须显式 --overwrite，或改用新的运行目录")
+            raise FileExistsError("generated.glb already exists; pass --overwrite explicitly or use a new run directory")
         if not args.resume_job and not args.dry_run:
             with args.manifest.open(encoding="utf-8") as stream:
                 reviewed_manifest = json.load(stream)
             if reviewed_manifest.get("requires_review") is not False:
-                raise ValueError("先查看抠图对照图并批准清单；requires_review 必须为 false")
+                raise ValueError("Review the cutout comparison sheet and approve the manifest first; requires_review must be false")
             quality = reviewed_manifest["primary"].get("quality", {})
             note = quality.get("review_note") if isinstance(quality, dict) else None
             if not isinstance(quality, dict) or quality.get("approved") is not True or not isinstance(note, str) or not note.strip():
-                raise ValueError("选中抠图必须经 Agent 实际查看，设置 quality.approved=true 和具体 review_note")
+                raise ValueError("The selected cutout must be actually inspected; set quality.approved=true and a concrete review_note")
         if args.dry_run:
             summary.update(dry_run=True, mode="status" if args.resume_job else "submit",
                            job_id=args.resume_job, work_dir=str(work_dir), generator_script=str(script),
@@ -364,16 +364,16 @@ def main(argv=None):
         token = args.token.strip()
         if args.token_stdin:
             if sys.stdin.isatty():
-                raise ValueError("--token-stdin 必须通过安全的非交互标准输入提供凭证")
+                raise ValueError("--token-stdin requires the credential on secure non-interactive stdin")
             token = sys.stdin.readline().strip()
         if not token.startswith("ck_t_") or len(token) <= 5 or any(char.isspace() for char in token):
-            raise ValueError("本次运行必须提供有效的 ck_t_ 短期凭证")
+            raise ValueError("A valid short-lived ck_t_ credential is required for this run")
         if not work_dir.exists():
             if not work_dir.parent.is_dir():
-                raise ValueError("--work-dir 的父目录必须已经存在")
+                raise ValueError("the parent of --work-dir must already exist")
             work_dir.mkdir()
         if not work_dir.is_dir():
-            raise ValueError("--work-dir 不是目录")
+            raise ValueError("--work-dir is not a directory")
         active_run = True
         if args.resume_job:
             atomic_json(state_path, state, token)
@@ -384,7 +384,7 @@ def main(argv=None):
         job_id = result.get("job_id") or result.get("JobId") or (raw.get("JobId") if isinstance(raw, dict) else None)
         if job_id:
             if state.get("job_id") and state["job_id"] != job_id:
-                raise ValueError("最终结果的任务 ID 与原任务不一致")
+                raise ValueError("The final result job ID differs from the original job")
             state["job_id"] = job_id
         status = result_status(result)
         has_error = bool(result.get("error") or result.get("Error") or result.get("wrapper_error") or
@@ -401,17 +401,17 @@ def main(argv=None):
         atomic_json(result_path, report, token)
         output = {"job_id": state.get("job_id"), "status": status, "result_json": str(result_path)}
         if status == "POLL_TIMEOUT" and state.get("job_id"):
-            output["message"] = "官方轮询超时；仅使用 --resume-job 查询原任务"
+            output["message"] = "Official polling timed out; only query the original job with --resume-job"
             code = PENDING_EXIT
         elif exit_code or has_error or status in ("FAIL", "FAILED", "ERROR"):
             output["error"] = result.get("error", "OFFICIAL_FAILED")
-            output["message"] = result.get("message", "官方任务失败；如已取得任务 ID，不得重新提交")
+            output["message"] = result.get("message", "The official job failed; if a job ID exists, do not resubmit")
             code = 1
         elif status in ("RUN", "RUNNING", "WAIT", "WAITING", "INIT", "PENDING", "QUEUED", "PROCESSING", "SUBMITTED"):
-            output["message"] = "原任务尚未完成；稍后再次调用 --resume-job，禁止重新提交"
+            output["message"] = "The original job is not finished; call --resume-job again later; resubmission is forbidden"
             code = PENDING_EXIT
         elif status != "DONE":
-            output.update(error="UNKNOWN_STATUS", message="结果没有明确 DONE 状态；不能视为生成成功")
+            output.update(error="UNKNOWN_STATUS", message="The result has no explicit DONE status; it cannot be treated as success")
             code = 1
         else:
             try:
@@ -429,7 +429,7 @@ def main(argv=None):
         output = redact(output, token)
         # 下载异常可能含签名地址，只在运行目录内保留原文。
         if "message" in output:
-            output["message"] = re.sub(r"https?://\S+", "[远程地址已隐藏]", output["message"])
+            output["message"] = re.sub(r"https?://\S+", "[remote URL hidden]", output["message"])
         print(json.dumps(output, ensure_ascii=False, indent=2))
         return code
     except Exception as exc:

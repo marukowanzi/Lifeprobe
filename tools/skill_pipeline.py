@@ -106,7 +106,7 @@ def run(cmd, cwd=SCRIPTS):
                           capture_output=True, text=True)
     if proc.returncode != 0:
         tail = (proc.stderr or proc.stdout or "").strip().splitlines()[-6:]
-        raise RuntimeError(f"{Path(cmd[0]).name} 退出码 {proc.returncode}：" + " / ".join(tail))
+        raise RuntimeError(f"{Path(cmd[0]).name} exited with code {proc.returncode}: " + " / ".join(tail))
     text = (proc.stdout or "").strip()
     if not text:
         return {}
@@ -124,10 +124,10 @@ def assess(path):
             raw.load()
             image = ImageOps.exif_transpose(raw).convert("RGBA")
     except Exception as exc:  # noqa: BLE001
-        return {"valid": False, "note": f"无法读取：{exc}"}
+        return {"valid": False, "note": f"Cannot read: {exc}"}
     width, height = image.size
     if not (128 < width < 5000 and 128 < height < 5000):
-        return {"valid": False, "note": f"尺寸 {width}×{height} 超出 128–5000"}
+        return {"valid": False, "note": f"Size {width}×{height} outside 128–5000"}
     rgb = np.asarray(image.convert("RGB"), dtype=np.float32) / 255.0
     alpha = np.asarray(image.getchannel("A"), dtype=np.uint8)
     if alpha.min() == 0:
@@ -138,11 +138,11 @@ def assess(path):
         method = "studio_threshold"
     fraction = float(subject.mean())
     if fraction < 0.01:
-        return {"valid": False, "note": f"前景仅 {fraction * 100:.1f}%，主体缺失"}
+        return {"valid": False, "note": f"Foreground only {fraction * 100:.1f}%; subject missing"}
     spread = float(np.std(rgb[subject])) if subject.any() else 0.0
     if spread < 0.02:
-        return {"valid": False, "note": "主体区域几乎无对比度，可能是空舱"}
-    return {"valid": True, "note": f"{width}×{height} · 前景 {fraction * 100:.1f}% · {method}",
+        return {"valid": False, "note": "The subject area has almost no contrast; the chamber may be empty"}
+    return {"valid": True, "note": f"{width}×{height} · foreground {fraction * 100:.1f}% · {method}",
             "fraction": fraction, "method": method}
 
 
@@ -186,7 +186,7 @@ def _ingest(ctx):
             shutil.copyfile(source, target)
         result = assess(target)
         note = result["note"]
-        log(f"原图 · {note}", "ok" if result["valid"] else "")
+        log(f"Source frame · {note}", "ok" if result["valid"] else "")
         entry = {"axis": axis, "path": str(target)}
         if result["valid"] and selected is None:
             selected = axis
@@ -196,10 +196,10 @@ def _ingest(ctx):
             entry["assessment"] = {"valid": None}
         candidates.append(entry)
     if selected is None:
-        raise RuntimeError("照片不可用，需要上游重拍")
+        raise RuntimeError("Photo unusable; capture again upstream")
 
     manifest = {"candidates": candidates, "selected_axis": selected,
-                "selection_note": f"单图输入（{selected}）"}
+                "selection_note": f"Single-image input ({selected})"}
     (work / "input_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     ctx["selected_axis"] = selected
 
@@ -215,8 +215,8 @@ def review_cutout(prepared_manifest):
     fraction = float((alpha > 8).mean())
     transparent_edge = alpha[0].min() == 0 or alpha[-1].min() == 0 or alpha[:, 0].min() == 0 or alpha[:, -1].min() == 0
     ok = 0.005 < fraction < 0.95 and transparent_edge
-    note = (f"透明底 RGBA，前景占比 {fraction * 100:.1f}%，背景 alpha=0，尺寸 {primary['path'].split('/')[-1]}"
-            if ok else "抠图前景比例异常或缺少透明背景")
+    note = (f"Transparent RGBA, foreground {fraction * 100:.1f}%, background alpha=0, size {primary['path'].split('/')[-1]}"
+            if ok else "Cutout foreground ratio abnormal or transparent background missing")
     return ok, note, stats
 
 
@@ -224,18 +224,18 @@ def cutout_mode():
     """auto：有 TokenHub key 就走生成式编辑；edit：失败直接报错；local：只用本地抠图。"""
     mode = (os.environ.get("CUTOUT_MODE") or "auto").strip().lower()
     if mode not in ("auto", "edit", "local"):
-        raise RuntimeError("CUTOUT_MODE 只能是 auto / edit / local")
+        raise RuntimeError("CUTOUT_MODE must be auto / edit / local")
     if mode == "local":
         return "local"
     if not image_edit.enabled():
         if mode == "edit":
-            raise RuntimeError("CUTOUT_MODE=edit 但缺少 TOKENHUB_API_KEY")
+            raise RuntimeError("CUTOUT_MODE=edit but TOKENHUB_API_KEY is missing")
         return "local"
     return "edit"
 
 
 def stage_cutout(ctx):
-    stage("cutout", "输入检查与去背")
+    stage("cutout", "Input check and background removal")
     _ingest(ctx)
     work = ctx["work"]
     prepared = work / "prepared"
@@ -244,16 +244,16 @@ def stage_cutout(ctx):
     if mode == "edit":
         try:
             info = image_edit.run(work, prepared)
-            log(f"生成式图像编辑完成 · {info['model']} · {info['seconds']}s · "
-                f"{info['tokens'] or '—'} tokens · 前景 {info['fraction']:.1%}", "ok")
+            log(f"Generative image edit complete · {info['model']} · {info['seconds']}s · "
+                f"{info['tokens'] or '—'} tokens · foreground {info['fraction']:.1%}", "ok")
         except Exception as exc:  # noqa: BLE001
             if (os.environ.get("CUTOUT_MODE") or "").strip().lower() == "edit":
-                raise RuntimeError(f"生成式图像编辑失败：{exc}") from exc
-            log(f"生成式图像编辑失败：{exc}", "hi")
-            log("回退技能内置本地抠图（source_alpha / 用户 mask / rembg）")
+                raise RuntimeError(f"Generative image edit failed: {exc}") from exc
+            log(f"Generative image edit failed: {exc}", "hi")
+            log("Falling back to the skill's built-in local cutout (source_alpha / user mask / rembg)")
             mode = "local"
     if mode == "local":
-        log("使用技能内置本地抠图（source_alpha / 用户 mask / rembg）")
+        log("Using the skill's built-in local cutout (source_alpha / user mask / rembg)")
         try:
             what = P.prepare(work / "input_manifest.json", prepared, size=1024)
         except FileExistsError:
@@ -261,23 +261,23 @@ def stage_cutout(ctx):
     else:
         what = json.loads((prepared / "prepared_manifest.json").read_text(encoding="utf-8"))
     primary = what["primary"]
-    log(f"抠图完成 {Path(primary['path']).name} · {what['payload']['resolution']}² · "
+    log(f"Cutout complete {Path(primary['path']).name} · {what['payload']['resolution']}² · "
         f"{what['payload']['raw_bytes'] // 1024} KB", "ok")
     progress("cutout", 0.8)
     emit(ev="artifact", kind="contact_sheet", path=str(prepared / "contact_sheet.jpg"))
     ok, note, stats = review_cutout(prepared / "prepared_manifest.json")
     for warning in (stats.get("warnings") or []):
-        log(f"质检提醒：{warning}")
+        log(f"QC warning: {warning}")
     if not ok:
-        raise RuntimeError(f"抠图未通过自动质检：{note}")
-    log(f"抠图质检通过 · {note}", "ok")
+        raise RuntimeError(f"Cutout failed automatic QC: {note}")
+    log(f"Cutout QC passed · {note}", "ok")
     ctx["prepared_manifest"] = prepared / "prepared_manifest.json"
-    stage_done("cutout", "透明底 PNG 就绪")
+    stage_done("cutout", "Transparent PNG ready")
 
 
 # ---------------------------------------------------------------- 3 清单审批 + 干跑
 def stage_prepare(ctx):
-    stage("prepare", "生成输入校验")
+    stage("prepare", "Generation input validation")
     path = ctx["prepared_manifest"]
     data = json.loads(path.read_text(encoding="utf-8"))
     _, note, _ = review_cutout(path)
@@ -287,16 +287,16 @@ def stage_prepare(ctx):
     quality.update({"approved": True})
     # 保留生成式编辑写的 method/review_note，别把 generative_image_edit 抹成本地抠图
     quality.setdefault("method", "local_cutout")
-    quality.setdefault("review_note", f"自动质检：{note}")
+    quality.setdefault("review_note", f"Automatic QC: {note}")
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-    log("prepared_manifest.json 已批准 · views=[] · 单图输入", "ok")
+    log("prepared_manifest.json approved · views=[] · single-image input", "ok")
     try:
         summary = _dry_run(path)
     except Exception as exc:  # noqa: BLE001
-        raise RuntimeError(f"单图输入不符合生成接口：{exc}")
-    log(f"干跑校验通过 · {summary['images'][0]['width']}×{summary['images'][0]['height']} · "
+        raise RuntimeError(f"Single-image input not accepted by the generation API: {exc}")
+    log(f"Dry-run validation passed · {summary['images'][0]['width']}×{summary['images'][0]['height']} · "
         f"base64 {summary['base64_bytes'] // 1024} KB", "ok")
-    stage_done("prepare", "单图输入合规")
+    stage_done("prepare", "Single-image input valid")
     cutout = cutout_url(ctx)
     if cutout:
         emit(ev="preview", cutout=cutout)
@@ -321,26 +321,26 @@ def _despill_generated(path):
         import neutralize_texture as NT
         stats = NT.run(path, None, "texture_pbr_v128", chroma=0.6, gamma=1.0, exposure=1.0)
     except Exception as exc:  # noqa: BLE001
-        log(f"去绿跳过 · {exc}", "warn")
+        log(f"Green-removal skipped · {exc}", "warn")
         return
-    log(f"生成贴图去绿 · 绿溢 {stats['green_excess_before']:.1f} → "
+    log(f"Texture green removal · green excess {stats['green_excess_before']:.1f} → "
         f"{stats['green_excess_after']:.1f} · {stats['texture']}", "ok")
 
 
 def stage_generate(ctx):
-    stage("generate", "单图生成 3D")
+    stage("generate", "Image-to-3D")
     work = ctx["work"] / "generation"
     work.mkdir(parents=True, exist_ok=True)
     existing = Path(ctx.get("generated") or work / "generated.glb")
     if existing.is_file():
         ctx["generated"] = existing
-        log(f"复用已下载的 GLB · {existing.stat().st_size // 1024} KB", "ok")
+        log(f"Reusing downloaded GLB · {existing.stat().st_size // 1024} KB", "ok")
         emit(ev="artifact", kind="glb", path=str(existing))
-        stage_done("generate", "已有 GLB")
+        stage_done("generate", "Existing GLB")
         return
     if not ctx.get("resume_job") and not cloud_gen.has_credentials():
         raise RuntimeError(cloud_gen.MISSING_CREDENTIALS)
-    log(f"调用混元 3D · {cloud_gen.describe_request()}", "hi")
+    log(f"Calling Hunyuan 3D · {cloud_gen.describe_request()}", "hi")
     emitted = {"p": 0}
 
     def bridge_event(**kw):
@@ -389,10 +389,10 @@ def _ask_dorsal(inspection):
         if layout_file.is_file():
             kind = str((json.loads(layout_file.read_text(encoding="utf-8")) or {}).get("kind") or "").lower()
         if kind == "ground":
-            log("背腹判读跳过 · 鞘翅闭合（kind=ground），几何投票够用", "")
+            log("Dorsal/ventral check skipped · closed elytra (kind=ground); geometric voting suffices", "")
             return None
     if not os.environ.get("TOKENHUB_API_KEY"):
-        log("背腹判读跳过 · 没配 TOKENHUB_API_KEY", "")
+        log("Dorsal/ventral check skipped · TOKENHUB_API_KEY not configured", "")
         return None
     views = []
     # XZ: u=x, v=z, depth=y；ZY: u=z, v=y, depth=x。两种都是「图像上方 = 该轴正方向」，
@@ -404,25 +404,25 @@ def _ask_dorsal(inspection):
                 views.extend(hit)
                 break
     if not views:
-        log("背腹判读跳过 · 没有侧视投影", "")
+        log("Dorsal/ventral check skipped · no lateral projection", "")
         return None
     try:
         import dorsal_ask
         result = dorsal_ask.ask(views)
     except Exception as exc:  # noqa: BLE001
-        log(f"背腹判读跳过 · {exc}", "")
+        log(f"Dorsal/ventral check skipped · {exc}", "")
         return None
     if result.get("dorsal") not in ("+Z", "-Z") or float(result.get("confidence") or 0) < 0.7:
-        log(f"背腹判读不确定 · 足={result.get('feet_side')} "
-            f"conf={result.get('confidence')}，回退几何", "")
+        log(f"Dorsal/ventral check uncertain · feet={result.get('feet_side')} "
+            f"conf={result.get('confidence')}, falling back to geometry", "")
         return None
-    up = "上" if result.get("feet_side") == "up" else "下"
-    log(f"背腹判读 · 足在画面{up}方 → 背面 {result['dorsal']}", "ok")
+    up = "upper" if result.get("feet_side") == "up" else "lower"
+    log(f"Dorsal/ventral · feet on the {up} side → dorsal {result['dorsal']}", "ok")
     return result["dorsal"]
 
 
 def stage_inspect(ctx):
-    stage("inspect", "解剖结构与投影")
+    stage("inspect", "Anatomy and projection")
     out = ctx["work"] / "inspection"
     # 判据看产物别看目录：identify 阶段的几何布局也会往 inspection/ 里写
     # （display_layout.json + layout/），目录先存在就跳过生成的话，下面必炸 FileNotFoundError。
@@ -432,7 +432,7 @@ def stage_inspect(ctx):
     meta = json.loads(projection.read_text(encoding="utf-8"))
     bounds = meta["bounds"]
     span = np.subtract(bounds[1], bounds[0])
-    log(f"模型包围盒 {span[0]:.2f} × {span[1]:.2f} × {span[2]:.2f}")
+    log(f"Model bounding box {span[0]:.2f} × {span[1]:.2f} × {span[2]:.2f}")
     for view in ("XY", "XZ", "ZY"):
         for suffix in ("front", "back"):
             candidate = out / f"{view}_{suffix}.png"
@@ -440,7 +440,7 @@ def stage_inspect(ctx):
                 emit(ev="artifact", kind="projection", path=str(candidate), label=f"{view}-{suffix}")
     ctx["inspection"] = out
     ctx["dorsal_hint"] = _ask_dorsal(out)
-    stage_done("inspect", "六向投影已生成")
+    stage_done("inspect", "Six-view projections generated")
 
 
 # ---------------------------------------------------------------- 2D 几何布局
@@ -492,10 +492,10 @@ def geometry_layout(ctx, kind=""):
     try:
         return autorig.build_layout(
             str(image), kind=kind,
-            emit=lambda *a: log("[几何] " + " ".join(map(str, a))),
+            emit=lambda *a: log("[geometry] " + " ".join(map(str, a))),
             debug_dir=str(debug))
     except Exception as exc:  # noqa: BLE001
-        log(f"几何定位跳过 · {exc}", "hi")
+        log(f"Geometric layout skipped · {exc}", "hi")
         return {}
 
 
@@ -549,7 +549,7 @@ def apply_layout(ctx):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps(merged, ensure_ascii=False, indent=2), encoding="utf-8")
     except OSError as exc:
-        log(f"布局落盘失败 · {exc}", "hi")
+        log(f"Failed to save layout · {exc}", "hi")
 
     if obs and merged != model:
         obs["display_layout"] = merged
@@ -558,10 +558,10 @@ def apply_layout(ctx):
             (Path(ctx["work"]) / "observation.json").write_text(
                 json.dumps(obs, ensure_ascii=False, indent=2), encoding="utf-8")
         except OSError as exc:
-            log(f"观察记录回写失败 · {exc}", "hi")
+            log(f"Failed to write back the observation record · {exc}", "hi")
 
-    log(f"2D 几何布局 · kind={merged.get('kind')} · 腿 {len(merged.get('legs') or [])} 条 · "
-        f"来源 {merged.get('source') or '模型'}", "ok")
+    log(f"2D geometric layout · kind={merged.get('kind')} · {len(merged.get('legs') or [])} legs · "
+        f"source {merged.get('source') or 'model'}", "ok")
     return merged
 
 
@@ -581,30 +581,30 @@ def stage_identify(ctx):
     obs_path = work / "observation.json"
     flag = (os.environ.get("IDENTIFY") or "1").strip().lower()
     if flag in ("0", "false", "off", "no"):
-        log("识别与观察记录已跳过（IDENTIFY=0）")
+        log("Identification and observation record skipped (IDENTIFY=0)")
         # 识别关掉不等于不要布局：几何定位纯本地，前端显影照样要它
         apply_layout(ctx)
         return
     if obs_path.is_file():
         ctx["observation"] = json.loads(obs_path.read_text(encoding="utf-8"))
-        log("识别记录已存在，跳过重复计费")
+        log("Identification record already exists; skipping duplicate billing")
         apply_layout(ctx)
         _emit_identify_preview(ctx)
         return
     if not (os.environ.get("TOKENHUB_API_KEY") or "").strip():
-        log("识别跳过：缺少 TOKENHUB_API_KEY", "hi")
+        log("Identification skipped: TOKENHUB_API_KEY missing", "hi")
         # 没 key 也要有腿：这正是本地几何存在的意义
         apply_layout(ctx)
         return
 
-    stage("identify", "识别与观察记录")
+    stage("identify", "Identification and observation record")
     context = {}
     for name in ("observation_context.json", "context.json"):
         candidate = work / name
         if candidate.is_file():
             context = json.loads(candidate.read_text(encoding="utf-8"))
             break
-    log("视觉模型识别中（约 10 秒，按 token 计费）…", "hi")
+    log("Vision model identifying (about 10 s, billed per token)…", "hi")
     obs = None
     last_error = None
     for attempt in (1, 2):
@@ -613,7 +613,7 @@ def stage_identify(ctx):
             break
         except Exception as exc:  # noqa: BLE001
             last_error = str(exc)
-            log(f"识别失败（第 {attempt} 次）：{exc}", "hi")
+            log(f"Identification failed (attempt {attempt}): {exc}", "hi")
             if attempt == 1:
                 time.sleep(2)
     if obs is None:
@@ -625,20 +625,20 @@ def stage_identify(ctx):
                            ensure_ascii=False, indent=2), encoding="utf-8")
         except OSError:
             pass
-        log(f"识别失败，记录留空：{last_error}", "hi")
+        log(f"Identification failed; record left empty: {last_error}", "hi")
         # 模型挂了但抠图还在：几何布局兜住显影，别让整只标本没有腿
         apply_layout(ctx)
         return
     ctx["observation"] = obs
     apply_layout(ctx)
     taxon = obs["taxon"]
-    note = f"{taxon.get('name_zh') or '待鉴定'} · 置信度 {round(float(taxon.get('confidence') or 0), 2)}"
+    note = f"{taxon.get('name_zh') or 'Unidentified'} · confidence {round(float(taxon.get('confidence') or 0), 2)}"
     if obs["provenance"].get("needs_review"):
-        note += " · 需人工复核"
-    log(f"识别完成 · {note}", "ok")
+        note += " · needs review"
+    log(f"Identification complete · {note}", "ok")
     anim = obs["animation"]
-    log(f"动画参数 · 翅 {anim['wing']['hz']} Hz · 步频 {anim['leg']['hz']} Hz · "
-        f"触角 {anim['antenna']['style']}", "")
+    log(f"Animation · wings {anim['wing']['hz']} Hz · step {anim['leg']['hz']} Hz · "
+        f"antenna {anim['antenna']['style']}", "")
     stage_done("identify", note)
     _emit_identify_preview(ctx)
 
@@ -669,10 +669,10 @@ def deliver(ctx):
         res.pop("rotation", None)
         res["verified"] = O.verify(glb, photo=photo if photo.is_file() else None)
         orientation = res
-        log(f"朝向归一 · 薄轴 {res['thin_axis_label']} 偏 {res['tilt_deg']:.0f}° · "
-            f"平面内 {res['spin_deg']:.0f}° · 复核薄轴→Z {res['verified']['thin_to_z_deg']:.1f}°", "ok")
+        log(f"Orientation normalised · thin axis {res['thin_axis_label']} off by {res['tilt_deg']:.0f}° · "
+            f"in-plane {res['spin_deg']:.0f}° · verified thin axis→Z {res['verified']['thin_to_z_deg']:.1f}°", "ok")
     except Exception as exc:  # noqa: BLE001
-        log(f"朝向归一跳过 · {exc}", "")
+        log(f"Orientation normalisation skipped · {exc}", "")
 
     # baked_clips 以最终 GLB 里实际存在的 animations 为准（复跑/续跑都不会漏）
     baked = ctx.get("baked_clips", [])
@@ -704,7 +704,7 @@ def deliver(ctx):
             if norm > 1e-6:
                 head_axis = [round(float(c), 4) for c in (vec / norm)]
     except Exception as exc:  # noqa: BLE001
-        log(f"头方向读取跳过 · {exc}", "")
+        log(f"Head direction read skipped · {exc}", "")
     if orientation and orientation.get("apply"):
         # 已经摆正过：本地 +Y 就是头朝上，前端不用再做头向旋转
         head_axis = [0.0, 1.0, 0.0]
@@ -734,9 +734,9 @@ def deliver(ctx):
                         head_sign = 1.0 if spread_hi > spread_lo else -1.0
             head_axis = [0.0, 0.0, 0.0]
             head_axis[axis] = round(head_sign, 4)
-            log(f"头方向兜底：{'XYZ'[axis]} 轴 · 头朝{'正' if head_sign > 0 else '负'}方向（几何启发）", "")
+            log(f"Head direction fallback: {'XYZ'[axis]} axis · head facing {'positive' if head_sign > 0 else 'negative'} (geometric heuristic)", "")
         except Exception as exc:  # noqa: BLE001
-            log(f"头方向兜底跳过 · {exc}", "")
+            log(f"Head direction fallback skipped · {exc}", "")
 
     pos = {j["name"]: np.array(j["position"], float) for j in config.get("joints", [])}
     body = float(np.linalg.norm(pos["Head"] - pos["Abdomen"])) if {"Head", "Abdomen"} <= set(pos) else 0.0
@@ -753,12 +753,12 @@ def deliver(ctx):
             spread = float(np.max(extents))
             body = float(np.median(extents))
         except Exception as exc:  # noqa: BLE001
-            log(f"静态尺寸估算跳过 · {exc}", "")
+            log(f"Static size estimate skipped · {exc}", "")
     obs = ctx.get("observation")
     if obs is None and (work / "observation.json").is_file():
         obs = json.loads((work / "observation.json").read_text(encoding="utf-8"))
     taxon = (obs or {}).get("taxon") or {}
-    species = taxon.get("name_zh") or "待鉴定"
+    species = taxon.get("name_zh") or "Unidentified"
     latin = taxon.get("scientific") or "—"
 
     # 模型看图识别出的整块档案，前端 05/06 屏直接展示，不再让用户手填名字
@@ -830,20 +830,20 @@ def deliver(ctx):
         "stages": ["cutout", "prepare", "generate", "inspect"]
                   + (["identify"] if obs else []),
         "baked_clips": baked,
-        "notes": ["GLB 内嵌 PBR 纹理与 FK 骨骼"
-                  if not static_mode else "GLB 内嵌 PBR 纹理；骨骼绑定未通过，改为静态展示",
-                  "尺寸为模型单位，未做真实比例标定",
-                  "单图未见结构为模型推测；FK 可编辑，无 IK；关键帧已烘焙进 GLB animations",
-                  {"full": "动画范围：全部附肢",
-                   "partial": "动画范围：部分附肢（" + "、".join(scope.get("disabled_chains", [])) + " 改为静态）",
-                   "static": "动画范围：静态展示（绑定未通过，已关闭待机动画）"}[anim["scope"]]],
+        "notes": ["GLB embeds PBR textures and an FK skeleton"
+                  if not static_mode else "GLB embeds PBR textures; rigging failed, switching to static display",
+                  "Dimensions are model units; no real-world scale calibration",
+                  "Structures not visible in the single view are inferred; FK only, no IK; keyframes baked into GLB animations",
+                  {"full": "Animation scope: all appendages",
+                   "partial": "Animation scope: some appendages (" + "、".join(scope.get("disabled_chains", [])) + " switched to static)",
+                   "static": "Animation scope: static display (rigging failed; idle animation disabled)"}[anim["scope"]]],
     }
     (work / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     emit(ev="progress", p=100)
     emit(ev="done", glb=f"work/{work.name}/deliver/{glb.name}",
          cutout=cutout_url(ctx),
          info={"joints": joints, "selected_axis": ctx["selected_axis"],
-               "wingspan": f"{spread:.2f} u", "bodyLength": f"{body:.2f} u", "mass": "未称量",
+               "wingspan": f"{spread:.2f} u", "bodyLength": f"{body:.2f} u", "mass": "Not weighed",
                "species": species, "latin": latin, "chains": chains,
                "record": record,
                "kind": kind, "display_layout": layout,
@@ -852,9 +852,9 @@ def deliver(ctx):
                "static_fallback": static_mode,
                "captured_at": ctx.get("captured_at", "")})
     if static_mode:
-        log(f"成品：{glb.name} · 静态展示（无骨骼）", "hi")
+        log(f"Output: {glb.name} · static display (no skeleton)", "hi")
     else:
-        log(f"成品：{glb.name} · FK {joints} 关节 / {chains} 条附肢链", "ok")
+        log(f"Output: {glb.name} · FK {joints} joints / {chains} appendage chains", "ok")
 
 
 # ---------------------------------------------------------------- 入口
@@ -905,7 +905,7 @@ def resume_context(ctx):
 
 def mock_frames(work):
     if not MOCK_IMAGE.is_file():
-        raise SystemExit(f"缺少 mock 照片：{MOCK_IMAGE}")
+        raise SystemExit(f"Missing mock photo: {MOCK_IMAGE}")
     src = work / "mock"
     src.mkdir(parents=True, exist_ok=True)
     frames = {}
@@ -918,12 +918,12 @@ def mock_frames(work):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--work", required=True, help="本次运行目录（绝对路径）")
-    cli.add_argument("--frames", help="JSON：[{axis,path}]，缺省用 mock 图")
-    cli.add_argument("--mock", action="store_true", help="用 assets/mock 的照片充当三轴原图")
+    cli.add_argument("--work", required=True, help="job directory (absolute path)")
+    cli.add_argument("--frames", help="JSON: [{axis,path}]; defaults to the mock photo")
+    cli.add_argument("--mock", action="store_true", help="use the photos in assets/mock as the three axis frames")
     cli.add_argument("--resume-job")
-    cli.add_argument("--only", help="只跑到指定阶段（调试用）")
-    cli.add_argument("--from", dest="start_at", help="从指定阶段开始（复跑用）")
+    cli.add_argument("--only", help="stop after the given stage (debugging)")
+    cli.add_argument("--from", dest="start_at", help="start from the given stage (re-run)")
     cli.add_argument("--captured-at", default="")
     args = cli.parse_args()
 
@@ -945,7 +945,7 @@ def main():
     if args.start_at:
         names = [name for name, _ in stages]
         if args.start_at not in names:
-            raise SystemExit(f"未知阶段 {args.start_at}；可选：{', '.join(names)}")
+            raise SystemExit(f"Unknown stage {args.start_at}; available: {', '.join(names)}")
         stages = stages[names.index(args.start_at):]
         resume_context(ctx)
     try:
@@ -958,11 +958,11 @@ def main():
             except Exception as exc:  # noqa: BLE001
                 detail = (str(exc).strip().splitlines() or [exc.__class__.__name__])[0][:160]
                 if name in ("rig", "validate") and not ctx.get("static_fallback"):
-                    log(f"{'骨骼绑定' if name == 'rig' else '绑定验证'}失败 → 转为静态展示，不做动画：{detail}", "hi")
+                    log(f"{'Rigging' if name == 'rig' else 'Rig validation'} failed → falling back to static display without animation: {detail}", "hi")
                     ctx["static_fallback"] = True
                     ctx["candidate"] = ctx.get("generated")
                     ctx["animation_scope"] = {"scope": "static", "disabled_chains": []}
-                    emit(ev="stage", id=name, state="done", detail="降级：静态展示")
+                    emit(ev="stage", id=name, state="done", detail="Degraded: static display")
                     continue
                 raise
             if ctx.get("pending"):

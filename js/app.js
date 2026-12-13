@@ -14,9 +14,9 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
 const pad2 = (n) => String(n).padStart(2, '0');
 
 const TITLES = {
-  start: '开始', place: '入罩', capture: '采集',
-  scanning: '重建', model: '标本', naming: '档案',
-  release: '发布'
+  start: 'Start', place: 'Place', capture: 'Capture',
+  scanning: 'Reconstruct', model: 'Specimen', naming: 'Record',
+  release: 'Release'
 };
 const ORDER = Object.keys(TITLES);
 
@@ -126,18 +126,18 @@ function runPlacement() {
     return;
   }
   wrap.dataset.state = 'idle';
-  val.textContent = '等待生物体';
+  val.textContent = 'Waiting for organism';
   bar.style.width = '0%';
   btn.disabled = true;
 
   placeTimers.push(setTimeout(() => {
-    val.textContent = '感应到活动 · 校准中';
+    val.textContent = 'Activity detected · calibrating';
     bar.style.width = '52%';
   }, 1500));
 
   placeTimers.push(setTimeout(() => {
     wrap.dataset.state = 'ready';
-    val.textContent = '已就位 0.42 g';
+    val.textContent = 'Seated · 0.42 g';
     bar.style.width = '100%';
     btn.disabled = false;
   }, 2900));
@@ -179,15 +179,15 @@ function stopCamera() {
 function cameraErrorText(e) {
   const name = (e && e.name) || '';
   if (name === 'NotAllowedError' || name === 'SecurityError') {
-    return '摄像头权限被拒绝：点地址栏的相机图标允许一次';
+    return 'Camera permission denied: click the camera icon in the address bar and allow once';
   }
   if (name === 'NotFoundError' || name === 'OverconstrainedError') {
-    return '没有检测到可用摄像头，请检查连接后重试';
+    return 'No camera found. Check the connection and try again';
   }
   if (name === 'NotReadableError' || name === 'TrackStartError') {
-    return '摄像头被别的程序占用了（会议软件 / 相机 App），关掉再试';
+    return 'The camera is in use by another app (meeting / camera app). Close it and retry';
   }
-  return '摄像头打不开，请重试';
+  return 'Camera failed to open. Try again';
 }
 
 /** 打开本机摄像头：优先后置（手机），台式机 / 笔记本自动退回默认摄像头 */
@@ -195,11 +195,11 @@ async function startCamera() {
   const v = $('#cam');
   if (!v) return;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    camHint('这个浏览器不支持调用摄像头');
+    camHint('This browser cannot access the camera');
     return;
   }
   if (!window.isSecureContext) {
-    camHint('当前是 http:// 局域网地址，浏览器不允许开摄像头；用 localhost / 127.0.0.1 或 https 打开');
+    camHint('This plain http:// LAN address cannot use the camera; open it via localhost / 127.0.0.1 or https');
     return;
   }
 
@@ -407,7 +407,7 @@ async function shoot() {
     // 没有可用相机：提示一句，并顺手再申请一次（权限刚允许时第一下常是空的）
     shotCount = 0;
     if (!camStream) {
-      camHint('摄像头还没就绪，可以再按一次');
+      camHint('Camera is not ready yet — press again');
       startCamera();
     }
     return;
@@ -465,11 +465,11 @@ function acceptUploadedPhoto(file) {
     shooting = false;
     showCapturedPhoto(dataUrl);
     enterShotState();
-    camHint('已用上传的照片，点「开始生成标本」继续');
+    camHint('Using the uploaded photo. Tap "Generate" to continue');
   };
   img.onerror = () => {
     URL.revokeObjectURL(url);
-    camHint('这张图读不出来，换一张试试');
+    camHint('Could not read this image. Try another one');
   };
   img.src = url;
 }
@@ -490,7 +490,7 @@ function onScanUpdate({ phase, pct }) {
   // 显影完成但 done 还没到（后期步骤仍在跑）：先不解锁「查看标本」
   if (!result) {
     const hint = $('#scan-hint');
-    if (hint) hint.textContent = '标本已就绪 · 后期处理中';
+    if (hint) hint.textContent = 'Ready · post-processing';
     return;
   }
   finishScanUI();
@@ -501,25 +501,25 @@ function finishScanUI() {
   const state = $('#scan-state');
   const hint = $('#scan-hint');
   const btn = $('#btn-scan-next');
-  $('#scan-title').textContent = '扫描完成';
-  if (state) state.textContent = '扫描完成';
-  if (hint) hint.textContent = '标本已就绪 · 拖动旋转，双指缩放';
+  $('#scan-title').textContent = 'Scan complete';
+  if (state) state.textContent = 'Scan complete';
+  if (hint) hint.textContent = 'Ready · drag to rotate, pinch to zoom';
   // 收尾：读数滚到最后一个阶段
   advanceScanStepTo(SCAN_STEPS.length - 1);
   if (btn) {
     btn.disabled = false;
-    btn.innerHTML = '查看标本<em>↗</em>';
+    btn.innerHTML = 'View';
     btn.setAttribute('data-action', 'scan-next');
   }
 }
 
 /* agent 流水线的细阶段（SSE stage id）→ 屏上汇总展示的几个步骤 */
 const SCAN_STEPS = [
-  { ids: ['cutout', 'prepare'],           label: '抠图预处理' },
-  { ids: ['generate'],                    label: '生成 3D 模型' },
-  { ids: ['inspect', 'rig', 'validate'],  label: '识别与绑骨' },
-  { ids: ['animate'],                     label: '待机动画' },
-  { ids: ['identify'],                    label: '观察档案' },
+  { ids: ['cutout', 'prepare'],           label: 'Cutout prep' },
+  { ids: ['generate'],                    label: 'Generate 3D model' },
+  { ids: ['inspect', 'rig', 'validate'],  label: 'Analyze & rig' },
+  { ids: ['animate'],                     label: 'Idle animation' },
+  { ids: ['identify'],                    label: 'Observation record' },
 ];
 
 /* 滚动式阶段读数：一行只显示当前阶段，完成一个阶段整行向上滚出、
@@ -593,7 +593,7 @@ async function runScan() {
 
   if (!capturedFrames || !capturedFrames.length) {
     const hint = $('#upload-hint');
-    if (hint) hint.textContent = '还没有照片：允许浏览器使用相机后再按一次快门';
+    if (hint) hint.textContent = 'No photo yet: allow camera access and press the shutter again';
     return;
   }
 
@@ -610,14 +610,14 @@ async function runScan() {
   const next = $('#btn-scan-next');
 
   if (pct) pct.textContent = '0';
-  if (state) state.textContent = 'agent 工作中';
+  if (state) state.textContent = 'Agent working';
   resetScanSteps();
-  if (title) title.textContent = '正在生成数字身影 ......';
-  if (sub) sub.textContent = '透明观察盒';
-  if (hint) hint.textContent = '射线正在采集昆虫与观察盒的表面';
+  if (title) title.textContent = 'Generating a Digital Form...';
+  if (sub) sub.textContent = 'Transparent observation box';
+  if (hint) hint.textContent = 'Scanning the insect and the surface of the observation box';
   if (next) {
     next.disabled = true;
-    next.innerHTML = '生成中<em>↗</em>';
+    next.innerHTML = 'Generating...';
     next.setAttribute('data-action', '');
   }
 
@@ -649,10 +649,10 @@ async function runScan() {
         if (revealed || !previewCutout) return;
         revealed = true;
         scanScene.revealCutout(previewCutout, { kind: previewKind || 'ground', layout: previewLayout })
-          .catch((e) => { revealed = false; console.warn('[scan] 提前显影失败：', e); });
+          .catch((e) => { revealed = false; console.warn('[scan] early reveal failed:', e); });
       }
     });
-    if (state) state.textContent = '正在载入标本';
+    if (state) state.textContent = 'Loading';
     const info = generated.info || {};
     if (!revealed) {
       await scanScene.revealCutout(
@@ -666,19 +666,19 @@ async function runScan() {
     // 提前显影时 complete 早已触发、onUpdate 不会再发：这里补完成态 UI
     if (scanScene.mode === 'complete') finishScanUI();
     const rec = info.record || {};
-    if (sub) sub.textContent = `${rec.name_zh || info.species || '标本'} · 透明观察盒`;
+    if (sub) sub.textContent = `${rec.name_zh || info.species || 'Unidentified'} · transparent observation box`;
     const encEl = $('#scan-enc');
     if (encEl) encEl.textContent = rec.encounter?.encounter_id || 'ENCOUNTER-001';
   } catch (error) {
     scanScene?.reset();
-    if (state) state.textContent = '标本加载失败';
+    if (state) state.textContent = 'Failed to load';
     if (hint) hint.textContent = error.message;
     if (next) {
       next.disabled = false;
-      next.innerHTML = '重新扫描<em>↗</em>';
+      next.innerHTML = 'Rescan';
       next.setAttribute('data-action', 'retry-scan');
     }
-    console.warn('[scan] 标本未就绪', error);
+    console.warn('[scan] specimen not ready', error);
   } finally {
     scanning = false;
   }
@@ -692,7 +692,7 @@ async function preloadModelThenGo() {
   if (btn) {
     btn.disabled = true;
     btn.classList.add('is-loading');
-    btn.innerHTML = '<span class="spin" aria-hidden="true"></span>标本生成中';
+    btn.innerHTML = '<span class="spin" aria-hidden="true"></span>Generating';
   }
   try {
     if (result) {
@@ -700,13 +700,13 @@ async function preloadModelThenGo() {
       await viewer.loadGLB(result.glb, { animation: result.info.animation, kind: specimenKind(result.info), headAxis: result.info.head_axis });
     }
   } catch (e) {
-    console.warn('[scan-next] 模型预载失败，进屏后再试', e);
+    console.warn('[scan-next] model preload failed, retry on entering the screen', e);
   }
   await wait(Math.max(0, 900 - (performance.now() - started)));
   if (btn) {
     btn.disabled = false;
     btn.classList.remove('is-loading');
-    btn.innerHTML = '查看标本<em>↗</em>';
+    btn.innerHTML = 'View';
   }
   go('model');
 }
@@ -731,7 +731,7 @@ async function enterModel() {
     viewer._resize();
     await viewer.loadGLB(result.glb, { animation: result.info.animation, kind: specimenKind(result.info), headAxis: result.info.head_axis });
   } catch (error) {
-    console.error('[model] 模型加载失败', error);
+    console.error('[model] model failed to load', error);
   }
 }
 
@@ -757,7 +757,7 @@ function enterNaming() {
   const conf = rec.confidence;
   $('#d-class').textContent = join(rec.classification);
   $('#d-conf').textContent = conf != null
-    ? `${Math.round(Number(conf) * 100)}%${rec.needs_review ? ' · 待复核' : ''}` : '—';
+    ? `${Math.round(Number(conf) * 100)}%${rec.needs_review ? ' · needs review' : ''}` : '—';
   $('#d-features').textContent = join(rec.features);
   $('#d-colors').textContent = join(rec.colors);
   $('#d-structures').textContent = join(rec.structures);
@@ -771,9 +771,9 @@ function enterNaming() {
 function varietyOf(spec) {
   const species = String((spec && spec.species) || '').replace(/^疑似/, '').trim();
   const latin = String((spec && spec.latin) || '').replace(/\s+/g, ' ').trim();
-  if (species && species !== '待鉴定' && species !== '未知' && species !== '未命名标本') return species;
+  if (species && !['待鉴定', '未知', '未命名标本', 'Unidentified', 'Unknown', 'Untitled'].includes(species)) return species;
   if (latin && latin !== '—') return latin;
-  return '未命名标本';
+  return 'Untitled';
 }
 
 /* 学名里的 sp./cf. 之类只是「没定到种」的标记，不是种加词 */
@@ -844,7 +844,7 @@ function confirmName() {
   current = store.add({
     name,
     replay,
-    species: info.species || '未知',
+    species: info.species || 'Unknown',
     latin: info.latin || '',
     // 学名 + 分类阶元：下次同种再拍时按它归堆，中文名漂移（皮蠹 / 白腹皮蠹）不影响序号
     taxon: {
@@ -875,9 +875,9 @@ function fillReleaseCard() {
   const size = cmText(rec.body_length_cm) || cmText(rec.wingspan_cm) || '';
   const when = capturedAt || current?.date || rec.encounter?.date || '';
   $('#rel-card-name').textContent = current?.name || '—';
-  $('#rel-card-when').textContent = when ? `相遇于：${formatWhen(when)}` : '相遇于：—';
+  $('#rel-card-when').textContent = when ? `Encountered: ${formatWhen(when)}` : 'Encountered: —';
   const sizeEl = $('#rel-card-size');
-  sizeEl.textContent = size ? `体长：${size}` : '';
+  sizeEl.textContent = size ? `Body length: ${size}` : '';
   sizeEl.hidden = !size;
   card.hidden = !current;
 }
@@ -887,14 +887,14 @@ async function enterRelease() {
   const btn = $('#btn-release');
   const open = $('#rel-open');
   const status = $('#rel-status');
-  $('#rel-title').textContent = '让生命回归自然';
+  $('#rel-title').textContent = 'Let Life Return to Nature';
   fillReleaseCard();
   // 顺手把上一轮的转圈收掉（失败重试 / 返回这一屏时可能还挂着）
-  setReleaseLoading(false, '确认放归');
+  setReleaseLoading(false, 'I Have Released the insect');
   // 这一屏只留一个主按钮：状态行、打开图谱、再看看、再放一只都不出现
   open.classList.add('hidden');
-  // 发布成功后保留「再放一只」：展台要能重新开始，不能只靠刷新
-  $('#rel-again').classList.toggle('hidden', !published);
+  // 「Release another」从进入这一屏就可见：确认放归这一步就能直接放下一只，不必等发布完成
+  $('#rel-again').classList.remove('hidden');
   status.textContent = '';
   status.classList.add('hidden');
 
@@ -908,7 +908,7 @@ async function enterRelease() {
   canvas.style.visibility = 'hidden';
   const cutout = result?.cutout || (devMode === 'replay' ? result?.input || replayInput : '');
   try {
-    if (!cutout) throw new Error('没有透明抠图');
+    if (!cutout) throw new Error('No transparent cutout');
     if (!relScene) relScene = new Specimen2p5d(canvas, { releasePreview: true });
     canvas.closest('.screen').dataset.kind = current.kind;
     await relScene.load(cutout, {
@@ -917,9 +917,9 @@ async function enterRelease() {
     });
     canvas.style.visibility = '';
   } catch (e) {
-    console.error('[release] 2.5D 粒子生成失败', e);
+    console.error('[release] 2.5D particle generation failed', e);
     autoPublish = false;
-    status.textContent = '标本预览加载失败';
+    status.textContent = 'Preview failed to load';
     status.classList.remove('hidden');
   }
   btn.disabled = false;
@@ -982,12 +982,12 @@ function gotoGallery(url) {
   const frame = $('#gallery-frame');
   // 没有层（旧版页面 / 意外结构）：退回整页跳，至少能到图谱
   if (!layer || !frame) {
-    setReleaseLoading(true, '放归中');
+    setReleaseLoading(true, 'Releasing');
     window.location.assign(url);
     return;
   }
 
-  setReleaseLoading(true, '放归中');
+  setReleaseLoading(true, 'Releasing');
 
   const target = withParams(url, 'embed=1');
   // 已经装过同一个地址（上次停在图谱 / 重复点）：不会再发 ready，直接切
@@ -1008,7 +1008,7 @@ function gotoGallery(url) {
   const tip = $('#gallery-loading');
   if (tip) {
     tip.style.display = '';
-    tip.textContent = '接通图谱…';
+    tip.textContent = 'Connecting to the atlas…';
   }
 
   frame.setAttribute('src', target);
@@ -1038,7 +1038,7 @@ function revealGallery() {
   const back = $('#gallery-back');
   if (back) back.style.display = '';
   highlightBack(false);
-  setReleaseLoading(false, '确认放归');
+  setReleaseLoading(false, 'I Have Released the insect');
   requestAnimationFrame(() => { layer.style.transition = ''; });
   // 键盘整块交给图谱页：父页的 keynav 立刻让位，别再兜候选、也别抢焦点
   document.body.setAttribute('data-keynav-off', '');
@@ -1088,7 +1088,7 @@ async function doRelease() {
   if (!current) return;
 
   // 整个发布过程只在按钮上转圈，屏幕别的部分不动
-  setReleaseLoading(true, '正在发布');
+  setReleaseLoading(true, 'Publishing');
   status.textContent = '';
 
   // 回放演示：只在本地演一遍，不写 catalog。图谱里只会多出「真的放飞」的那几只
@@ -1117,10 +1117,10 @@ async function doRelease() {
     gotoGallery(galleryHref());
   } catch (e) {
     console.error(e);
-    setReleaseLoading(false, '确认放归');
+    setReleaseLoading(false, 'I Have Released the insect');
     // 只有在出错时才把提示露出来，正常流程屏幕上不多一行字
     status.classList.remove('hidden');
-    status.textContent = '发布失败：' + e.message;
+    status.textContent = 'Publish failed: ' + e.message;
   }
 }
 
@@ -1143,7 +1143,7 @@ function restart() {
   $('#rel-status').classList.add('hidden');
   $('#rel-open').classList.add('hidden');
   $('#rel-again').classList.add('hidden');
-  setReleaseLoading(false, '确认放归');
+  setReleaseLoading(false, 'I Have Released the insect');
   // 再放一只 = 把观察罩打开、放下一只，所以要回到 02 入罩，
   // 不是回到 01 的开场动画（那等于把整站重来一遍）。
   go('place');

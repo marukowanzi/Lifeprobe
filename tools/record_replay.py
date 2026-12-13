@@ -24,7 +24,7 @@ def main():
     cli.add_argument("--log", required=True)
     cli.add_argument("--work", required=True)
     cli.add_argument("--name", default="beetle")
-    cli.add_argument("--info", default="{}", help="覆盖 done 事件里的 info 字段（JSON）")
+    cli.add_argument("--info", default="{}", help="override the info field of the done event (JSON)")
     args = cli.parse_args()
 
     events, done = [], None
@@ -42,7 +42,7 @@ def main():
         if data.get("ev") == "done":
             done = data
     if done is None:
-        raise SystemExit("日志里没有 done 事件，先跑完一次完整流水线")
+        raise SystemExit("the log has no done event; run a full pipeline first")
 
     work = Path(args.work)
     models = ROOT / "assets" / "models"
@@ -63,7 +63,7 @@ def main():
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps({"events": events, "done": done}, ensure_ascii=False, indent=1),
                       encoding="utf-8")
-    print(f"回放档已写入 {target.relative_to(ROOT)} · {len(events)} 条事件 · "
+    print(f"Replay archive written to {target.relative_to(ROOT)} · {len(events)} events · "
           f"GLB {glb.stat().st_size // 1024 // 1024} MB")
 
 

@@ -24,7 +24,7 @@ function loadEnclosureOnce() {
     enclosurePromise = loadEnclosureGeometry()
       .then((r) => r.geometry)
       .catch((e) => {
-        console.warn('[specimen] 灯箱几何加载失败，标本按原位显示', e);
+        console.warn('[specimen] failed to load enclosure geometry, showing specimen in place', e);
         enclosurePromise = null;
         return null;
       });
@@ -267,7 +267,7 @@ export class SpecimenViewer {
     // 每次生成 / 换一只，都把它按表面法线贴到灯箱上
     if (this.lightboxOn) {
       try { await this._seatOnLightbox(); }
-      catch (e) { console.warn('[specimen] 灯箱贴合失败，标本按原位显示', e); }
+      catch (e) { console.warn('[specimen] seating failed, showing specimen in place', e); }
       if (this.model) this.model.visible = true;   // 贴好、取好景再露面
     }
 

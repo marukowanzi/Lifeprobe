@@ -22,18 +22,18 @@ export const ENCLOSURE_URL = './assets/lightbox/enclosure.bin';
  */
 export async function loadEnclosureGeometry(url = ENCLOSURE_URL, expectedTriangles = 62548) {
   const res = await fetch(url);
-  if (!res.ok) throw new Error(`灯箱几何加载失败：${res.status} ${url}`);
+  if (!res.ok) throw new Error(`Failed to load enclosure geometry: ${res.status} ${url}`);
   const buffer = await res.arrayBuffer();
 
   // 非索引三角面：每顶点 8 个 float32（position 3 + normal 3 + uv 2）
   const stride = 8;
   const floats = buffer.byteLength / 4;
-  if (floats % stride !== 0) throw new Error('灯箱几何长度不是 8 float 的整数倍');
+  if (floats % stride !== 0) throw new Error('Enclosure geometry length is not a multiple of 8 floats');
   const vertices = floats / stride;
-  if (vertices % 3 !== 0) throw new Error('灯箱几何不是非索引三角面');
+  if (vertices % 3 !== 0) throw new Error('Enclosure geometry is not an indexed triangle mesh');
   const triangles = vertices / 3;
   if (expectedTriangles && triangles !== expectedTriangles) {
-    console.warn(`灯箱三角面数 ${triangles}，与参考稿 ${expectedTriangles} 不一致`);
+    console.warn(`Enclosure triangle count ${triangles} does not match the reference ${expectedTriangles}`);
   }
 
   const data = new THREE.InterleavedBuffer(new Float32Array(buffer), stride);
@@ -231,7 +231,7 @@ export function pickLandingPoint(surface, {
   footprint = 0.12,
   normalDot = 0.5,
 } = {}) {
-  if (!camera) throw new Error('pickLandingPoint 需要相机');
+  if (!camera) throw new Error('pickLandingPoint requires a camera');
 
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
@@ -427,7 +427,7 @@ export function seatOnSurface(surface, anchor, pose, model, clearance = 0.008, s
 
   const box = new THREE.Box3().setFromPoints(points);
   const dim = box.getSize(new THREE.Vector3());
-  if (dim.x <= 0 || dim.y <= 0) throw new Error('模型采样点退化，无法贴合');
+  if (dim.x <= 0 || dim.y <= 0) throw new Error('Model sample points degenerate; cannot seat');
 
   // 大模型点数动辄几十万：等距抽稀到 sampleLimit，保证贴合在秒级完成
   let samples = points;
@@ -485,7 +485,7 @@ export function seatOnSurface(surface, anchor, pose, model, clearance = 0.008, s
     }
   }
 
-  if (!covered) throw new Error('灯箱表面在该位置没有可投影的三角面');
+  if (!covered) throw new Error('No triangle on the enclosure surface can be projected here');
 
   const offset = clearance - minGap;
   pose.position.z += offset;
@@ -591,7 +591,7 @@ export function attachToSurface(surface, model, {
     ? target.clone().sub(from)
     : new THREE.Vector3(0, 0, -1);
   const contact = raycastSurface(surface, from, dir);
-  if (!contact) throw new Error('射线没有命中灯箱表面');
+  if (!contact) throw new Error('Ray did not hit the enclosure surface');
 
   const frame = normalBasis(contact.normal);
 
@@ -615,7 +615,7 @@ export function attachToSurface(surface, model, {
   let box = new THREE.Box3().setFromObject(pose, true);
   const sz = box.getSize(new THREE.Vector3());
   const longest = Math.max(sz.x, sz.y, sz.z);
-  if (!Number.isFinite(longest) || longest <= 0) throw new Error('模型尺寸异常，无法贴合');
+  if (!Number.isFinite(longest) || longest <= 0) throw new Error('Model dimensions invalid; cannot seat');
   pose.scale.setScalar(size / longest);
   anchor.updateMatrixWorld(true);
 

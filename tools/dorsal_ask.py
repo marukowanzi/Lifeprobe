@@ -27,21 +27,21 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import identify as I  # noqa: E402  复用 _session/_data_url/_parse_json
 
-PROMPT = """你在看一只昆虫 3D 模型的正射侧视图（平行投影，不是透视照片）。
-画面横向是模型的 X 轴，纵向是模型的 Z 轴：**画面正上方 = +Z，正下方 = −Z**。
-可能同时给两张（同一只虫的两个侧面），两个视角的上下方向一致，都按「上=+Z」看。
+PROMPT = """You are looking at an orthographic side view of an insect 3D model (parallel projection, not a perspective photo).
+The image's horizontal axis is the model's X axis, the vertical axis is the model's Z axis: **top of the image = +Z, bottom = −Z**.
+Two images may be given at once (two sides of the same insect); both share the same up/down orientation, always read with "up = +Z".
 
-只回答一件事：这只虫的**足（步足/腿）**朝画面的哪一侧伸。
-3D 模型常把足做得很细、也可能与身体重叠；只依据图上真实可见的细长伸出结构判断，
-不要按「蛾/甲虫的足通常在腹面」这种常识补出来。看不清就答 unclear。
+Answer exactly one question: which side of the image do this insect's **legs** extend toward?
+3D models often render legs very thin or overlapping the body; judge only from slender protruding structures actually visible in the image.
+Do not fill in from general knowledge such as "moth/beetle legs usually sit on the ventral side". If unclear, answer unclear.
 
-只输出一个 JSON 对象，不要 markdown，不要解释：
-{"feet_side":"up|down|both|none|unclear","confidence":0.0,"why":"一句话，指出你看到的足在画面的哪个位置"}
+Output a single JSON object only, no markdown, no explanation:
+{"feet_side":"up|down|both|none|unclear","confidence":0.0,"why":"one sentence naming where in the image you see the legs"}
 
-字段说明：
-- feet_side：足主要伸向画面上方填 up，伸向下方填 down，上下都有填 both，看不到足填 none，看不清填 unclear。
-- confidence：0–1。
-- why：必须提到画面里的具体位置（例如「身体右下方有四根细长结构」）。
+Field notes:
+- feet_side: legs mainly extend upward -> up; downward -> down; both -> both; no legs visible -> none; unclear -> unclear.
+- confidence: 0–1.
+- why: must mention a specific location in the image (e.g. "four slender structures at the lower right of the body").
 """
 
 # 画面纵向是 z，上方 = +Z：足朝下 = 足在 −Z = 背在 +Z
@@ -70,12 +70,12 @@ def ask(views, model=None):
         timeout=int(os.environ.get("DORSAL_TIMEOUT") or 120),
     )
     if response.status_code == 402:
-        raise RuntimeError("TokenHub 无可用额度：去 https://console.cloud.tencent.com/tokenhub/inference 开通后付费")
+        raise RuntimeError("TokenHub has no available quota: enable pay-as-you-go at https://console.cloud.tencent.com/tokenhub/inference")
     if response.status_code >= 400:
-        raise RuntimeError(f"视觉接口 HTTP {response.status_code}：{response.text[:200]}")
+        raise RuntimeError(f"Vision API HTTP {response.status_code}: {response.text[:200]}")
     data = response.json()
     if data.get("error"):
-        raise RuntimeError(f"判读失败：{data['error']}")
+        raise RuntimeError(f"Reading failed: {data['error']}")
     message = (data.get("choices") or [{}])[0].get("message") or {}
     parsed = I._parse_json(message.get("content"))
     side = str(parsed.get("feet_side") or "unclear").strip().lower()
@@ -91,13 +91,13 @@ def ask(views, model=None):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--view", action="append", required=True,
-                   help="侧视投影 PNG，可重复；建议先给 XZ_front，再给 ZY_front")
+                   help="lateral projection PNG, repeatable; suggested order: XZ_front, then ZY_front")
     p.add_argument("--model")
-    p.add_argument("--out", help="把结果 JSON 写到这里")
+    p.add_argument("--out", help="write the resulting JSON here")
     args = p.parse_args()
     for view in args.view:
         if not Path(view).is_file():
-            raise SystemExit(f"没有这张图：{view}")
+            raise SystemExit(f"No such view: {view}")
     result = ask(args.view, args.model)
     text = json.dumps(result, ensure_ascii=False, indent=2)
     if args.out:

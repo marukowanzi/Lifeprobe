@@ -409,11 +409,11 @@ def _analyse_ground(mask, emit=None):
             body, r_open = opened, radius
             break
     if body is None:
-        raise RuntimeError("开运算后分不出躯干：剪影可能粘连成一片")
+        raise RuntimeError("Cannot separate the trunk after opening: the silhouette may be fused")
     cover = float(body.sum() / mask.sum())
     if emit:
-        emit(f"剪影 {mask.shape[1]}×{mask.shape[0]} · 内切半径 {r_body}px · 开运算半径 {r_open}px · "
-             f"躯干占 {cover:.0%}")
+        emit(f"Silhouette {mask.shape[1]}×{mask.shape[0]} · inscribed radius {r_body}px · opening radius {r_open}px · "
+             f"trunk covers {cover:.0%}")
 
     bys, bxs = np.nonzero(body)
     pts = np.c_[bxs, bys].astype(float)
@@ -451,7 +451,7 @@ def _analyse_ground(mask, emit=None):
     for index, cluster in enumerate(kept):
         cluster["id"] = index
     if emit:
-        emit(f"附肢 {len(kept)} 段（长度 ≥ 8% 虫体尺寸）")
+        emit(f"{len(kept)} appendages (length ≥ 8% of body size)")
     return {"kind": "ground", "mask": mask, "body": body, "centre": centre, "axes": vt, "lo": lo, "hi": hi,
             "span": span, "clusters": kept, "cover": cover, "r_open": r_open}
 
@@ -463,7 +463,7 @@ def _analyse_winged(mask, emit=None):
     axis, origin, score = _symmetry(mask, span)
     rows, values, cover, width = _profile(mask, axis, origin)
     if cover.sum() < 8:
-        raise RuntimeError("对称轴上没有取到虫体")
+        raise RuntimeError("No body found along the symmetry axis")
 
     # 身体主段 = 最长的一段连续覆盖（沿轴穿过身体的那段）
     cover_runs = _runs(cover)
@@ -507,7 +507,7 @@ def _analyse_winged(mask, emit=None):
     thorax = band(0.06, 0.32)
     abdomen = band(0.32, 0.98)
     if emit:
-        emit(f"对称轴重合度 {score:.2f} · 身体 {length:.0f} 行 · 半宽 {small:.1f}px（翅最宽 {max_width:.1f}px）")
+        emit(f"Symmetry score {score:.2f} · body {length:.0f} rows · half width {small:.1f}px (widest wing {max_width:.1f}px)")
 
     normal = np.array([-axis[1], axis[0]])
     return {"kind": "winged", "mask": mask, "axis": axis, "origin": origin, "normal": normal,
@@ -815,7 +815,7 @@ def analyse(image, kind="", emit=None, max_side=512):
     mask, size = load_mask(image, max_side)
     mask = _drop_specks(_fill_holes(mask), gap=max(4, round(0.015 * max(size))))
     if not mask.any():
-        raise RuntimeError("抠图是空的")
+        raise RuntimeError("The cutout is empty")
     if not kind:
         kind = _guess_kind(mask)
     if kind == "winged":
@@ -850,10 +850,10 @@ def build_layout(image, kind="", emit=None, debug_dir=None, max_side=512):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--image", required=True, help="透明抠图 PNG")
-    cli.add_argument("--out", required=True, help="输出 layout JSON")
+    cli.add_argument("--image", required=True, help="transparent cutout PNG")
+    cli.add_argument("--out", required=True, help="output layout JSON")
     cli.add_argument("--kind", choices=("winged", "ground"), default="")
-    cli.add_argument("--debug-dir", help="输出 clusters.png / resolved.png")
+    cli.add_argument("--debug-dir", help="write clusters.png / resolved.png")
     args = cli.parse_args()
     layout = build_layout(args.image, kind=args.kind, emit=print, debug_dir=args.debug_dir)
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)

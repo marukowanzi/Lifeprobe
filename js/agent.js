@@ -38,7 +38,7 @@ function accessKey() {
   return fromUrl || localStorage.getItem(KEY_STORE) || '';
 }
 function askKey() {
-  const v = window.prompt('这个站点设了口令，输入后即可本机记住：', '');
+  const v = window.prompt('This site uses a passphrase. Enter it to remember it on this device:', '');
   if (v) localStorage.setItem(KEY_STORE, v.trim());
   return (v || '').trim();
 }
@@ -70,40 +70,40 @@ const LOCAL = { glb: './assets/models/insect.glb', cutout: './assets/mock/moth_c
  * 与 tools/identify.py 的 few-shot 示例同构，保证「真实识别」和「兜底演示」出来的档案字段一致。
  */
 const LUNA_RECORD = {
-  name_zh: '月蛾',
+  name_zh: 'Luna Moth',
   scientific: 'Actias luna',
-  classification: ['动物界', '节肢动物门', '昆虫纲', '鳞翅目', '天蚕蛾科', '月蛾属'],
+  classification: ['Animalia', 'Arthropoda', 'Insecta', 'Lepidoptera', 'Saturniidae', 'Actias'],
   confidence: 0.92,
   needs_review: false,
-  features: ['浅绿色翅膀', '透明眼状斑', '细长后翅尾突'],
-  colors: ['浅绿色', '蓝绿色'],
-  patterns: ['四片翅膀具透明眼状斑', '边缘带粉褐色或黄色色带'],
-  structures: ['前翅', '后翅', '头部', '胸部', '腹部', '羽状触角', '三对足'],
+  features: ['Pale green wings', 'Transparent eyespots', 'Long slender hindwing tails'],
+  colors: ['Pale green', 'Blue green'],
+  patterns: ['Transparent eyespots on all four wings', 'Buff or yellow marginal bands'],
+  structures: ['Forewings', 'Hindwings', 'Head', 'Thorax', 'Abdomen', 'Feathery antennae', 'Three pairs of legs'],
   wingspan_cm: [7.5, 10.5],
-  activity: '成虫主要在夜间活动',
-  diet: '成虫不取食；幼虫取食植物叶片',
-  lifecycle: ['卵', '幼虫', '蛹', '成虫'],
-  behaviors: ['具有趋光行为', '成虫飞行能力较强', '夜间活动'],
-  notes: '月蛾的成虫没有功能性取食能力，主要依靠幼虫阶段积累的能量完成交配和繁殖。幼虫取食桦树、胡桃树、柿树和枫香树等叶片。',
+  activity: 'Adults are mainly nocturnal',
+  diet: 'Adults do not feed; larvae feed on leaves',
+  lifecycle: ['Egg', 'Larva', 'Pupa', 'Adult'],
+  behaviors: ['Attracted to light', 'Strong flyers', 'Nocturnal'],
+  notes: 'Adult Luna moths cannot feed and rely on energy stored during the larval stage for mating and reproduction. Larvae feed on birch, walnut, persimmon and sweetgum leaves.',
   encounter: {
     encounter_id: 'ENCOUNTER-001',
     date: '2026.11.30',
     time: '20:12:08',
-    place: '杭州超山风景区',
+    place: 'Chaoshan Scenic Area, Hangzhou',
     coords: '30.42°N, 120.20°E',
-    method: '夜间灯诱观察',
+    method: 'Night survey · light trap',
     light_source: 'UV LED',
     wavelength_nm: 365,
     illuminance_lx: 120,
-    ambient_light: '道路灯、建筑照明',
+    ambient_light: 'Street lamps, building lighting',
     temperature_c: 13,
     humidity_rh: 78,
     wind_ms: 1.8,
     rain_mm: 0,
-    cloud: '多云',
-    moon_phase: '盈凸月',
-    vegetation: '常绿乔木、灌木',
-    habitat: '城市公园林缘'
+    cloud: 'Cloudy',
+    moon_phase: 'Waxing gibbous',
+    vegetation: 'Evergreen trees, shrubs',
+    habitat: 'Urban park forest edge'
   }
 };
 
@@ -111,10 +111,10 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
 
 /* 兜底：桥接没起时，用占位模型把流程走完 */
 const FALLBACK = [
-  { t: 260, msg: '桥接服务未响应 · 退回占位模型', p: 6, hi: true },
-  { t: 420, msg: '载入本地 GLB / PLY', p: 30 },
-  { t: 560, msg: '演示流程走完，真实生成需要 tools/bridge.py', p: 70, ok: true },
-  { t: 320, msg: '标本已归档，等待命名', p: 100, ok: true }
+  { t: 260, msg: 'Bridge not responding · falling back to placeholder model', p: 6, hi: true },
+  { t: 420, msg: 'Loading local GLB / PLY', p: 30 },
+  { t: 560, msg: 'Demo flow complete; real generation needs tools/bridge.py', p: 70, ok: true },
+  { t: 320, msg: 'Specimen archived, awaiting a name', p: 100, ok: true }
 ];
 
 /**
@@ -147,7 +147,7 @@ export async function forgeSpecimen(opts = {}) {
     if (!res.ok) throw new Error('bridge ' + res.status);
     const { job, mode, input } = await res.json();
     onLog && onLog({
-      msg: mode === 'live' ? `挂载 skill / ${SKILL}` : `挂载 skill / ${SKILL} · 回放上次真实运行（预制输入）`,
+      msg: mode === 'live' ? `Mount skill / ${SKILL}` : `Mount skill / ${SKILL} · replaying the last real run (prepared input)`,
       kind: 'hi'
     });
     return await follow(job, { onLog, onProgress, onStage, onPreview, onArtifact, input });
@@ -155,8 +155,8 @@ export async function forgeSpecimen(opts = {}) {
     // 流水线自己报的错（缺额度、云端失败、取图不合格）必须如实抛出；
     // 只有桥接根本没起时才退回占位模型，否则界面会拿占位模型假装生成成功。
     if (e.fromWorkflow) throw e;
-    console.warn('[agent] 桥接不可用：', e);
-    onLog && onLog({ msg: `桥接不可用：${e.message}`, kind: 'hi' });
+    console.warn('[agent] bridge unavailable:', e);
+    onLog && onLog({ msg: `Bridge unavailable: ${e.message}`, kind: 'hi' });
     return fallbackDemo({ onLog, onProgress, onStage });
   }
 }
@@ -218,7 +218,7 @@ function follow(job, { onLog, onProgress, onStage, onPreview, onArtifact, input 
           });
           break;
         case 'error':
-          finish(reject, workflowError(data.msg || '工作流失败'));
+          finish(reject, workflowError(data.msg || 'Workflow failed'));
           break;
       }
     };
@@ -232,7 +232,7 @@ function follow(job, { onLog, onProgress, onStage, onPreview, onArtifact, input 
         try {
           const res = await fetch(`${API}/api/jobs/${job}${keyQuery()}`);
           if (res.status === 404) {
-            finish(reject, workflowError('任务记录已丢失（桥接服务重启过），请重新拍一次'));
+            finish(reject, workflowError('Task record lost (the bridge restarted). Please capture again.'));
             return;
           }
           if (!res.ok) return;
@@ -248,7 +248,7 @@ function follow(job, { onLog, onProgress, onStage, onPreview, onArtifact, input 
               info: normalize(snap.result.info, snap.result.replay)
             });
           } else if (snap.state === 'error') {
-            finish(reject, workflowError(snap.error || '工作流失败'));
+            finish(reject, workflowError(snap.error || 'Workflow failed'));
           }
         } catch (err) { /* 网络还没恢复，下一轮再看 */ }
       }, 4000);
@@ -256,7 +256,7 @@ function follow(job, { onLog, onProgress, onStage, onPreview, onArtifact, input 
 
     es.onerror = () => {
       if (settled) return;
-      onLog && onLog({ msg: '实时通道抖动，改用轮询兜底（任务不受影响）', kind: '' });
+      onLog && onLog({ msg: 'Live channel unstable, falling back to polling (task unaffected)', kind: '' });
       startPoll();
     };
   });
@@ -272,13 +272,13 @@ function workflowError(message) {
 function normalize(info = {}, replay = false) {
   return {
     name: '',
-    species: info.species || '待鉴定',
+    species: info.species || 'Unidentified',
     latin: info.latin || '—',
     // 模型看图识别出的整块档案：分类/特征/生态/小知识，前端直接展示，不再让用户取名
     record: info.record || {},
     wingspan: info.wingspan || '—',
     bodyLength: info.bodyLength || '—',
-    mass: info.mass || '未称量',
+    mass: info.mass || 'Not weighed',
     points: info.points || '—',
     joints: info.joints || 0,
     selectedAxis: info.selected_axis || '',
@@ -292,7 +292,7 @@ function normalize(info = {}, replay = false) {
 }
 
 async function fallbackDemo({ onLog, onProgress, onStage }) {
-  onStage && onStage({ id: 'fallback', label: '占位流程', state: 'start' });
+  onStage && onStage({ id: 'fallback', label: 'Placeholder flow', state: 'start' });
   for (const step of FALLBACK) {
     await wait(step.t);
     onLog && onLog({ msg: step.msg, kind: step.ok ? 'ok' : step.hi ? 'hi' : '' });
@@ -327,7 +327,7 @@ export async function publishSpecimen(opts = {}) {
     job: opts.job || '',
     name: opts.name || '',
     owner: opts.owner || '',
-    species: opts.species === '待鉴定' ? '' : (opts.species || ''),
+    species: opts.species === 'Unidentified' ? '' : (opts.species || ''),
     latin: opts.latin || '',
     upload: !!opts.upload        // 少了这一行，bridge 就不会给 publish.py 加 --upload
   };

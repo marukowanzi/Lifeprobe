@@ -34,13 +34,13 @@ def parse(path):
     data = Path(path).read_bytes()
     magic, version, total = struct.unpack("<4sII", data[:12])
     if magic != GLB_MAGIC or total != len(data):
-        raise ValueError(f"{path} 不是完整的 GLB")
+        raise ValueError(f"{path} is not a complete GLB")
     clen = struct.unpack("<I", data[12:16])[0]
     doc = json.loads(data[20:20 + clen])
     offset = 20 + clen
     blen, btype = struct.unpack("<II", data[offset:offset + 8])
     if btype != BIN_CHUNK:
-        raise ValueError("缺少 BIN chunk")
+        raise ValueError("missing BIN chunk")
     return doc, bytearray(data[offset + 8:offset + 8 + blen])
 
 
@@ -86,9 +86,9 @@ def neutralize(pixels, chroma, gamma, exposure):
 def main():
     cli = argparse.ArgumentParser(description=__doc__,
                                   formatter_class=argparse.RawDescriptionHelpFormatter)
-    cli.add_argument("--model", required=True, help="输入 GLB")
-    cli.add_argument("--out", help="输出 GLB（默认原地覆盖）")
-    cli.add_argument("--texture", default="texture_pbr_v128", help="要处理的 baseColor 贴图名")
+    cli.add_argument("--model", required=True, help="input GLB")
+    cli.add_argument("--out", help="output GLB (overwrites in place by default)")
+    cli.add_argument("--texture", default="texture_pbr_v128", help="baseColor texture name to process")
     cli.add_argument("--chroma", type=float, default=0.10)
     cli.add_argument("--gamma", type=float, default=1.25)
     cli.add_argument("--exposure", type=float, default=0.90)
@@ -110,7 +110,7 @@ def run(model, out, texture="texture_pbr_v128", chroma=0.10, gamma=1.25, exposur
         image = next((i for i in doc["images"]
                       if "normal" not in (i.get("name") or "") and "metallic" not in (i.get("name") or "")), None)
     if image is None:
-        raise SystemExit(f"找不到贴图 {texture}；现有："
+        raise SystemExit(f"texture {texture} not found; available: "
                          + "、".join(str(i.get("name")) for i in doc["images"]))
     index = image["bufferView"]
     view = doc["bufferViews"][index]
@@ -134,7 +134,7 @@ def run(model, out, texture="texture_pbr_v128", chroma=0.10, gamma=1.25, exposur
 
     after = geometry_signature(doc, binary)
     if before != after:
-        raise SystemExit("几何字节被动过，放弃写入：" + str({k: (before[k], after.get(k))
+        raise SystemExit("geometry bytes were modified; aborting write: " + str({k: (before[k], after.get(k))
                                                         for k in before if before[k] != after.get(k)}))
     dst.write_bytes(build(doc, binary))
 

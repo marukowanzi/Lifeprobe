@@ -19,7 +19,7 @@
  viewer.addEventListener('wheel',e=>{if(!state.ready)return;e.preventDefault();const dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?viewer.clientHeight:1);zoomAt(state.scale*Math.exp(-clamp(dy,-500,500)*.002),sPoint(e))},{passive:false});
  viewer.addEventListener('dblclick',reset);viewer.addEventListener('keydown',e=>{if(['+','=','-','_','0','Home','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();if(['0','Home'].includes(e.key))reset();else if(['+','=','-','_'].includes(e.key))zoomAt(state.scale*(['+','='].includes(e.key)?1.2:1/1.2),center());else{state.x+=e.key==='ArrowLeft'?-24:e.key==='ArrowRight'?24:0;state.y+=e.key==='ArrowUp'?-24:e.key==='ArrowDown'?24:0;paint()}}});
  window.addEventListener('blur',()=>{pointers.clear();begin()});
- img.addEventListener('error',()=>{loading.hidden=false;loading.textContent='线框图片载入失败，请刷新重试'});
- img.decode().then(()=>{state.ready=true;resize();img.classList.add('ready');loading.hidden=true}).catch(()=>{loading.textContent='线框图片载入失败，请刷新重试'});
+ img.addEventListener('error',()=>{loading.hidden=false;loading.textContent='Failed to load the wireframe image. Please refresh and try again.'});
+ img.decode().then(()=>{state.ready=true;resize();img.classList.add('ready');loading.hidden=true}).catch(()=>{loading.textContent='Failed to load the wireframe image. Please refresh and try again.'});
  new ResizeObserver(resize).observe(viewer);window.wireframePreview={state,reset};
 })();

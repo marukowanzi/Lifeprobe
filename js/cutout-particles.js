@@ -164,7 +164,7 @@ function hueAnchor(data, w, h, alphaMin) {
 export function readCutout(img, maxSide = 512) {
   const w0 = img.naturalWidth || img.width;
   const h0 = img.naturalHeight || img.height;
-  if (!w0 || !h0) throw new Error('cutout: 图片没有尺寸');
+  if (!w0 || !h0) throw new Error('cutout: image has no dimensions');
 
   const k = Math.min(1, maxSide / Math.max(w0, h0));
   const w = Math.max(1, Math.round(w0 * k));
@@ -242,7 +242,7 @@ export function sampleCutout(cut, opts = {}) {
       }
     }
   }
-  if (maxX < minX || maxY < minY) throw new Error('cutout: 抠图是空的（alpha 全透明？）');
+  if (maxX < minX || maxY < minY) throw new Error('cutout: empty cutout (fully transparent alpha?)');
 
   const cx = (minX + maxX) / 2;
   const cy = (minY + maxY) / 2;
@@ -260,8 +260,8 @@ export function sampleCutout(cut, opts = {}) {
 
   let candidates = 0;
   for (let i = 0; i < mask.length; i++) candidates += mask[i];
-  if (!candidates) throw new Error('cutout: 没采到像素');
-  if (opts.requireTransparency && candidates === w * h) throw new Error('cutout: 图片没有透明背景');
+  if (!candidates) throw new Error('cutout: no pixels sampled');
+  if (opts.requireTransparency && candidates === w * h) throw new Error('cutout: image has no transparent background');
 
   // 主色相：整只标本自己的颜色，后面给无彩像素当锚点
   const anchor = hueAnchor(data, w, h, alphaMin);
@@ -646,7 +646,7 @@ export async function loadParticles(url, opts = {}) {
   if (!img.complete) {
     await new Promise((resolve, reject) => {
       img.onload = resolve;
-      img.onerror = () => reject(new Error(`cutout 载入失败：${url}`));
+      img.onerror = () => reject(new Error(`cutout failed to load: ${url}`));
     });
   }
   let cut = readCutout(img, opts.maxSide || 512);

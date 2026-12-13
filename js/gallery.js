@@ -91,7 +91,7 @@ function setLocalName(id, value) {
 /** 展示名：本机改过就用改过的，否则用 catalog 里的 */
 function shownName(item) {
   if (!item) return '';
-  return localName(item.id) || item.name || item.species || '未命名';
+  return localName(item.id) || item.name || item.species || 'Untitled';
 }
 
 /* ------------------------------------------------------------ 启动 */
@@ -101,7 +101,7 @@ function startBackground() {
   const c = $('#garden-bg');
   if (!c || ecoBg) return;
   try { ecoBg = new EcologyBackground(c, './assets/media/ecology-bg.jpg'); }
-  catch (e) { console.warn('[gallery] 动态背景没起来：', e); }
+  catch (e) { console.warn('[gallery] dynamic background failed to start:', e); }
 }
 
 async function boot() {
@@ -110,7 +110,7 @@ async function boot() {
   try {
     if (new URLSearchParams(location.search).get('replay') === '1') {
       const response = await fetch('./api/replay-catalog');
-      if (!response.ok) throw new Error('回放图谱需要本地 replay 服务');
+      if (!response.ok) throw new Error('Replay atlas requires the local replay service');
       data = { ...(await response.json()), base: './' };
       // 旧版桥接返回的是 captured_at / wingspan / bodyLength，且 name 只是物种名：
       // 这里统一成 dist 清单同款 name（品种+序号）/ date / span / len，铭牌三行才出得来
@@ -119,7 +119,7 @@ async function boot() {
       const serial = new Map();
       data.items = (data.items || []).map((it) => {
         const rec = it.record || {};
-        const species = it.species || it.name || '未命名';
+        const species = it.species || it.name || 'Untitled';
         const n = (serial.get(species) || 0) + 1;
         serial.set(species, n);
         const name = /·\s*\d+$|\d+\s*号$/.test(it.name || '') ? it.name : `${species} · ${String(n).padStart(3, '0')}`;
@@ -136,8 +136,8 @@ async function boot() {
       data = await loadCatalog();
     }
   } catch (e) {
-    console.warn('[gallery] 读不到 catalog.json：', e);
-    showEmpty(`catalog.json 读取失败（${e.message}）`);
+    console.warn('[gallery] cannot read catalog.json:', e);
+    showEmpty(`Failed to read catalog.json (${e.message})`);
     data = { base: './', items: [] };
   }
 
@@ -150,7 +150,7 @@ async function boot() {
     if (n) it.name = n;
   });
   if (!items.length && $('#gallery-empty').hidden) {
-    showEmpty('catalog.json 里还没有条目');
+    showEmpty('catalog.json has no entries yet');
   }
 
   // 花园标本由抠图粒子自己画：清单里几条就画几只，有翅的飞、不飞的爬。
@@ -254,7 +254,7 @@ function applyName(item, value) {
   if (!item) return;
   const v = (value || '').trim();
   setLocalName(item.id, v);
-  item.name = v || item._defaultName || item.species || '未命名';
+  item.name = v || item._defaultName || item.species || 'Untitled';
 
   const nameEl = $('#m-name');
   if (nameEl) nameEl.textContent = item.name;
@@ -287,19 +287,19 @@ function setupRename() {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.id = 'btn-rename';
-  btn.title = '改名（只在这台浏览器生效，留空＝恢复原名）';
-  btn.setAttribute('aria-label', '修改标本名字');
+  btn.title = 'Rename (this browser only; leave blank to restore the original)';
+  btn.setAttribute('aria-label', 'Rename');
   // 铅笔：实心 path（笔尖三角 + 笔杆 + 笔尾），16px 下轮廓才不糊；旁边带「改名」二字
   btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
     <path fill="currentColor" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
-  </svg><span>改名</span>`;
+  </svg><span>Rename</span>`;
   row.appendChild(btn);
 
   const input = document.createElement('input');
   input.type = 'text';
   input.id = 'name-edit';
   input.maxLength = 24;
-  input.placeholder = '留空＝恢复原名';
+  input.placeholder = 'Leave blank to restore the original name';
   input.autocomplete = 'off';
   input.hidden = true;
   row.appendChild(input);
@@ -349,7 +349,7 @@ async function openDetail(item) {
   layer.hidden = false;
   layer.classList.add('on');
   loading.classList.add('on');
-  loading.textContent = '载入中';
+  loading.textContent = 'Loading';
   document.body.classList.add('detail-open');
   ensureForest($('#cv-forest'));
   setBackArmed(false);
@@ -357,13 +357,13 @@ async function openDetail(item) {
   loadingDetail = true;
   try {
     if (!viewer) {
-      loading.textContent = '载入三维视图';
+      loading.textContent = 'Loading 3D view';
       // 先让浏览器把转圈画出来，再去干同步的新建渲染器（不然动画会顿在半路）
       await new Promise((r) => requestAnimationFrame(() => r()));
       const { SpecimenViewer } = await (viewerLib || (viewerLib = import('./specimen.js')));
       viewer = new SpecimenViewer($('#cv-model'));
     }
-    loading.textContent = '装配标本';
+    loading.textContent = 'Assembling';
     await viewer.loadGLB(assetUrl(item.glb, item.demo ? './' : base), {
       animation: item.animation,
       kind: item.kind || (isWinged(item.species, item.latin) ? 'winged' : 'ground'),
@@ -371,8 +371,8 @@ async function openDetail(item) {
     });
     loading.classList.remove('on');
   } catch (e) {
-    console.error('[gallery] 标本加载失败：', e);
-    loading.textContent = '模型加载失败';
+    console.error('[gallery] specimen failed to load:', e);
+    loading.textContent = 'Model failed to load';
   } finally {
     loadingDetail = false;
   }

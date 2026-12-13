@@ -27,7 +27,7 @@
 [data-screen="capture"] .capture-head,
 [data-screen="release"] .release-head,
 [data-screen="scanning"] .scan-head,
-[data-screen="model"] .model-head { position: absolute; top: 7.3%; left: 8%; max-width: 60% }
+[data-screen="model"] .model-head { position: absolute; top: 7.3%; left: 8%; max-width: 84% }
 .place-cocoon .eyebrow,
 [data-screen="capture"] .capture-head .eyebrow,
 [data-screen="release"] .release-head .eyebrow,
@@ -40,8 +40,8 @@
 [data-screen="release"] .release-title,
 [data-screen="scanning"] .scan-title,
 [data-screen="model"] .model-title {
-  font-weight: 400; font-size: clamp(20px, 3.2vw, 30px);
-  letter-spacing: .12em; margin: 14px 0 8px; color: #eef3ed;
+  font-weight: 400; font-size: clamp(20px, 3.2vw, 30px); line-height: 1.55;
+  letter-spacing: .03em; margin: 14px 0 8px; color: #eef3ed;
 }
 .place-cocoon .place-sub {
   font-size: clamp(11px, 1.1vw, 13px); color: #8a9e92; margin: 0;

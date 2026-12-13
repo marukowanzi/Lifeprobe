@@ -90,7 +90,7 @@ export class EcologyBackground {
       const gl = this.canvas.getContext('webgl', {
         alpha: false, antialias: false, depth: false, premultipliedAlpha: false
       });
-      if (!gl) throw new Error('WebGL 不可用');
+      if (!gl) throw new Error('WebGL unavailable');
       this.gl = gl;
 
       this.bg = link(gl, BG_VS, BG_FS);
@@ -124,7 +124,7 @@ export class EcologyBackground {
       });
       this.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.ready = false; });
     } catch (e) {
-      console.warn('[ecology-bg] 动态背景启动失败，退回静态底图：', e);
+      console.warn('[ecology-bg] dynamic background failed, falling back to static plate:', e);
       this.ready = false;
     }
   }

@@ -48,7 +48,7 @@ def pick_job(arg_work):
             path = ROOT / path
         path = path.resolve()
         if not path.is_dir():
-            raise SystemExit(f"找不到任务目录：{path}")
+            raise SystemExit(f"Job directory not found: {path}")
         return path
 
     candidates = []
@@ -59,7 +59,7 @@ def pick_job(arg_work):
         if (deliver / "specimen_rigged.glb").is_file():
             candidates.append((child.stat().st_mtime, child))
     if not candidates:
-        raise SystemExit("work/ 里没有已交付的任务；先用 --work 指定，或先跑一次生成")
+        raise SystemExit("No delivered job in work/; pass --work, or run a generation first")
     return max(candidates)[1]
 
 
@@ -84,7 +84,7 @@ def source_files(job):
     alt = job / "insect_rigged_candidate.glb"
     if alt.is_file():
         return alt
-    raise SystemExit(f"{job} 里没有 GLB 产物")
+    raise SystemExit(f"No GLB artifact in {job}")
 
 
 # ---------------------------------------------------------------- 位置
@@ -128,11 +128,11 @@ def save_catalog(out, catalog):
 def slug_for(job, cli_id):
     if cli_id:
         if not SAFE_ID.match(cli_id):
-            raise SystemExit("--id 只能用字母数字和 . _ -")
+            raise SystemExit("--id accepts only letters, digits and . _ -")
         return cli_id
     name = job.name
     if not SAFE_ID.match(name):
-        raise SystemExit(f"任务目录名不能当 id：{name}；用 --id 指定一个")
+        raise SystemExit(f"Job directory name cannot be used as an id: {name}; pass --id")
     return name
 
 
@@ -149,7 +149,7 @@ def slim(src, dst, max_side, quality, enabled):
         dst.write_bytes(slim_glb.build(doc, binary))
     except Exception as exc:  # noqa: BLE001
         # 瘦身失败不该阻断发布，退回原文件
-        print(f"[publish] 瘦身失败（{type(exc).__name__}: {exc}），改用原文件", file=sys.stderr)
+        print(f"[publish] slimming failed ({type(exc).__name__}: {exc}); using the original file", file=sys.stderr)
         shutil.copyfile(src, dst)
         return {"before_mb": round(before / 1048576, 1),
                 "after_mb": round(dst.stat().st_size / 1048576, 1), "slimmed": False}
@@ -277,7 +277,7 @@ def write_cutout(src: Path, models: Path, job_id: str, fmt: str) -> Path:
                 cut.save(dst, "WEBP", quality=82, method=6)
             return dst
         except Exception as exc:  # noqa: BLE001
-            print(f"[publish] 抠图转 WebP 失败，退回 PNG：{exc}", file=sys.stderr)
+            print(f"[publish] cutout to WebP failed, falling back to PNG: {exc}", file=sys.stderr)
     dst = models / f"{job_id}.png"
     shutil.copyfile(src, dst)
     return dst
@@ -286,27 +286,27 @@ def write_cutout(src: Path, models: Path, job_id: str, fmt: str) -> Path:
 def main():
     cli = argparse.ArgumentParser(description=__doc__,
                                   formatter_class=argparse.RawDescriptionHelpFormatter)
-    cli.add_argument("--work", help="任务目录，如 work/20261114-213500-ab12cd")
-    cli.add_argument("--latest", action="store_true", help="用最近一次已交付的任务（默认行为）")
-    cli.add_argument("--out", default=str(DEFAULT_OUT), help="gallery 输出目录")
-    cli.add_argument("--id", help="产物 ID（默认取任务目录名）")
-    cli.add_argument("--name", default="", help="标本名")
-    cli.add_argument("--owner", default="", help="收藏者")
-    cli.add_argument("--species", default="", help="物种（默认沿用 report 的判定结果）")
-    cli.add_argument("--latin", default="", help="学名")
-    cli.add_argument("--date", default="", help="日期 YYYY-MM-DD（默认今天）")
-    cli.add_argument("--max-side", type=int, default=1024, help="贴图最长边，默认 1024")
-    cli.add_argument("--quality", type=int, default=85, help="JPEG 质量，默认 85")
-    cli.add_argument("--no-slim", action="store_true", help="跳过瘦身，直接拷原文件")
+    cli.add_argument("--work", help="job directory, e.g. work/20261114-213500-ab12cd")
+    cli.add_argument("--latest", action="store_true", help="use the most recent delivered job (default)")
+    cli.add_argument("--out", default=str(DEFAULT_OUT), help="gallery output directory")
+    cli.add_argument("--id", help="artifact id (defaults to the job directory name)")
+    cli.add_argument("--name", default="", help="specimen name")
+    cli.add_argument("--owner", default="", help="collector")
+    cli.add_argument("--species", default="", help="species (defaults to the report verdict)")
+    cli.add_argument("--latin", default="", help="scientific name")
+    cli.add_argument("--date", default="", help="date YYYY-MM-DD (defaults to today)")
+    cli.add_argument("--max-side", type=int, default=1024, help="texture longest side, default 1024")
+    cli.add_argument("--quality", type=int, default=85, help="JPEG quality, default 85")
+    cli.add_argument("--no-slim", action="store_true", help="skip slimming and copy the original file")
     cli.add_argument("--cutout-format", default="webp", choices=["webp", "png"],
-                     help="抠图落盘格式：webp 体积约为 png 的 1/5（默认），png 兼容老版本")
+                     help="cutout format on disk: webp is about 1/5 the size of png (default); png for older clients")
     cli.add_argument("--bake", action="store_true",
-                     help="把抠图预烘焙成 canvas2D 帧（用本机 Chrome 跑一遍正式渲染），"
-                          "图谱端就不必现场采样粒子")
+                     help="pre-bake the cutout into canvas2D frames (one full render pass in local Chrome),"
+                          "so the atlas does not have to sample particles on the fly")
     cli.add_argument("--prune", action="store_true",
-                     help="发布后把 work/ 里的原始大文件换成瘦身版（省硬盘，仍可改名重发）")
+                     help="after publishing, replace the large originals in work/ with the slimmed copies (saves disk; can still be renamed and republished)")
     cli.add_argument("--upload", action="store_true",
-                     help="传到 COS，catalog 里写完整 URL（需要 COS_SECRET_ID/COS_SECRET_KEY/COS_BUCKET）")
+                     help="upload to COS and write full URLs into the catalog (needs COS_SECRET_ID/COS_SECRET_KEY/COS_BUCKET)")
     args = cli.parse_args()
 
     job = pick_job(args.work)
@@ -345,7 +345,7 @@ def main():
         try:
             uploaded = cos.upload(targets)
         except cos.CosError as exc:
-            raise SystemExit(f"上传 COS 失败：{exc}")
+            raise SystemExit(f"COS upload failed: {exc}")
         glb_ref = uploaded.get(glb_dst.name, glb_ref)
         if cut_dst:
             cut_ref = uploaded.get(cut_dst.name, cut_ref)
@@ -364,8 +364,8 @@ def main():
     if not args.upload:
         # 公网页面优先读 COS 上的 catalog.json，相对路径在远端站点是 404。
         # 不阻断，但要把话说清楚，免得发完在云上看不见还得回头查。
-        print(f"[publish] 未带 --upload：{job_id} 只写进本地 {out}，"
-              f"公网图谱不会出现这只（远端清单未更新）", file=sys.stderr)
+        print(f"[publish] without --upload: {job_id} is written only to the local {out}, "
+              f"and will not appear on the public atlas (remote catalog not updated)", file=sys.stderr)
 
     catalog = load_catalog(out)
     items = catalog["items"]
@@ -373,7 +373,7 @@ def main():
     pos = previous.get("pos") if previous else spread(len(items))
 
     span_text, len_text = real_size(job, report)
-    species = args.species or report.get("species") or (previous or {}).get("species") or "待鉴定"
+    species = args.species or report.get("species") or (previous or {}).get("species") or "Unidentified"
     kind = report.get("kind") or (previous or {}).get("kind") or specimen_kind(job, species)
     layout = report.get("display_layout") or (previous or {}).get("display_layout") or {}
 
@@ -390,32 +390,32 @@ def main():
                 try:
                     produced = bake_frames.bake(cut_dst, kind, layout, 0, frames_dir)
                     frames_ref = [f"frames/{job_id}/{p.name}" for p in produced]
-                    print(f"[publish] 预烘焙 {len(produced)} 帧 · {frames_dir}", file=sys.stderr)
+                    print(f"[publish] pre-baked {len(produced)} frames · {frames_dir}", file=sys.stderr)
                     break
                 except SystemExit as exc:
                     if attempt == 2:
-                        print(f"[publish] 预烘焙连续失败，图谱端将现场烘焙：{exc}", file=sys.stderr)
+                        print(f"[publish] pre-bake kept failing; the atlas will bake on the fly: {exc}", file=sys.stderr)
                     else:
-                        print(f"[publish] 预烘焙失败，重试一次：{exc}", file=sys.stderr)
+                        print(f"[publish] pre-bake failed, retrying once: {exc}", file=sys.stderr)
                 except Exception as exc:  # noqa: BLE001
                     if attempt == 2:
-                        print(f"[publish] 预烘焙连续异常，图谱端将现场烘焙：{exc}", file=sys.stderr)
+                        print(f"[publish] pre-bake kept erroring; the atlas will bake on the fly: {exc}", file=sys.stderr)
                     else:
-                        print(f"[publish] 预烘焙异常，重试一次：{exc}", file=sys.stderr)
+                        print(f"[publish] pre-bake errored, retrying once: {exc}", file=sys.stderr)
         else:
-            print("[publish] 没有抠图，跳过预烘焙", file=sys.stderr)
+            print("[publish] no cutout, skipping pre-bake", file=sys.stderr)
 
     item = {
         "id": job_id,
-        "name": args.name or (previous or {}).get("name") or "未命名",
-        "owner": args.owner or (previous or {}).get("owner") or "未署名",
+        "name": args.name or (previous or {}).get("name") or "Untitled",
+        "owner": args.owner or (previous or {}).get("owner") or "Anonymous",
         "species": species,
         "latin": args.latin or report.get("latin") or (previous or {}).get("latin") or "—",
         "date": args.date or (previous or {}).get("date") or "",
         "glb": glb_ref,
         "span": span_text,
         "len": len_text,
-        "mass": "未称量",
+        "mass": "Not weighed",
         "joints": report.get("joints", 0),
         "animation": report.get("animation") or (previous or {}).get("animation"),
         "record": report.get("record") or (previous or {}).get("record") or {},
@@ -443,7 +443,7 @@ def main():
         try:
             uploaded_frames = cos.upload(frame_paths, prefix=f"frames/{job_id}/")
         except cos.CosError as exc:
-            raise SystemExit(f"上传帧失败：{exc}")
+            raise SystemExit(f"Frame upload failed: {exc}")
         frames_ref = [uploaded_frames.get(p.name, rel) for p, rel in zip(frame_paths, frames_ref)]
         # 重烤后文件名不变，不加内容指纹会被 COS / CDN 的缓存挡在旧图上
         frames_ref = [versioned(ref, p) for ref, p in zip(frames_ref, frame_paths)]
@@ -464,7 +464,7 @@ def main():
             remote_catalog = cos.upload([catalog_path], prefix="",
                                         cache_control="public, max-age=60").get(catalog_path.name, "")
         except cos.CosError as exc:
-            raise SystemExit(f"上传 COS 失败：{exc}")
+            raise SystemExit(f"COS upload failed: {exc}")
 
     # 本地不必留原始件：45MB 里 99% 是 2048 PNG 贴图，公网用的只有瘦身版。
     # 把瘦身版拷回 deliver/ 再删原始件，之后改名重发仍能取到源，硬盘省一个数量级。
@@ -482,9 +482,9 @@ def main():
                     freed += stale.stat().st_size
                     stale.unlink()
         except OSError as exc:
-            print(f"[publish] 清理失败：{exc}", file=sys.stderr)
+            print(f"[publish] cleanup failed: {exc}", file=sys.stderr)
         if freed:
-            print(f"[publish] 清理原始件 {freed / 1048576:.1f} MB，保留 {slim_copy.name}",
+            print(f"[publish] cleaned originals: freed {freed / 1048576:.1f} MB, kept {slim_copy.name}",
                   file=sys.stderr)
 
     result = {

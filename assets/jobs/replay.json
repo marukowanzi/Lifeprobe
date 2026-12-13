@@ -5,7 +5,7 @@
     "ev": "done",
     "glb": "assets/models/dermestes_rigged.glb",
     "info": {
-      "species": "皮蠹",
+      "species": "Carpet Beetle",
       "latin": "Dermestes maculatus",
       "kind": "ground",
       "head_axis": [
@@ -34,26 +34,26 @@
         "abdomen": {
           "breath_hz": 0.25
         },
-        "notes": "参数由分类/形态/行为规则推导，可在发布前覆盖",
+        "notes": "Parameters derived from taxonomy / morphology / behaviour rules; overridable before publishing",
         "scope": "full"
       },
       "record": {
-        "name_zh": "皮蠹",
+        "name_zh": "Carpet Beetle",
         "scientific": "Dermestes maculatus",
         "classification": [
-          "动物界",
-          "节肢动物门",
-          "昆虫纲",
-          "鞘翅目",
-          "皮蠹科",
-          "皮蠹属"
+          "Animalia",
+          "Arthropoda",
+          "Insecta",
+          "Coleoptera",
+          "Dermestidae",
+          "Dermestes"
         ],
         "confidence": 0.85,
         "needs_review": false,
         "features": [
-          "椭圆形体",
-          "黑色与黄褐色相间",
-          "鞘翅上有黑色斑点"
+          "Oval body",
+          "Black and tawny banded",
+          "Black spots on the elytra"
         ],
         "wingspan_cm": [],
         "body_length_cm": [
@@ -61,63 +61,63 @@
           1.4
         ],
         "colors": [
-          "黑色",
-          "黄褐色"
+          "Black",
+          "Tawny"
         ],
         "patterns": [
-          "鞘翅中部黄褐色带黑色斑点",
-          "前后部黑色"
+          "Tawny mid-elytral band with black spots",
+          "Black front and rear"
         ],
         "structures": [
-          "头部",
-          "胸部",
-          "腹部",
-          "鞘翅",
-          "六足",
-          "触角"
+          "Head",
+          "Thorax",
+          "Abdomen",
+          "Elytra",
+          "Six legs",
+          "Antennae"
         ],
-        "special_features": "待核实",
-        "activity": "成虫和幼虫均可活动，常见于干燥有机物环境",
-        "diet": "成虫取食干燥动物物质、皮毛、标本；幼虫取食类似物质及谷物",
+        "special_features": "To be verified",
+        "activity": "Adults and larvae are both active; common in dry organic environments",
+        "diet": "Adults feed on dry animal matter, hides and specimens; larvae feed on similar material and grain",
         "lifecycle": [
-          "卵",
-          "幼虫",
-          "蛹",
-          "成虫"
+          "Egg",
+          "Larva",
+          "Pupa",
+          "Adult"
         ],
-        "reproduction": "有性繁殖，雌虫产卵于食物源附近",
+        "reproduction": "Sexual; females lay eggs near the food source",
         "behaviors": [
-          "趋光性弱",
-          "喜干燥环境"
+          "Weakly attracted to light",
+          "Prefers dry environments"
         ],
-        "lifespan": "数周至数月，视环境条件",
+        "lifespan": "Weeks to months, depending on conditions",
         "encounter": {
           "encounter_id": "ENCOUNTER-007",
           "date": "2026.11.30",
           "time": "00:09:06",
-          "place": "xxxh公园·林缘灯诱点",
+          "place": "xxh Park · forest-edge light trap",
           "coords": "35.6812°N, 139.7671°E",
-          "method": "夜间灯诱观察",
+          "method": "night survey, light trap",
           "light_source": "UV LED",
           "wavelength_nm": 365,
           "illuminance_lx": 120,
-          "ambient_light": "道路灯、建筑照明",
+          "ambient_light": "street lamps, building lighting",
           "temperature_c": 13,
           "humidity_rh": 78,
           "wind_ms": 1.8,
           "rain_mm": 0,
-          "cloud": "多云",
-          "moon_phase": "盈凸月",
-          "vegetation": "常绿乔木、灌木",
-          "habitat": "城市公园林缘"
+          "cloud": "cloudy",
+          "moon_phase": "waxing gibbous",
+          "vegetation": "evergreen trees, shrubs",
+          "habitat": "urban park forest edge"
         },
-        "notes": "皮蠹成虫体长约1–1.4厘米，鞘翅具明显黑黄斑纹，常见于储存物中，是标本和皮毛制品的重要害虫。"
+        "notes": "Adult carpet beetles are about 1–1.4 cm long with bold black-and-yellow elytral markings. They are common in stored goods and are major pests of specimens and hide products."
       },
       "captured_at": "2026-11-30T00:09:06",
       "capturedAt": "2026-11-30T00:09:06",
       "wingspan": "1.01 u",
       "bodyLength": "0.77 u",
-      "mass": "未称量",
+      "mass": "Not weighed",
       "points": "",
       "joints": 0,
       "chains": 0,
@@ -391,7 +391,7 @@
       "ev": "done",
       "glb": "assets/models/ham_rigged.glb",
       "info": {
-        "species": "火腿皮蠹",
+        "species": "Larder Beetle",
         "latin": "Dermestes lardarius",
         "kind": "ground",
         "head_axis": [
@@ -420,27 +420,27 @@
           "abdomen": {
             "breath_hz": 0.25
           },
-          "notes": "参数由分类/形态/行为规则推导，可在发布前覆盖",
+          "notes": "Parameters derived from taxonomy / morphology / behaviour rules; overridable before publishing",
           "scope": "full"
         },
         "record": {
-          "name_zh": "火腿皮蠹",
+          "name_zh": "Larder Beetle",
           "scientific": "Dermestes lardarius",
           "classification": [
-            "动物界",
-            "节肢动物门",
-            "昆虫纲",
-            "鞘翅目",
-            "皮蠹科",
-            "皮蠹属"
+            "Animalia",
+            "Arthropoda",
+            "Insecta",
+            "Coleoptera",
+            "Dermestidae",
+            "Dermestes"
           ],
           "confidence": 0.95,
           "needs_review": false,
           "features": [
-            "椭圆形体",
-            "黑色头部与前胸背板",
-            "鞘翅中部具黄褐色横带及黑斑",
-            "体表具细密刻点"
+            "Oval body",
+            "Black head and pronotum",
+            "Tawny transverse band with black spots across the mid-elytra",
+            "Finely punctate surface"
           ],
           "wingspan_cm": [],
           "body_length_cm": [
@@ -448,62 +448,62 @@
             0.9
           ],
           "colors": [
-            "黑色",
-            "黄褐色"
+            "Black",
+            "Tawny"
           ],
           "patterns": [
-            "鞘翅中部黄褐色横带",
-            "横带上分布多个黑色斑点"
+            "Tawny transverse band across the mid-elytra",
+            "Several black spots along the band"
           ],
           "structures": [
-            "头部",
-            "前胸背板",
-            "鞘翅",
-            "触角",
-            "三对足"
+            "Head",
+            "Pronotum",
+            "Elytra",
+            "Antennae",
+            "Three pairs of legs"
           ],
-          "special_features": "雌雄差异不明显，雄性触角略长",
-          "activity": "成虫昼夜均可活动，喜温暖环境",
-          "diet": "成虫取食动物性物质（如皮革、毛发、干肉、标本）；幼虫亦取食类似材料",
+          "special_features": "Little sexual dimorphism; male antennae slightly longer",
+          "activity": "Adults are active day and night; prefers warm environments",
+          "diet": "Adults feed on animal matter (leather, hair, dried meat, specimens); larvae take similar material",
           "lifecycle": [
-            "卵",
-            "幼虫",
-            "蛹",
-            "成虫"
+            "Egg",
+            "Larva",
+            "Pupa",
+            "Adult"
           ],
-          "reproduction": "有性繁殖，雌虫产卵于食物源附近",
+          "reproduction": "Sexual; females lay eggs near the food source",
           "behaviors": [
-            "趋光性弱",
-            "常栖息于储藏物、仓库、博物馆"
+            "Weakly attracted to light",
+            "Often found in stored goods, warehouses and museums"
           ],
-          "lifespan": "数周至数月，依环境条件而异",
+          "lifespan": "Weeks to months depending on conditions",
           "encounter": {
             "encounter_id": "ENCOUNTER-006",
             "date": "2026.11.30",
             "time": "00:09:06",
-            "place": "xxxh公园·林缘灯诱点",
+            "place": "xxh Park · forest-edge light trap",
             "coords": "35.6812°N, 139.7671°E",
-            "method": "夜间灯诱观察",
+            "method": "night survey, light trap",
             "light_source": "UV LED",
             "wavelength_nm": 365,
             "illuminance_lx": 120,
-            "ambient_light": "道路灯、建筑照明",
+            "ambient_light": "street lamps, building lighting",
             "temperature_c": 13,
             "humidity_rh": 78,
             "wind_ms": 1.8,
             "rain_mm": 0,
-            "cloud": "多云",
-            "moon_phase": "盈凸月",
-            "vegetation": "常绿乔木、灌木",
-            "habitat": "城市公园林缘"
+            "cloud": "cloudy",
+            "moon_phase": "waxing gibbous",
+            "vegetation": "evergreen trees, shrubs",
+            "habitat": "urban park forest edge"
           },
-          "notes": "火腿皮蠹是常见的仓储害虫，幼虫可严重危害毛皮制品、干肉、标本等。成虫体长约7–9毫米，鞘翅具特征性黄褐横带与黑斑，易于识别。"
+          "notes": "The larder beetle is a common stored-product pest; larvae can seriously damage hides, dried meat and specimens. Adults are about 7–9 mm long, readily recognised by the distinctive tawny transverse band and black spots on the elytra."
         },
         "captured_at": "2026-11-30T00:09:06",
         "capturedAt": "2026-11-30T00:09:06",
         "wingspan": "1.01 u",
         "bodyLength": "0.79 u",
-        "mass": "未称量",
+        "mass": "Not weighed",
         "points": "",
         "joints": 0,
         "chains": 0,
@@ -776,7 +776,7 @@
       "ev": "done",
       "glb": "assets/models/moth_rigged.glb",
       "info": {
-        "species": "大蚕蛾",
+        "species": "Giant Silkworm Moth",
         "latin": "—",
         "kind": "winged",
         "head_axis": [
@@ -805,26 +805,26 @@
           "abdomen": {
             "breath_hz": 0.25
           },
-          "notes": "参数由分类/形态/行为规则推导，可在发布前覆盖",
+          "notes": "Parameters derived from taxonomy / morphology / behaviour rules; overridable before publishing",
           "scope": "full"
         },
         "record": {
-          "name_zh": "大蚕蛾",
+          "name_zh": "Giant Silkworm Moth",
           "scientific": null,
           "classification": [
-            "动物界",
-            "节肢动物门",
-            "昆虫纲",
-            "鳞翅目",
-            "天蚕蛾科"
+            "Animalia",
+            "Arthropoda",
+            "Insecta",
+            "Lepidoptera",
+            "Saturniidae"
           ],
           "confidence": 0.85,
           "needs_review": false,
           "features": [
-            "大型蛾类",
-            "前翅浅黄褐色带深色斑纹",
-            "后翅具明显眼状斑",
-            "身体毛茸茸"
+            "Large moth",
+            "Pale tawny forewings with dark markings",
+            "Prominent eyespots on the hindwings",
+            "Furry body"
           ],
           "wingspan_cm": [
             10.0,
@@ -835,67 +835,67 @@
             4.5
           ],
           "colors": [
-            "浅黄褐色",
-            "紫红色",
-            "黑色",
-            "米黄色"
+            "Pale tawny",
+            "Purplish red",
+            "Black",
+            "Cream"
           ],
           "patterns": [
-            "后翅眼状斑",
-            "前翅不规则深色斑点",
-            "翅缘波浪形"
+            "Hindwing eyespots",
+            "Irregular dark spots on the forewings",
+            "Wavy wing margins"
           ],
           "structures": [
-            "前翅",
-            "后翅",
-            "头部",
-            "胸部",
-            "腹部",
-            "羽状触角",
-            "三对足"
+            "Forewings",
+            "Hindwings",
+            "Head",
+            "Thorax",
+            "Abdomen",
+            "Feathery antennae",
+            "Three pairs of legs"
           ],
-          "special_features": "待核实",
-          "activity": "成虫主要在夜间活动",
-          "diet": "成虫不取食；幼虫取食植物叶片",
+          "special_features": "To be verified",
+          "activity": "Adults are mainly nocturnal",
+          "diet": "Adults do not feed; larvae feed on leaves",
           "lifecycle": [
-            "卵",
-            "幼虫",
-            "蛹",
-            "成虫"
+            "Egg",
+            "Larva",
+            "Pupa",
+            "Adult"
           ],
-          "reproduction": "有性繁殖，雌蛾通过释放信息素吸引雄蛾",
+          "reproduction": "Sexual; females attract males with pheromones",
           "behaviors": [
-            "趋光行为",
-            "夜间活动"
+            "Attracted to light",
+            "Nocturnal"
           ],
-          "lifespan": "通常约一周或更短",
+          "lifespan": "Usually about a week or less",
           "encounter": {
             "encounter_id": "ENCOUNTER-009",
             "date": "2026.12.03",
             "time": "23:47:24",
-            "place": "xxxh公园·林缘灯诱点",
+            "place": "xxh Park · forest-edge light trap",
             "coords": "35.6812°N, 139.7671°E",
-            "method": "夜间灯诱观察",
+            "method": "night survey, light trap",
             "light_source": "UV LED",
             "wavelength_nm": 365,
             "illuminance_lx": 120,
-            "ambient_light": "道路灯、建筑照明",
+            "ambient_light": "street lamps, building lighting",
             "temperature_c": 13,
             "humidity_rh": 78,
             "wind_ms": 1.8,
             "rain_mm": 0,
-            "cloud": "多云",
-            "moon_phase": "盈凸月",
-            "vegetation": "常绿乔木、灌木",
-            "habitat": "城市公园林缘"
+            "cloud": "cloudy",
+            "moon_phase": "waxing gibbous",
+            "vegetation": "evergreen trees, shrubs",
+            "habitat": "urban park forest edge"
           },
-          "notes": "后翅眼状斑用于威慑捕食者，常见于天蚕蛾科。本种具体种名需进一步比对标本或基因鉴定。"
+          "notes": "Hindwing eyespots deter predators and are typical of Saturniidae. The exact species needs comparison with voucher specimens or genetic identification."
         },
         "captured_at": "2026-12-03T23:47:24",
         "capturedAt": "2026-12-03T23:47:24",
         "wingspan": "1.00 u",
         "bodyLength": "0.70 u",
-        "mass": "未称量",
+        "mass": "Not weighed",
         "points": "",
         "joints": 0,
         "chains": 0,
@@ -981,7 +981,7 @@
       "data": {
         "ev": "stage",
         "id": "select",
-        "label": "三图筛选",
+        "label": "Three-view selection",
         "state": "start"
       }
     },
@@ -989,7 +989,7 @@
       "t": 940,
       "data": {
         "ev": "log",
-        "msg": "X 轴原图 · 904×680 · 前景 20.1% · source_alpha",
+        "msg": "X-axis source image · 904×680 · foreground 20.1% · source_alpha",
         "kind": "ok"
       }
     },
@@ -997,7 +997,7 @@
       "t": 1460,
       "data": {
         "ev": "log",
-        "msg": "Y 轴原图 · 904×680 · 前景 20.1% · source_alpha",
+        "msg": "Y-axis source image · 904×680 · foreground 20.1% · source_alpha",
         "kind": "ok"
       }
     },
@@ -1005,7 +1005,7 @@
       "t": 1980,
       "data": {
         "ev": "log",
-        "msg": "Z 轴原图 · 904×680 · 前景 20.1% · source_alpha",
+        "msg": "Z-axis source image · 904×680 · foreground 20.1% · source_alpha",
         "kind": "ok"
       }
     },
@@ -1013,7 +1013,7 @@
       "t": 2500,
       "data": {
         "ev": "log",
-        "msg": "选中 X 轴 · 写入 input_manifest.json",
+        "msg": "Selected X axis · wrote input_manifest.json",
         "kind": "hi"
       }
     },
@@ -1023,7 +1023,7 @@
         "ev": "stage",
         "id": "select",
         "state": "done",
-        "detail": "X 轴可用"
+        "detail": "X axis available"
       }
     },
     {
@@ -1038,7 +1038,7 @@
       "data": {
         "ev": "stage",
         "id": "cutout",
-        "label": "去背抠图",
+        "label": "Background removal / cutout",
         "state": "start"
       }
     },
@@ -1046,7 +1046,7 @@
       "t": 4020,
       "data": {
         "ev": "log",
-        "msg": "图像编辑服务未接入，改用技能内置本地抠图（source_alpha / 用户 mask / rembg）",
+        "msg": "Image editing service unavailable; using the skill's built-in local cutout (source_alpha / user mask / rembg)",
         "kind": ""
       }
     },
@@ -1054,7 +1054,7 @@
       "t": 4540,
       "data": {
         "ev": "log",
-        "msg": "抠图完成 unknown_cutout.png · 1024² · 320 KB",
+        "msg": "Cutout complete unknown_cutout.png · 1024² · 320 KB",
         "kind": "ok"
       }
     },
@@ -1077,7 +1077,7 @@
       "t": 5420,
       "data": {
         "ev": "log",
-        "msg": "质检提醒：前景包围框触及图像边缘，源图可能已截断触角或腿",
+        "msg": "QC warning: the foreground bounding box touches the image edge; the source may have clipped antennae or legs",
         "kind": ""
       }
     },
@@ -1085,7 +1085,7 @@
       "t": 5940,
       "data": {
         "ev": "log",
-        "msg": "抠图质检通过 · 透明底 RGBA，前景占比 10.7%，背景 alpha=0，尺寸 unknown_cutout.png",
+        "msg": "Cutout QC passed · transparent RGBA, foreground 10.7%, background alpha=0, size unknown_cutout.png",
         "kind": "ok"
       }
     },
@@ -1095,7 +1095,7 @@
         "ev": "stage",
         "id": "cutout",
         "state": "done",
-        "detail": "透明底 PNG 就绪"
+        "detail": "Transparent PNG ready"
       }
     },
     {
@@ -1110,7 +1110,7 @@
       "data": {
         "ev": "stage",
         "id": "prepare",
-        "label": "生成输入校验",
+        "label": "Generation input validation",
         "state": "start"
       }
     },
@@ -1118,7 +1118,7 @@
       "t": 7460,
       "data": {
         "ev": "log",
-        "msg": "prepared_manifest.json 已批准 · views=[] · 单图输入",
+        "msg": "prepared_manifest.json approved · views=[] · single-image input",
         "kind": "ok"
       }
     },
@@ -1126,7 +1126,7 @@
       "t": 7980,
       "data": {
         "ev": "log",
-        "msg": "干跑校验通过 · 1024×1024 · base64 427 KB",
+        "msg": "Dry-run validation passed · 1024×1024 · base64 427 KB",
         "kind": "ok"
       }
     },
@@ -1136,7 +1136,7 @@
         "ev": "stage",
         "id": "prepare",
         "state": "done",
-        "detail": "单图输入合规"
+        "detail": "Single-image input valid"
       }
     },
     {
@@ -1151,7 +1151,7 @@
       "data": {
         "ev": "stage",
         "id": "generate",
-        "label": "单图生成 3D",
+        "label": "Image-to-3D",
         "state": "start"
       }
     },
@@ -1159,7 +1159,7 @@
       "t": 9500,
       "data": {
         "ev": "log",
-        "msg": "复用已下载的 GLB · 37749 KB",
+        "msg": "Reused downloaded GLB · 37749 KB",
         "kind": "ok"
       }
     },
@@ -1169,7 +1169,7 @@
         "ev": "stage",
         "id": "generate",
         "state": "done",
-        "detail": "已有 GLB"
+        "detail": "Existing GLB"
       }
     },
     {
@@ -1184,7 +1184,7 @@
       "data": {
         "ev": "stage",
         "id": "inspect",
-        "label": "解剖结构与投影",
+        "label": "Anatomy and projection",
         "state": "start"
       }
     },
@@ -1192,7 +1192,7 @@
       "t": 11020,
       "data": {
         "ev": "log",
-        "msg": "模型包围盒 1.10 × 0.83 × 0.29",
+        "msg": "Model bounding box 1.10 × 0.83 × 0.29",
         "kind": ""
       }
     },
@@ -1202,7 +1202,7 @@
         "ev": "stage",
         "id": "inspect",
         "state": "done",
-        "detail": "六向投影已生成"
+        "detail": "Six-view projections generated"
       }
     },
     {
@@ -1217,7 +1217,7 @@
       "data": {
         "ev": "stage",
         "id": "rig",
-        "label": "定位关节与 FK 蒙皮",
+        "label": "Joint placement and FK skinning",
         "state": "start"
       }
     },
@@ -1225,7 +1225,7 @@
       "t": 12540,
       "data": {
         "ev": "log",
-        "msg": "躯干 253,351 点 · 附肢 146,649 点 · XY 剪影 · 400² · 躯干 63%",
+        "msg": "Trunk 253,351 pts · appendages 146,649 pts · XY silhouette · 400² · trunk 63%",
         "kind": ""
       }
     },
@@ -1233,7 +1233,7 @@
       "t": 13060,
       "data": {
         "ev": "log",
-        "msg": "自动定位 49 个关节 · 6 条足链 · 2 条触角链",
+        "msg": "Automatically placed 49 joints · 6 leg chains · 2 antenna chains",
         "kind": "ok"
       }
     },
@@ -1241,7 +1241,7 @@
       "t": 13580,
       "data": {
         "ev": "log",
-        "msg": "蒙皮完成 · 顶点 119,713 · 三角面 200,000 · 最多 2 骨/顶点（髋/股/胫/跗按本次模型几何取段）",
+        "msg": "Skinning complete · 119,713 vertices · 200,000 triangles · up to 2 bones per vertex (hip/femur/tibia/tarsus segmented from this model's geometry)",
         "kind": "ok"
       }
     },
@@ -1251,7 +1251,7 @@
         "ev": "stage",
         "id": "rig",
         "state": "done",
-        "detail": "49 关节"
+        "detail": "49 joints"
       }
     },
     {
@@ -1266,7 +1266,7 @@
       "data": {
         "ev": "stage",
         "id": "validate",
-        "label": "绑定验证",
+        "label": "Rig validation",
         "state": "start"
       }
     },
@@ -1274,7 +1274,7 @@
       "t": 15100,
       "data": {
         "ev": "log",
-        "msg": "验证通过 · skin/JOINTS_0/WEIGHTS_0/逆绑定矩阵 · 15° 变形测试 ok",
+        "msg": "Validation passed · skin/JOINTS_0/WEIGHTS_0/inverse bind matrices · 15° deformation test ok",
         "kind": "ok"
       }
     },
@@ -1299,7 +1299,7 @@
       "data": {
         "ev": "stage",
         "id": "pointcloud",
-        "label": "导出点云",
+        "label": "Export point cloud",
         "state": "start"
       }
     },
@@ -1307,7 +1307,7 @@
       "t": 16620,
       "data": {
         "ev": "log",
-        "msg": "点云 100,000 pts · 面积加权表面采样 · 荧光绿 #39FF14",
+        "msg": "Point cloud 100,000 pts · area-weighted surface sampling · neon green #39FF14",
         "kind": "ok"
       }
     },
@@ -1346,43 +1346,43 @@
           "selected_axis": "X",
           "wingspan": "0.99 u",
           "bodyLength": "0.40 u",
-          "mass": "未称量",
-          "species": "天牛",
+          "mass": "Not weighed",
+          "species": "Longhorn Beetle",
           "latin": "Cerambycidae",
           "chains": 8,
           "captured_at": "2026-11-14T13:37:15Z",
           "record": {
-            "name_zh": "天牛",
+            "name_zh": "Longhorn Beetle",
             "scientific": "Cerambycidae",
             "classification": [
-              "昆虫纲",
-              "鞘翅目",
-              "天牛科"
+              "Insecta",
+              "Coleoptera",
+              "Cerambycidae"
             ],
             "structures": [
-              "触角",
-              "前胸",
-              "闭合鞘翅"
+              "Antennae",
+              "Pronotum",
+              "Closed elytra"
             ],
             "encounter": {
               "encounter_id": "ENCOUNTER-001",
               "date": "2026.11.30",
               "time": "20:12:08",
-              "place": "xxxh公园·林缘灯诱点",
+              "place": "xxh Park · forest-edge light trap",
               "coords": "35.6812°N, 139.7671°E",
-              "method": "夜间灯诱观察",
+              "method": "night survey, light trap",
               "light_source": "UV LED",
               "wavelength_nm": 365,
               "illuminance_lx": 120,
-              "ambient_light": "道路灯、建筑照明",
+              "ambient_light": "street lamps, building lighting",
               "temperature_c": 13,
               "humidity_rh": 78,
               "wind_ms": 1.8,
               "rain_mm": 0,
-              "cloud": "多云",
-              "moon_phase": "盈凸月",
-              "vegetation": "常绿乔木、灌木",
-              "habitat": "城市公园林缘"
+              "cloud": "cloudy",
+              "moon_phase": "waxing gibbous",
+              "vegetation": "evergreen trees, shrubs",
+              "habitat": "urban park forest edge"
             }
           },
           "kind": "ground",
@@ -1523,7 +1523,7 @@
       "t": 18080,
       "data": {
         "ev": "log",
-        "msg": "成品：specimen_rigged.glb · specimen_pointcloud.ply · FK 49 关节 / 8 条附肢链",
+        "msg": "Output: specimen_rigged.glb · specimen_pointcloud.ply · FK 49 joints / 8 appendage chains",
         "kind": "ok"
       }
     }

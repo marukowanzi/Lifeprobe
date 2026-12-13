@@ -8,10 +8,10 @@ const KEY = 'lifeprobe.v1';
 
 /** 生态空间里预置的「别人的收藏」——用来撑起数字空间的人气 */
 const SEED = [
-  { id: 's1', owner: '点灯',   name: '七月',   species: '琥珀天蚕蛾', latin: 'Actias selene',      date: '2026-10-24', x: -0.62, y: 0.34, z: -0.4 },
-  { id: 's2', owner: '灰灰',   name: '小满',   species: '蓝点紫斑蝶', latin: 'Euploea midamus',    date: '2026-11-02', x: 0.58,  y: -0.22, z: 0.3 },
-  { id: 's3', owner: 'Momo',   name: '豆沙',   species: '红珠凤蝶',   latin: 'Pachliopta aristolochiae', date: '2026-11-08', x: 0.24, y: 0.62, z: -0.6 },
-  { id: 's4', owner: '木木',   name: '青苔',   species: '绿尾大蚕蛾', latin: 'Actias ningpoana',   date: '2026-11-11', x: -0.42, y: -0.5, z: 0.5 }
+  { id: 's1', owner: 'Lantern', name: 'July',    species: 'Indian Moon Moth', latin: 'Actias selene',      date: '2026-10-24', x: -0.62, y: 0.34, z: -0.4 },
+  { id: 's2', owner: 'Ash',     name: 'Grainfull', species: 'Blue-spotted Crow', latin: 'Euploea midamus',    date: '2026-11-02', x: 0.58,  y: -0.22, z: 0.3 },
+  { id: 's3', owner: 'Momo',    name: 'Red Bean', species: 'Common Rose',      latin: 'Pachliopta aristolochiae', date: '2026-11-08', x: 0.24, y: 0.62, z: -0.6 },
+  { id: 's4', owner: 'Woody',   name: 'Moss',     species: 'Chinese Luna Moth', latin: 'Actias ningpoana',   date: '2026-11-11', x: -0.42, y: -0.5, z: 0.5 }
 ];
 
 function read() {
@@ -58,7 +58,7 @@ export const store = {
     const d = read();
     const item = {
       id: 'm' + Date.now().toString(36),
-      owner: d.me ? d.me.name : '未署名',
+      owner: d.me ? d.me.name : 'Anonymous',
       mine: true,
       date: new Date().toISOString().slice(0, 10),
       ...specimen
