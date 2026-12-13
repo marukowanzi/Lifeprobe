@@ -54,7 +54,7 @@ const MAX_ZOOM = 2.4;
    隐藏等待下一轮。同屏最多 maxOnScreen 只在途，其余在画面外排队——不画就省。 */
 const HOLE = { x: 0.5, y: 0.135 };   // 树洞：画面归一化坐标，正对树干顶部
 const SHUTTLE = {
-  duration: 60,          // 一只从露头到钻进洞口的秒数（爬得慢，看清每一段横挪）
+  duration: 180,         // 三分钟一程；按路径长度匀速走，横向探索也不突然加速
   gap: 2,                // 钻进洞后隔多久下一只才露头
   maxOnScreen: 8         // 同时在途上限；出入场淡入淡出时不强求满屏
 };
@@ -762,7 +762,6 @@ export class Garden2d {
         delay: i * cycle / onScreen - 1.5,
         period: cycle * count / onScreen,
         duration: SHUTTLE.duration,
-        x0: 0.26 + hash(i + 71) * 0.48,
         route: null,       // 每轮生成独立路线，窗口缩放不重新随机
         lap: null,
         phase: hash(i + 97) * TAU,
@@ -1033,6 +1032,88 @@ export class Garden2d {
     };
   }
 
+  /** 一袋八个底边区间打乱使用：随机出场，又不会连续都挤在中间。 */
+  _nextEntryX() {
+    if (!this._entrySlots?.length) {
+      this._entrySlots = Array.from({ length: 8 }, (_, i) => i);
+      for (let i = 7; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [this._entrySlots[i], this._entrySlots[j]] = [this._entrySlots[j], this._entrySlots[i]];
+      }
+    }
+    return 0.08 + (this._entrySlots.pop() + 0.15 + Math.random() * 0.70) / 8 * 0.84;
+  }
+
+  _newShuttleRoute() {
+    let x = this._nextEntryX(), y = 0.82 + Math.random() * 0.12;
+    const route = [{ x, y: 1.04 }];
+    x = clamp(x + (Math.random() - 0.5) * 0.10, 0.10, 0.90);
+    route.push({ x, y });
+    const bands = 3 + Math.floor(Math.random() * 2);
+    const endY = 0.25 + Math.random() * 0.09;
+    const drops = Array.from({ length: bands }, () => 0.65 + Math.random() * 0.70);
+    const dropScale = (y - endY) / drops.reduce((sum, value) => sum + value, 0);
+    let side = x < 0.3 ? 1 : x > 0.7 ? -1 : Math.random() < 0.5 ? -1 : 1;
+    for (let i = 0; i < bands; i++) {
+      // 横向一段时只略微向上，接着再向上走；直到最后才收向树洞。
+      if (x < 0.25) side = 1;
+      if (x > 0.75) side = -1;
+      x = clamp(x + side * (0.20 + Math.random() * 0.15), 0.10, 0.90);
+      route.push({ x, y: y - 0.015 - Math.random() * 0.03 });
+      x = clamp(x + (Math.random() - 0.5) * 0.14, 0.10, 0.90);
+      y -= drops[i] * dropScale;
+      route.push({ x, y });
+      side *= -1;
+    }
+    route.push({ x: HOLE.x + (Math.random() - 0.5) * 0.16, y: 0.17 + Math.random() * 0.05 }, { ...HOLE });
+    return route;
+  }
+
+  /** Catmull–Rom 让横走、上行之间圆滑拐弯，头沿曲线切线走。 */
+  _routePoint(route, progress) {
+    const at = clamp01(progress) * (route.length - 1);
+    const segment = Math.min(route.length - 2, Math.floor(at));
+    const t = at - segment, t2 = t * t, t3 = t2 * t;
+    const a = route[Math.max(0, segment - 1)], b = route[segment];
+    const c = route[segment + 1], d = route[Math.min(route.length - 1, segment + 2)];
+    const result = {};
+    for (const axis of ['x', 'y']) {
+      const m1 = (c[axis] - a[axis]) * 0.5, m2 = (d[axis] - b[axis]) * 0.5;
+      result[axis] = (2 * t3 - 3 * t2 + 1) * b[axis] + (t3 - 2 * t2 + t) * m1
+        + (-2 * t3 + 3 * t2) * c[axis] + (t3 - t2) * m2;
+      result['d' + axis] = (6 * t2 - 6 * t) * b[axis] + (3 * t2 - 4 * t + 1) * m1
+        + (-6 * t2 + 6 * t) * c[axis] + (3 * t2 - 2 * t) * m2;
+    }
+    return result;
+  }
+
+  _measureRoute(s) {
+    const samples = (s.route.length - 1) * 40;
+    s.arc = [{ u: 0, length: 0 }];
+    let previous = this._routePoint(s.route, 0), length = 0;
+    for (let i = 1; i <= samples; i++) {
+      const point = this._routePoint(s.route, i / samples);
+      length += Math.hypot((point.x - previous.x) * this.w, (point.y - previous.y) * this.h);
+      s.arc.push({ u: i / samples, length });
+      previous = point;
+    }
+    s.arcSize = `${this.w}:${this.h}`;
+  }
+
+  _routeAtDistance(s, progress) {
+    if (!s.arc || s.arcSize !== `${this.w}:${this.h}`) this._measureRoute(s);
+    const target = progress * s.arc[s.arc.length - 1].length;
+    let lo = 0, hi = s.arc.length - 1;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (s.arc[mid].length < target) lo = mid;
+      else hi = mid;
+    }
+    const a = s.arc[lo], b = s.arc[hi];
+    const t = (target - a.length) / (b.length - a.length || 1);
+    return this._routePoint(s.route, a.u + (b.u - a.u) * t);
+  }
+
   /** 树洞传送带：从下沿爬到顶部树洞，越往上越小越淡；钻进洞口后隐藏等下一轮。 */
   _placeShuttle(it) {
     const s = it.shuttle;
@@ -1049,31 +1130,13 @@ export class Garden2d {
     const lap = Math.floor((t - s.delay) / s.period);
     if (!s.route || s.lap !== lap) {
       s.lap = lap;
-      const steps = 5 + Math.floor(Math.random() * 3);
-      const startX = 0.28 + Math.random() * 0.44;
-      const side = Math.random() < 0.5 ? -1 : 1;
-      s.route = [{ t: 0, x: startX }];
-      for (let j = 1; j < steps; j++) {
-        const u = (j + (Math.random() - 0.5) * 0.35) / steps;
-        const center = startX + (HOLE.x - startX) * u;
-        const offset = side * (j % 2 ? 1 : -1)
-          * (0.09 + Math.random() * 0.09) * Math.pow(1 - u, 0.6);
-        s.route.push({ t: u, x: clamp(center + offset, 0.20, 0.80) });
-      }
-      s.route.push({ t: 1, x: HOLE.x });
+      s.route = this._newShuttleRoute();
+      s.arc = null;
     }
-    const route = s.route;
-    let segment = 0;
-    while (segment < route.length - 2 && v > route[segment + 1].t) segment++;
-    const a = route[segment], b = route[segment + 1];
-    const u = clamp01((v - a.t) / (b.t - a.t));
-    const ease = u * u * (3 - 2 * u);
-    const rise = 0.65 * v + 0.35 * v * v * (3 - 2 * v);
-    const x = (a.x + (b.x - a.x) * ease) * this.w;
-    const y = (1.02 + (HOLE.y - 1.02) * rise) * this.h;
-    // 精灵图烘焙时已把头朝上；用实际屏幕上的切线决定朝向，横竖屏都不侧滑。
-    const dx = (b.x - a.x) * 6 * u * (1 - u) / (b.t - a.t) * this.w;
-    const dy = (HOLE.y - 1.02) * (0.65 + 2.1 * v * (1 - v)) * this.h;
+    const point = this._routeAtDistance(s, v);
+    const x = point.x * this.w, y = point.y * this.h;
+    const dx = point.dx * this.w, dy = point.dy * this.h;
+    const rise = clamp01((1.04 - point.y) / (1.04 - HOLE.y));
 
     // 近大远小：底边最大，到洞口只剩一点光
     const near = 1 - 0.80 * smooth(0, 1, rise);
@@ -1086,7 +1149,7 @@ export class Garden2d {
       roll: Math.atan2(dx, -dy),
       // 爬行步频随进程稳定推进；会飞的继续按扇翅频率走
       phase: frozen ? 0
-        : it.kind === 'ground' ? v * 16 : (t * it.flapRate + it.phase) / TAU,
+        : it.kind === 'ground' ? local * 0.24 * s.rate : (t * it.flapRate + it.phase) / TAU,
       on: alpha > 0.04
     };
   }

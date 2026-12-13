@@ -1,0 +1,38 @@
+{
+  "20261205-202357-cf8048": {
+    "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-202357-cf8048.webp?v=e23acd315e",
+    "head": [
+      0.5,
+      0.575
+    ],
+    "tail": [
+      0.5,
+      0.47
+    ],
+    "note": "Head/tail reviewed against original cutout; do not reuse for a changed source image."
+  },
+  "20261205-192806-6a3274": {
+    "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-192806-6a3274.webp?v=2a2f071f42",
+    "head": [
+      0.495,
+      0.615
+    ],
+    "tail": [
+      0.48,
+      0.5
+    ],
+    "note": "Head/tail reviewed against original cutout; do not reuse for a changed source image."
+  },
+  "20261205-184940-760d5f": {
+    "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-184940-760d5f.webp?v=2a94c4f8a4",
+    "head": [
+      0.602,
+      0.446
+    ],
+    "tail": [
+      0.787,
+      0.494
+    ],
+    "note": "Head/tail reviewed against original cutout; do not reuse for a changed source image."
+  }
+}

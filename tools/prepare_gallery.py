@@ -34,8 +34,12 @@ def has_alpha(path):
         return 'A' in image.getbands() and image.getextrema()[-1][0] < 255
 
 
-def prepare(catalog_path, stage):
+def prepare(catalog_path, stage, only=()):
     catalog = json.loads(catalog_path.read_text())
+    old_path = stage / 'catalog.json'
+    existing = {item['id']: item for item in json.loads(old_path.read_text())['items']} if old_path.exists() else {}
+    poses_path = ROOT / 'assets/gallery/pose-overrides.json'
+    poses = json.loads(poses_path.read_text()) if poses_path.exists() else {}
     CACHE.mkdir(parents=True, exist_ok=True)
     baker_version = hashlib.sha256(
         (ROOT / 'js/garden-2d.js').read_bytes().split(b'function loadImage')[0]
@@ -47,7 +51,19 @@ def prepare(catalog_path, stage):
             continue
         source = {key: item.get(key, default) for key, default in (
             ('cutout', ''), ('kind', 'ground'), ('display_layout', {}), ('frames', []))}
-        digest = hashlib.sha256(json.dumps([source, baker_version], sort_keys=True).encode()).hexdigest()[:16]
+        if only and item['id'] not in only:
+            previous = existing.get(item['id'])
+            if previous and previous.get('_frameSource') == source:
+                item.clear()
+                item.update(previous)
+            continue
+        pose = poses.get(item['id'], {})
+        if pose.get('cutout') != source['cutout']:
+            pose = {}
+        layout = {**source['display_layout']}
+        if pose:
+            layout.update(head=pose['head'], tail=pose['tail'])
+        digest = hashlib.sha256(json.dumps([source, baker_version, pose], sort_keys=True).encode()).hexdigest()[:16]
         # Use the digest rather than source IDs as a filesystem path.
         cache = CACHE / digest
         manifest = cache / 'frames.json'
@@ -55,7 +71,7 @@ def prepare(catalog_path, stage):
         if not names or not all((cache / name).is_file() for name in names):
             cache.mkdir(parents=True, exist_ok=True)
             refs = source['frames']
-            valid = refs and all(urlsplit(ref).path.lower().endswith(('.webp', '.png')) for ref in refs)
+            valid = not pose and refs and all(urlsplit(ref).path.lower().endswith(('.webp', '.png')) for ref in refs)
             frames = []
             if valid:
                 for i, ref in enumerate(refs):
@@ -67,7 +83,7 @@ def prepare(catalog_path, stage):
                 print(f"Baking {item['id']} · {item.get('name', '')}", flush=True)
                 cutout = cache / ('source' + (Path(urlsplit(source['cutout']).path).suffix or '.png'))
                 download(source['cutout'], cutout, catalog_path.parent)
-                frames = bake_frames.bake(cutout, source['kind'], source['display_layout'], 0,
+                frames = bake_frames.bake(cutout, source['kind'], layout, 0,
                                          cache / 'baked', timeout=180)
                 if not all(has_alpha(path) for path in frames):
                     raise RuntimeError(f"Baked frames have no transparency: {item['id']}")
@@ -76,6 +92,7 @@ def prepare(catalog_path, stage):
         target = stage / 'site-frames' / digest
         target.mkdir(parents=True, exist_ok=True)
         item['_frameSource'] = source
+        item['display_layout'] = layout
         item['frames'] = []
         for name in names:
             path = cache / name
@@ -89,6 +106,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--catalog', type=Path, default=ROOT / 'dist/gallery/catalog.json')
     parser.add_argument('--stage', type=Path, required=True)
+    parser.add_argument('--only', nargs='*', default=[], help='only rebuild these IDs, preserving matching existing entries')
     args = parser.parse_args()
     args.stage.mkdir(parents=True, exist_ok=True)
-    prepare(args.catalog.resolve(), args.stage.resolve())
+    prepare(args.catalog.resolve(), args.stage.resolve(), args.only)

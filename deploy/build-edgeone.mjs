@@ -40,7 +40,8 @@ catalog.items = catalog.items.map(item => {
   const previous = byId.get(item.id);
   if (previous?._frameSource && stable(previous._frameSource) === stable(sourceOf(item))) {
     for (const frame of previous.frames) copy(`assets/gallery/${frame}`, frame);
-    return { ...item, frames: previous.frames, _frameSource: previous._frameSource };
+    return { ...item, display_layout: previous.display_layout || item.display_layout,
+      frames: previous.frames, _frameSource: previous._frameSource };
   }
   return item;
 });

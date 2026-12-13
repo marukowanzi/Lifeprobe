@@ -51,7 +51,8 @@ export function mergeBundledFrames(remote, bundled) {
     const current = { cutout: item.cutout, kind: item.kind || 'ground',
       display_layout: item.display_layout || {}, frames: item.frames || [] };
     if (stable(source) !== stable(current)) return item;
-    return { ...item, frames: cached.frames.map((url) => assetUrl(url, bundled.base)) };
+    return { ...item, display_layout: cached.display_layout || item.display_layout,
+      frames: cached.frames.map((url) => assetUrl(url, bundled.base)) };
   }) };
 }
 

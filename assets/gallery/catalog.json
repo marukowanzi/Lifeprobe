@@ -357,11 +357,11 @@
         "confidence": 0.85,
         "head": [
           0.5,
-          0.58
+          0.575
         ],
         "tail": [
           0.5,
-          0.62
+          0.47
         ],
         "wing_roots": [
           [
@@ -395,18 +395,18 @@
       "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-202357-cf8048.webp?v=e23acd315e",
       "kind": "winged",
       "frames": [
-        "site-frames/39a6dd22b068b7a6/00.webp",
-        "site-frames/39a6dd22b068b7a6/01.webp",
-        "site-frames/39a6dd22b068b7a6/02.webp",
-        "site-frames/39a6dd22b068b7a6/03.webp",
-        "site-frames/39a6dd22b068b7a6/04.webp",
-        "site-frames/39a6dd22b068b7a6/05.webp",
-        "site-frames/39a6dd22b068b7a6/06.webp",
-        "site-frames/39a6dd22b068b7a6/07.webp",
-        "site-frames/39a6dd22b068b7a6/08.webp",
-        "site-frames/39a6dd22b068b7a6/09.webp",
-        "site-frames/39a6dd22b068b7a6/10.webp",
-        "site-frames/39a6dd22b068b7a6/11.webp"
+        "site-frames/58b39766c6f9af06/00.webp",
+        "site-frames/58b39766c6f9af06/01.webp",
+        "site-frames/58b39766c6f9af06/02.webp",
+        "site-frames/58b39766c6f9af06/03.webp",
+        "site-frames/58b39766c6f9af06/04.webp",
+        "site-frames/58b39766c6f9af06/05.webp",
+        "site-frames/58b39766c6f9af06/06.webp",
+        "site-frames/58b39766c6f9af06/07.webp",
+        "site-frames/58b39766c6f9af06/08.webp",
+        "site-frames/58b39766c6f9af06/09.webp",
+        "site-frames/58b39766c6f9af06/10.webp",
+        "site-frames/58b39766c6f9af06/11.webp"
       ],
       "head_axis": [
         0.0,
@@ -581,12 +581,12 @@
         "kind": "winged",
         "confidence": 0.9,
         "head": [
-          0.5,
-          0.58
+          0.495,
+          0.615
         ],
         "tail": [
-          0.49,
-          0.62
+          0.48,
+          0.5
         ],
         "wing_roots": [
           [
@@ -620,18 +620,18 @@
       "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-192806-6a3274.webp?v=2a2f071f42",
       "kind": "winged",
       "frames": [
-        "site-frames/9e12f0b3eea23b8e/00.webp",
-        "site-frames/9e12f0b3eea23b8e/01.webp",
-        "site-frames/9e12f0b3eea23b8e/02.webp",
-        "site-frames/9e12f0b3eea23b8e/03.webp",
-        "site-frames/9e12f0b3eea23b8e/04.webp",
-        "site-frames/9e12f0b3eea23b8e/05.webp",
-        "site-frames/9e12f0b3eea23b8e/06.webp",
-        "site-frames/9e12f0b3eea23b8e/07.webp",
-        "site-frames/9e12f0b3eea23b8e/08.webp",
-        "site-frames/9e12f0b3eea23b8e/09.webp",
-        "site-frames/9e12f0b3eea23b8e/10.webp",
-        "site-frames/9e12f0b3eea23b8e/11.webp"
+        "site-frames/0c84ec58cbda6e4a/00.webp",
+        "site-frames/0c84ec58cbda6e4a/01.webp",
+        "site-frames/0c84ec58cbda6e4a/02.webp",
+        "site-frames/0c84ec58cbda6e4a/03.webp",
+        "site-frames/0c84ec58cbda6e4a/04.webp",
+        "site-frames/0c84ec58cbda6e4a/05.webp",
+        "site-frames/0c84ec58cbda6e4a/06.webp",
+        "site-frames/0c84ec58cbda6e4a/07.webp",
+        "site-frames/0c84ec58cbda6e4a/08.webp",
+        "site-frames/0c84ec58cbda6e4a/09.webp",
+        "site-frames/0c84ec58cbda6e4a/10.webp",
+        "site-frames/0c84ec58cbda6e4a/11.webp"
       ],
       "head_axis": [
         0.0,
@@ -1038,12 +1038,12 @@
         "kind": "winged",
         "confidence": 0.85,
         "head": [
-          0.58,
-          0.42
+          0.602,
+          0.446
         ],
         "tail": [
-          0.62,
-          0.68
+          0.787,
+          0.494
         ],
         "wing_roots": [
           [
@@ -1077,18 +1077,18 @@
       "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-184940-760d5f.webp?v=2a94c4f8a4",
       "kind": "winged",
       "frames": [
-        "site-frames/13353075a5141cb7/00.webp",
-        "site-frames/13353075a5141cb7/01.webp",
-        "site-frames/13353075a5141cb7/02.webp",
-        "site-frames/13353075a5141cb7/03.webp",
-        "site-frames/13353075a5141cb7/04.webp",
-        "site-frames/13353075a5141cb7/05.webp",
-        "site-frames/13353075a5141cb7/06.webp",
-        "site-frames/13353075a5141cb7/07.webp",
-        "site-frames/13353075a5141cb7/08.webp",
-        "site-frames/13353075a5141cb7/09.webp",
-        "site-frames/13353075a5141cb7/10.webp",
-        "site-frames/13353075a5141cb7/11.webp"
+        "site-frames/8880fade8eecde6a/00.webp",
+        "site-frames/8880fade8eecde6a/01.webp",
+        "site-frames/8880fade8eecde6a/02.webp",
+        "site-frames/8880fade8eecde6a/03.webp",
+        "site-frames/8880fade8eecde6a/04.webp",
+        "site-frames/8880fade8eecde6a/05.webp",
+        "site-frames/8880fade8eecde6a/06.webp",
+        "site-frames/8880fade8eecde6a/07.webp",
+        "site-frames/8880fade8eecde6a/08.webp",
+        "site-frames/8880fade8eecde6a/09.webp",
+        "site-frames/8880fade8eecde6a/10.webp",
+        "site-frames/8880fade8eecde6a/11.webp"
       ],
       "head_axis": [
         0.0,

@@ -25,35 +25,52 @@ test('at most eight specimens are in transit over multiple loops', () => {
   }
 });
 
-test('exploration changes per specimen and loop, stays bounded, and faces its motion', () => {
+test('entries cover the bottom edge without sharing one central lane', () => {
   const g = garden();
-  for (let i = 0; i < 30; i++) {
+  for (let batch = 0; batch < 5; batch++) {
+    const routes = Array.from({ length: 8 }, () => g._newShuttleRoute());
+    const starts = routes.map(route => route[0].x);
+    assert.equal(new Set(starts.map(x => Math.floor((x - 0.08) / 0.84 * 8))).size, 8);
+    assert.ok(Math.min(...starts) < 0.20 && Math.max(...starts) > 0.80);
+    assert.equal(new Set(routes.map(route => route[1].y)).size, 8, 'turns must not share a horizontal track');
+  }
+});
+
+test('slow exploration includes sideways stretches, smooth turns and head-first movement', () => {
+  const g = garden();
+  for (let i = 0; i < 50; i++) {
     const it = g._makeItem({ id: `${i}` }, 'ground', {}, i, 11);
     const s = it.shuttle;
-    let previousY = Infinity;
-    let left = false, right = false;
-    for (let v = 0.001; v < 0.999; v += 0.009) {
+    assert.equal(s.duration, 180);
+    let left = false, right = false, sideways = 0, samples = 0;
+    for (let v = 0.001; v < 0.999; v += 0.006) {
       g.time = s.delay + s.duration * v;
       const at = g._placeShuttle(it);
-      assert.ok(at.x >= g.w * 0.20 && at.x <= g.w * 0.80);
-      assert.ok(at.y < previousY);
-      previousY = at.y;
-      left ||= at.roll < -0.2;
-      right ||= at.roll > 0.2;
+      assert.ok(at.x >= g.w * 0.03 && at.x <= g.w * 0.97);
+      assert.ok(at.y >= g.h * 0.10 && at.y <= g.h * 1.06);
+      left ||= at.roll < -0.4;
+      right ||= at.roll > 0.4;
       g.time -= 0.0001;
       const before = g._placeShuttle(it);
       g.time += 0.0002;
       const after = g._placeShuttle(it);
-      const heading = Math.atan2(after.x - before.x, before.y - after.y);
+      const dx = after.x - before.x, dy = after.y - before.y;
+      const heading = Math.atan2(dx, -dy);
       assert.ok(Math.abs(heading - at.roll) < 0.001, 'head must align with movement');
+      const speed = Math.hypot(dx, dy) / 0.0002;
+      const average = s.arc[s.arc.length - 1].length / s.duration;
+      assert.ok(Math.abs(speed / average - 1) < 0.08, 'turns must not produce speed bursts');
+      assert.ok(speed < g.h * 0.015, 'travel must stay slow');
+      if (Math.abs(dx) > Math.abs(dy)) sideways++;
+      samples++;
     }
     assert.ok(left && right, 'must visibly explore both sides');
-    for (const knot of s.route.slice(1, -1)) {
-      g.time = s.delay + knot.t * s.duration - 0.0001;
-      const before = g._placeShuttle(it);
-      g.time += 0.0002;
-      const after = g._placeShuttle(it);
-      assert.ok(Math.abs(before.roll - after.roll) < 0.001, 'no abrupt turns');
+    assert.ok(sideways / samples > 0.15, 'must spend time actually moving sideways');
+    for (let j = 1; j < s.route.length - 1; j++) {
+      const u = j / (s.route.length - 1);
+      const before = g._routePoint(s.route, u - 1e-7);
+      const after = g._routePoint(s.route, u + 1e-7);
+      assert.ok(Math.abs(Math.atan2(before.dx, -before.dy) - Math.atan2(after.dx, -after.dy)) < 0.001);
     }
     const oldRoute = JSON.stringify(s.route);
     g.time = s.delay + s.period + 30;
@@ -91,10 +108,13 @@ test('first specimen appears before slow animations finish; failed frames retain
 test('bundled frames never replace updated source assets or discard new cloud entries', () => {
   const source = { cutout: 'https://example.com/1.webp?v=1', kind: 'ground', display_layout: { head: [0.5, 0.2] }, frames: [] };
   const remote = { items: [{ id: '1', name: 'New name', ...source }, { id: 'new', cutout: 'new.webp' }] };
-  const bundle = { base: 'https://insect123.xyz/', items: [{ id: '1', _frameSource: source, frames: ['site-frames/1/00.webp'] }] };
+  const correctedLayout = { head: [0.5, 0.6], tail: [0.5, 0.4] };
+  const bundle = { base: 'https://insect123.xyz/', items: [{ id: '1', display_layout: correctedLayout, _frameSource: source, frames: ['site-frames/1/00.webp'] }] };
   const merged = mergeBundledFrames(remote, bundle);
   assert.equal(merged.items[0].frames[0], 'https://insect123.xyz/site-frames/1/00.webp');
   assert.equal(merged.items[0].name, 'New name');
+  assert.deepEqual(merged.items[0].display_layout, correctedLayout);
+  assert.deepEqual(remote.items[0].display_layout, source.display_layout);
   assert.equal(merged.items.length, 2);
   for (const changed of [{ cutout: 'changed.webp' }, { display_layout: {} }, { frames: ['new.webp'] }]) {
     const updated = { ...remote, items: [{ ...remote.items[0], ...changed }] };
