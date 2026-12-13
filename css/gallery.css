@@ -394,7 +394,7 @@ body.gallery [data-screen="garden"] .note small {
   opacity: 0.5;
 }
 /* 取景位置与参考稿一致 */
-body.gallery [data-screen="garden"] .note.uv         { left: 54%; top: 44.8%;  --tilt: 0.5deg; font-size: clamp(6px, 1.4cqw, 8.5px); }
+body.gallery [data-screen="garden"] .note.uv         { left: 54%; top: 22%;    --tilt: 0.5deg; font-size: clamp(6px, 1.4cqw, 8.5px); }
 body.gallery [data-screen="garden"] .note.atmosphere { left: 13%; top: 59%;    --tilt: -0.6deg; }
 body.gallery [data-screen="garden"] .note.habitat    { left: 15%; top: 84%;    max-width: 72%; }
 /* 档案卡 / 详情层打开时让位 */
