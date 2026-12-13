@@ -1,29 +1,57 @@
 #!/usr/bin/env bash
-# 一条命令产出「可以直接拖进 EdgeOne Pages 的 zip」
-#
-#   bash deploy/ship.sh                # 输出到 ~/Desktop/lifeprobe-gallery.zip
-#   bash deploy/ship.sh /tmp/x.zip     # 换输出位置
-#
-# 流程：pack.sh --gallery 打 tar → 解到临时目录 → 压成 zip
-# （EdgeOne 控制台认 zip 或目录，不认 tar.gz）
+# EdgeOne Pages 完整静态包：
+#   bash deploy/ship.sh dist/lifeprobe-gallery.zip
+#   bash deploy/ship.sh dist/lifeprobe-gallery.zip dist/public-baseline
+# 第二个参数是已有站点静态文件目录；指定时保留首页及其依赖，只替换图谱代码。
+# 不指定时打图谱专用站点，根目录 index.html 与 gallery.html 相同。
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-BUNDLE="${BUNDLE:-/tmp/gallery.tar.gz}"
-DIR="${DIR:-/tmp/gallery-pub}"
 OUT="${1:-${HOME}/Desktop/lifeprobe-gallery.zip}"
+BASE="${2:-}"
+STAGE=$(mktemp -d)
+trap 'rm -rf "$STAGE"' EXIT
+PYTHON="python3"
+if [ -x .venv/bin/python ]; then PYTHON=".venv/bin/python"; fi
 
-echo "==> 打包（gallery.html / css / js / lib-external / catalog.json）"
-bash deploy/pack.sh --gallery "${BUNDLE}" | sed 's/^/    /'
+if [ -n "$BASE" ]; then
+  if [ ! -f "$BASE/index.html" ]; then
+    echo "已有站点目录缺少 index.html: $BASE" >&2
+    exit 1
+  fi
+  cp -R "$BASE/." "$STAGE/"
+  mkdir -p "$STAGE/js"
+  cp gallery.html "$STAGE/gallery.html"
+  cp js/gallery.js js/garden-2d.js js/catalog.js "$STAGE/js/"
+  echo "保留已有首页，只更新图谱。"
+else
+  bash deploy/pack.sh --gallery "$STAGE/gallery.tar.gz"
+  tar -xzf "$STAGE/gallery.tar.gz" -C "$STAGE"
+  rm "$STAGE/gallery.tar.gz"
+  cp "$STAGE/gallery.html" "$STAGE/index.html"
+  echo "图谱专用站点：首页直接打开图谱。"
+fi
 
-echo "==> 解开并压成 zip"
-rm -rf "${DIR}"
-mkdir -p "${DIR}"
-tar -xzf "${BUNDLE}" -C "${DIR}"
-rm -f "${OUT}"
-( cd "${DIR}" && zip -rq "${OUT}" . -x '*.DS_Store' '*/.DS_Store' )
+# 准备可用的透明动画帧，同源托管；不会覆盖云端清单或修改 COS。
+"$PYTHON" tools/prepare_gallery.py --stage "$STAGE"
+cp deploy/edgeone.json "$STAGE/edgeone.json"
 
-SIZE=$(du -h "${OUT}" | cut -f1 | tr -d ' ')
-echo
-echo "可上传的包: ${OUT} (${SIZE})"
-echo "下一步: EdgeOne Pages 控制台 -> 本项目 -> 上传/新建部署 -> 选这个 zip"
+"$PYTHON" - "$STAGE" "$OUT" <<'PY'
+from pathlib import Path
+import sys
+import zipfile
+root, out = map(Path, sys.argv[1:])
+files = sorted(p for p in root.rglob('*') if p.is_file() and p.name != '.DS_Store')
+if len(files) > 20000:
+    raise SystemExit('EdgeOne 上传文件数超过 20000')
+for path in files:
+    if path.stat().st_size > 25 * 1024 * 1024:
+        raise SystemExit(f'EdgeOne 单文件超过 25 MB: {path.relative_to(root)}')
+out.parent.mkdir(parents=True, exist_ok=True)
+with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as archive:
+    for path in files:
+        archive.write(path, path.relative_to(root))
+print(f'可上传的包: {out.resolve()} ({out.stat().st_size / 1024 / 1024:.1f} MB, {len(files)} files)')
+PY
+
+echo "EdgeOne Pages → 对应项目 → 构建部署 → 新建部署 → 上传 ZIP。"

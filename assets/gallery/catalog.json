@@ -1,0 +1,3526 @@
+{
+  "version": 1,
+  "updated": "2026-12-07T00:25:43",
+  "items": [
+    {
+      "id": "20261205-203916-8bde05",
+      "name": "White-winged Tiger Moth · 001",
+      "owner": "Anonymous",
+      "species": "White-winged Tiger Moth",
+      "latin": "Nyctemera adversata",
+      "date": "2026-12-05",
+      "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-203916-8bde05.glb?v=67452c6c86",
+      "span": "4.2–5.1 cm",
+      "len": "2.8 cm",
+      "mass": "Not weighed",
+      "joints": 0,
+      "animation": {
+        "preset": "idle",
+        "wing": {
+          "present": true,
+          "count": 4,
+          "hz": 12.0,
+          "amp": 0.9
+        },
+        "leg": {
+          "hz": 0.9,
+          "amp": 0.8,
+          "gait": "tripod"
+        },
+        "antenna": {
+          "style": "filiform",
+          "hz": 1.5,
+          "amp": 1.0
+        },
+        "abdomen": {
+          "breath_hz": 0.25
+        },
+        "notes": "Parameters derived from taxonomy / morphology / behaviour rules; overridable before publishing",
+        "scope": "full"
+      },
+      "record": {
+        "name_zh": "White-winged Tiger Moth",
+        "scientific": "Nyctemera adversata",
+        "classification": [
+          "Animalia",
+          "Arthropoda",
+          "Insecta",
+          "Lepidoptera",
+          "Erebidae",
+          "Nyctemera"
+        ],
+        "confidence": 0.85,
+        "needs_review": false,
+        "features": [
+          "White patches on the forewings",
+          "Grey-green ground colour on the wings",
+          "Row of black dots on the thorax",
+          "Filiform antennae"
+        ],
+        "wingspan_cm": [
+          4.2,
+          5.1
+        ],
+        "body_length_cm": [
+          1.8,
+          2.3
+        ],
+        "colors": [
+          "Grey-green",
+          "Cream",
+          "Black spots"
+        ],
+        "patterns": [
+          "Irregular white patches on the forewings",
+          "Fine black dots along the hindwing margin",
+          "Longitudinal row of black dots on the thoracic dorsum"
+        ],
+        "structures": [
+          "Forewings",
+          "Hindwings",
+          "Head",
+          "Thorax",
+          "Abdomen",
+          "Filiform antennae",
+          "Three pairs of legs"
+        ],
+        "special_features": "To be verified",
+        "activity": "Adults are nocturnal and attracted to light",
+        "diet": "Adults do not feed; larvae feed on Apocynaceae",
+        "lifecycle": [
+          "Egg",
+          "Larva",
+          "Pupa",
+          "Adult"
+        ],
+        "reproduction": "Sexual; females lay eggs on the underside of host leaves",
+        "behaviors": [
+          "Attracted to light",
+          "Wings held flat at rest"
+        ],
+        "lifespan": "About 5–10 days",
+        "habitat_types": [
+          "Urban green space",
+          "Park forest edge",
+          "Shrubland"
+        ],
+        "seasonality": "Seen year-round, more active in warm seasons",
+        "habitat_relation": "Larvae feed exclusively on Apocynaceae; adults are attracted to light and gather under lamps",
+        "notes": "The white-winged tiger moth resembles a pierid butterfly but is a moth and flies at night. Its larvae are toxic and feed on cardiac-glycoside plants such as oleander.",
+        "encounter": {
+          "encounter_id": "ENCOUNTER-015",
+          "date": "2026.12.05",
+          "time": "20:39:14",
+          "place": "Chaoshan Scenic Area, Hangzhou",
+          "coords": "30.42°N, 120.20°E",
+          "method": "night survey, light trap",
+          "light_source": "UV LED",
+          "wavelength_nm": 365,
+          "illuminance_lx": 120,
+          "ambient_light": "street lamps, building lighting",
+          "temperature_c": 13,
+          "humidity_rh": 78,
+          "wind_ms": 1.8,
+          "rain_mm": 0,
+          "cloud": "cloudy",
+          "moon_phase": "waxing gibbous",
+          "vegetation": "evergreen trees, shrubs",
+          "habitat": "urban park forest edge"
+        }
+      },
+      "display_layout": {
+        "kind": "winged",
+        "confidence": 0.9,
+        "head": [
+          0.32,
+          0.38
+        ],
+        "tail": [
+          0.32,
+          0.52
+        ],
+        "wing_roots": [
+          [
+            0.28,
+            0.42
+          ],
+          [
+            0.36,
+            0.42
+          ]
+        ],
+        "thorax": [
+          0.32,
+          0.43,
+          0.06,
+          0.04
+        ],
+        "abdomen": [
+          0.32,
+          0.49,
+          0.05,
+          0.06
+        ],
+        "legs": []
+      },
+      "pos": {
+        "x": 0.365,
+        "y": 0.011,
+        "z": -0.608
+      },
+      "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-203916-8bde05.webp?v=f4d0588a70",
+      "kind": "winged",
+      "frames": [
+        "site-frames/3b99f1d589f5b4ad/00.webp",
+        "site-frames/3b99f1d589f5b4ad/01.webp",
+        "site-frames/3b99f1d589f5b4ad/02.webp",
+        "site-frames/3b99f1d589f5b4ad/03.webp",
+        "site-frames/3b99f1d589f5b4ad/04.webp",
+        "site-frames/3b99f1d589f5b4ad/05.webp",
+        "site-frames/3b99f1d589f5b4ad/06.webp",
+        "site-frames/3b99f1d589f5b4ad/07.webp",
+        "site-frames/3b99f1d589f5b4ad/08.webp",
+        "site-frames/3b99f1d589f5b4ad/09.webp",
+        "site-frames/3b99f1d589f5b4ad/10.webp",
+        "site-frames/3b99f1d589f5b4ad/11.webp"
+      ],
+      "head_axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "_frameSource": {
+        "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-203916-8bde05.webp?v=f4d0588a70",
+        "kind": "winged",
+        "display_layout": {
+          "kind": "winged",
+          "confidence": 0.9,
+          "head": [
+            0.32,
+            0.38
+          ],
+          "tail": [
+            0.32,
+            0.52
+          ],
+          "wing_roots": [
+            [
+              0.28,
+              0.42
+            ],
+            [
+              0.36,
+              0.42
+            ]
+          ],
+          "thorax": [
+            0.32,
+            0.43,
+            0.06,
+            0.04
+          ],
+          "abdomen": [
+            0.32,
+            0.49,
+            0.05,
+            0.06
+          ],
+          "legs": []
+        },
+        "frames": []
+      }
+    },
+    {
+      "id": "20261205-202357-cf8048",
+      "name": "Hook-tip Moth · 001",
+      "owner": "Anonymous",
+      "species": "Hook-tip Moth",
+      "latin": "—",
+      "date": "2026-12-05",
+      "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-202357-cf8048.glb?v=fa56f58864",
+      "span": "3.2–4.1 cm",
+      "len": "2.2 cm",
+      "mass": "Not weighed",
+      "joints": 0,
+      "animation": {
+        "preset": "idle",
+        "wing": {
+          "present": true,
+          "count": 4,
+          "hz": 12.0,
+          "amp": 0.9
+        },
+        "leg": {
+          "hz": 0.9,
+          "amp": 0.8,
+          "gait": "tripod"
+        },
+        "antenna": {
+          "style": "filiform",
+          "hz": 1.5,
+          "amp": 1.0
+        },
+        "abdomen": {
+          "breath_hz": 0.25
+        },
+        "notes": "Parameters derived from taxonomy / morphology / behaviour rules; overridable before publishing",
+        "scope": "full"
+      },
+      "record": {
+        "name_zh": "Hook-tip Moth",
+        "scientific": null,
+        "classification": [
+          "Animalia",
+          "Arthropoda",
+          "Insecta",
+          "Lepidoptera",
+          "Drepanidae"
+        ],
+        "confidence": 0.75,
+        "needs_review": true,
+        "features": [
+          "Yellow wings",
+          "Hooked wing apex",
+          "Irregular spots on the wing surface"
+        ],
+        "wingspan_cm": [
+          3.2,
+          4.1
+        ],
+        "body_length_cm": [
+          1.5,
+          2.0
+        ],
+        "colors": [
+          "Yellow",
+          "Light brown"
+        ],
+        "patterns": [
+          "Dark spots scattered over the wing surface",
+          "Hooked projection at the wing apex"
+        ],
+        "structures": [
+          "Forewings",
+          "Hindwings",
+          "Head",
+          "Thorax",
+          "Abdomen",
+          "Filiform antennae",
+          "Three pairs of legs"
+        ],
+        "special_features": "To be verified",
+        "activity": "Adults are mostly nocturnal",
+        "diet": "Adults may not feed or may take nectar; larvae feed on leaves",
+        "lifecycle": [
+          "Egg",
+          "Larva",
+          "Pupa",
+          "Adult"
+        ],
+        "reproduction": "Sexual; females release pheromones to attract males",
+        "behaviors": [
+          "Attracted to light",
+          "Wings held flat at rest"
+        ],
+        "lifespan": "Usually a few days to a week",
+        "habitat_types": [
+          "Woodland",
+          "Park",
+          "Shrubland"
+        ],
+        "seasonality": "To be verified",
+        "habitat_relation": "Larvae feed on various broadleaf plants; adults are attracted to light",
+        "notes": "Hook-tip moths have distinctive wings with a hooked forewing apex. This specimen is yellowish with irregularly scattered spots, consistent with Drepanidae.",
+        "encounter": {
+          "encounter_id": "ENCOUNTER-014",
+          "date": "2026.12.05",
+          "time": "20:23:53",
+          "place": "Chaoshan Scenic Area, Hangzhou",
+          "coords": "30.42°N, 120.20°E",
+          "method": "night survey, light trap",
+          "light_source": "UV LED",
+          "wavelength_nm": 365,
+          "illuminance_lx": 120,
+          "ambient_light": "street lamps, building lighting",
+          "temperature_c": 13,
+          "humidity_rh": 78,
+          "wind_ms": 1.8,
+          "rain_mm": 0,
+          "cloud": "cloudy",
+          "moon_phase": "waxing gibbous",
+          "vegetation": "evergreen trees, shrubs",
+          "habitat": "urban park forest edge"
+        }
+      },
+      "display_layout": {
+        "kind": "winged",
+        "confidence": 0.85,
+        "head": [
+          0.5,
+          0.58
+        ],
+        "tail": [
+          0.5,
+          0.62
+        ],
+        "wing_roots": [
+          [
+            0.3,
+            0.55
+          ],
+          [
+            0.7,
+            0.55
+          ]
+        ],
+        "thorax": [
+          0.5,
+          0.59,
+          0.05,
+          0.03
+        ],
+        "abdomen": [
+          0.5,
+          0.61,
+          0.04,
+          0.02
+        ],
+        "legs": []
+      },
+      "pos": {
+        "x": -0.795,
+        "y": -0.216,
+        "z": 0.256
+      },
+      "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-202357-cf8048.webp?v=e23acd315e",
+      "kind": "winged",
+      "frames": [
+        "site-frames/39a6dd22b068b7a6/00.webp",
+        "site-frames/39a6dd22b068b7a6/01.webp",
+        "site-frames/39a6dd22b068b7a6/02.webp",
+        "site-frames/39a6dd22b068b7a6/03.webp",
+        "site-frames/39a6dd22b068b7a6/04.webp",
+        "site-frames/39a6dd22b068b7a6/05.webp",
+        "site-frames/39a6dd22b068b7a6/06.webp",
+        "site-frames/39a6dd22b068b7a6/07.webp",
+        "site-frames/39a6dd22b068b7a6/08.webp",
+        "site-frames/39a6dd22b068b7a6/09.webp",
+        "site-frames/39a6dd22b068b7a6/10.webp",
+        "site-frames/39a6dd22b068b7a6/11.webp"
+      ],
+      "head_axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "_frameSource": {
+        "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-202357-cf8048.webp?v=e23acd315e",
+        "kind": "winged",
+        "display_layout": {
+          "kind": "winged",
+          "confidence": 0.85,
+          "head": [
+            0.5,
+            0.58
+          ],
+          "tail": [
+            0.5,
+            0.62
+          ],
+          "wing_roots": [
+            [
+              0.3,
+              0.55
+            ],
+            [
+              0.7,
+              0.55
+            ]
+          ],
+          "thorax": [
+            0.5,
+            0.59,
+            0.05,
+            0.03
+          ],
+          "abdomen": [
+            0.5,
+            0.61,
+            0.04,
+            0.02
+          ],
+          "legs": []
+        },
+        "frames": []
+      }
+    },
+    {
+      "id": "20261205-192806-6a3274",
+      "name": "Dead-leaf Geometer · 001",
+      "owner": "Anonymous",
+      "species": "Dead-leaf Geometer",
+      "latin": "Euchlaena amoenaria",
+      "date": "2026-12-05",
+      "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-192806-6a3274.glb?v=baebd98092",
+      "span": "3.2–4.1 cm",
+      "len": "2.9 cm",
+      "mass": "Not weighed",
+      "joints": 0,
+      "animation": {
+        "preset": "idle",
+        "wing": {
+          "present": true,
+          "count": 4,
+          "hz": 12.0,
+          "amp": 0.9
+        },
+        "leg": {
+          "hz": 0.9,
+          "amp": 0.8,
+          "gait": "tripod"
+        },
+        "antenna": {
+          "style": "filiform",
+          "hz": 1.5,
+          "amp": 1.0
+        },
+        "abdomen": {
+          "breath_hz": 0.25
+        },
+        "notes": "Parameters derived from taxonomy / morphology / behaviour rules; overridable before publishing",
+        "scope": "full"
+      },
+      "record": {
+        "name_zh": "Dead-leaf Geometer",
+        "scientific": "Euchlaena amoenaria",
+        "classification": [
+          "Animalia",
+          "Arthropoda",
+          "Insecta",
+          "Lepidoptera",
+          "Geometridae",
+          "Euchlaena (genus)"
+        ],
+        "confidence": 0.85,
+        "needs_review": false,
+        "features": [
+          "Dead-leaf-like wings",
+          "Irregularly notched margins",
+          "Grey-brown body with mottled texture"
+        ],
+        "wingspan_cm": [
+          3.2,
+          4.1
+        ],
+        "body_length_cm": [
+          1.5,
+          2.0
+        ],
+        "colors": [
+          "Grey-brown",
+          "Pale tawny"
+        ],
+        "patterns": [
+          "Vein-like markings",
+          "Torn margins mimic a dead leaf"
+        ],
+        "structures": [
+          "Forewings",
+          "Hindwings",
+          "Head",
+          "Thorax",
+          "Abdomen",
+          "Filiform antennae",
+          "Three pairs of legs"
+        ],
+        "special_features": "To be verified",
+        "activity": "Adults are nocturnal",
+        "diet": "Adults do not feed; larvae feed on many broadleaf trees",
+        "lifecycle": [
+          "Egg",
+          "Larva",
+          "Pupa",
+          "Adult"
+        ],
+        "reproduction": "Sexual; females lay eggs on the underside of host leaves",
+        "behaviors": [
+          "Mimics a dead leaf at rest",
+          "Attracted to light"
+        ],
+        "lifespan": "About 5–10 days",
+        "habitat_types": [
+          "Deciduous forest",
+          "Park forest edge",
+          "Shrubland"
+        ],
+        "seasonality": "One generation per year in the north, possibly two in the south",
+        "habitat_relation": "Larvae feed on oak, maple, birch and other broadleaves; adults are attracted to light and often found at lamps",
+        "notes": "This species is famed for dead-leaf mimicry and is extremely hard to spot at rest. Wing shape and colour closely imitate fallen leaves, a classic case of camouflage by natural selection.",
+        "encounter": {
+          "encounter_id": "ENCOUNTER-013",
+          "date": "2026.12.05",
+          "time": "19:28:03",
+          "place": "Chaoshan Scenic Area, Hangzhou",
+          "coords": "30.42°N, 120.20°E",
+          "method": "night survey, light trap",
+          "light_source": "UV LED",
+          "wavelength_nm": 365,
+          "illuminance_lx": 120,
+          "ambient_light": "street lamps, building lighting",
+          "temperature_c": 13,
+          "humidity_rh": 78,
+          "wind_ms": 1.8,
+          "rain_mm": 0,
+          "cloud": "cloudy",
+          "moon_phase": "waxing gibbous",
+          "vegetation": "evergreen trees, shrubs",
+          "habitat": "urban park forest edge"
+        }
+      },
+      "display_layout": {
+        "kind": "winged",
+        "confidence": 0.9,
+        "head": [
+          0.5,
+          0.58
+        ],
+        "tail": [
+          0.49,
+          0.62
+        ],
+        "wing_roots": [
+          [
+            0.32,
+            0.55
+          ],
+          [
+            0.68,
+            0.56
+          ]
+        ],
+        "thorax": [
+          0.5,
+          0.59,
+          0.06,
+          0.04
+        ],
+        "abdomen": [
+          0.5,
+          0.61,
+          0.04,
+          0.03
+        ],
+        "legs": []
+      },
+      "pos": {
+        "x": 0.808,
+        "y": 0.244,
+        "z": 0.23
+      },
+      "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-192806-6a3274.webp?v=2a2f071f42",
+      "kind": "winged",
+      "frames": [
+        "site-frames/9e12f0b3eea23b8e/00.webp",
+        "site-frames/9e12f0b3eea23b8e/01.webp",
+        "site-frames/9e12f0b3eea23b8e/02.webp",
+        "site-frames/9e12f0b3eea23b8e/03.webp",
+        "site-frames/9e12f0b3eea23b8e/04.webp",
+        "site-frames/9e12f0b3eea23b8e/05.webp",
+        "site-frames/9e12f0b3eea23b8e/06.webp",
+        "site-frames/9e12f0b3eea23b8e/07.webp",
+        "site-frames/9e12f0b3eea23b8e/08.webp",
+        "site-frames/9e12f0b3eea23b8e/09.webp",
+        "site-frames/9e12f0b3eea23b8e/10.webp",
+        "site-frames/9e12f0b3eea23b8e/11.webp"
+      ],
+      "head_axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "_frameSource": {
+        "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-192806-6a3274.webp?v=2a2f071f42",
+        "kind": "winged",
+        "display_layout": {
+          "kind": "winged",
+          "confidence": 0.9,
+          "head": [
+            0.5,
+            0.58
+          ],
+          "tail": [
+            0.49,
+            0.62
+          ],
+          "wing_roots": [
+            [
+              0.32,
+              0.55
+            ],
+            [
+              0.68,
+              0.56
+            ]
+          ],
+          "thorax": [
+            0.5,
+            0.59,
+            0.06,
+            0.04
+          ],
+          "abdomen": [
+            0.5,
+            0.61,
+            0.04,
+            0.03
+          ],
+          "legs": []
+        },
+        "frames": []
+      }
+    },
+    {
+      "id": "20261205-191004-edd68a",
+      "name": "Lappet Moth · 001",
+      "owner": "Anonymous",
+      "species": "Lappet Moth",
+      "latin": "—",
+      "date": "2026-12-05",
+      "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-191004-edd68a.glb?v=e2be6abc34",
+      "span": "8–10 cm",
+      "len": "7.3 cm",
+      "mass": "Not weighed",
+      "joints": 0,
+      "animation": {
+        "preset": "idle",
+        "wing": {
+          "present": true,
+          "count": 4,
+          "hz": 12.0,
+          "amp": 0.9
+        },
+        "leg": {
+          "hz": 0.9,
+          "amp": 0.8,
+          "gait": "tripod"
+        },
+        "antenna": {
+          "style": "filiform",
+          "hz": 1.5,
+          "amp": 1.0
+        },
+        "abdomen": {
+          "breath_hz": 0.25
+        },
+        "notes": "Parameters derived from taxonomy / morphology / behaviour rules; overridable before publishing",
+        "scope": "full"
+      },
+      "record": {
+        "name_zh": "Lappet Moth",
+        "scientific": null,
+        "classification": [
+          "Animalia",
+          "Arthropoda",
+          "Insecta",
+          "Lepidoptera",
+          "Lasiocampidae"
+        ],
+        "confidence": 0.65,
+        "needs_review": true,
+        "features": [
+          "Dead-leaf-like wings",
+          "Dark brown ground colour",
+          "Irregularly serrate margins",
+          "Dark oblique band across the mid-forewing"
+        ],
+        "wingspan_cm": [
+          8.0,
+          10.0
+        ],
+        "body_length_cm": [
+          3.5,
+          4.2
+        ],
+        "colors": [
+          "Dark brown",
+          "Grey-brown",
+          "Localised blue-purple reflection"
+        ],
+        "patterns": [
+          "Dead-leaf texture",
+          "Serrate wing margins",
+          "Oblique dark band on the forewing"
+        ],
+        "structures": [
+          "Forewings",
+          "Hindwings",
+          "Head",
+          "Thorax",
+          "Abdomen",
+          "Filiform antennae",
+          "Three pairs of legs"
+        ],
+        "special_features": "To be verified",
+        "activity": "Adults are nocturnal",
+        "diet": "Adults do not feed; larvae feed on many broadleaf trees",
+        "lifecycle": [
+          "Egg",
+          "Larva",
+          "Pupa",
+          "Adult"
+        ],
+        "reproduction": "Sexual; females release pheromones to attract males",
+        "behaviors": [
+          "Attracted to light",
+          "Mimics a dead leaf at rest"
+        ],
+        "lifespan": "Usually several days to a week",
+        "habitat_types": [
+          "Deciduous broadleaf forest",
+          "urban park forest edge",
+          "Shrubland"
+        ],
+        "seasonality": "One generation per year in the north, possibly two in the south",
+        "habitat_relation": "Larvae feed on various trees; adults are attracted to light; pupae overwinter in leaf litter or bark crevices",
+        "notes": "Wing shape and colour closely mimic a dead leaf, making this species very hard to spot at rest. The blue-purple sheen in the middle of the forewings is a photographic reflection, not real pigment.",
+        "encounter": {
+          "encounter_id": "ENCOUNTER-012",
+          "date": "2026.12.05",
+          "time": "19:09:57",
+          "place": "Chaoshan Scenic Area, Hangzhou",
+          "coords": "30.42°N, 120.20°E",
+          "method": "night survey, light trap",
+          "light_source": "UV LED",
+          "wavelength_nm": 365,
+          "illuminance_lx": 120,
+          "ambient_light": "street lamps, building lighting",
+          "temperature_c": 13,
+          "humidity_rh": 78,
+          "wind_ms": 1.8,
+          "rain_mm": 0,
+          "cloud": "cloudy",
+          "moon_phase": "waxing gibbous",
+          "vegetation": "evergreen trees, shrubs",
+          "habitat": "urban park forest edge"
+        }
+      },
+      "display_layout": {
+        "kind": "winged",
+        "confidence": 0.85,
+        "head": [
+          0.6385,
+          0.143
+        ],
+        "tail": [
+          0.4697,
+          0.4974
+        ],
+        "wing_roots": [
+          [
+            0.45,
+            0.25
+          ],
+          [
+            0.55,
+            0.28
+          ]
+        ],
+        "thorax": [
+          0.52,
+          0.22,
+          0.06,
+          0.04
+        ],
+        "abdomen": [
+          0.68,
+          0.38,
+          0.08,
+          0.06
+        ],
+        "legs": [],
+        "source": "model+geometry"
+      },
+      "pos": {
+        "x": -0.396,
+        "y": -0.073,
+        "z": -0.595
+      },
+      "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-191004-edd68a.webp?v=3540076430",
+      "kind": "winged",
+      "frames": [
+        "site-frames/c989c6415bc78ed7/00.webp",
+        "site-frames/c989c6415bc78ed7/01.webp",
+        "site-frames/c989c6415bc78ed7/02.webp",
+        "site-frames/c989c6415bc78ed7/03.webp",
+        "site-frames/c989c6415bc78ed7/04.webp",
+        "site-frames/c989c6415bc78ed7/05.webp",
+        "site-frames/c989c6415bc78ed7/06.webp",
+        "site-frames/c989c6415bc78ed7/07.webp",
+        "site-frames/c989c6415bc78ed7/08.webp",
+        "site-frames/c989c6415bc78ed7/09.webp",
+        "site-frames/c989c6415bc78ed7/10.webp",
+        "site-frames/c989c6415bc78ed7/11.webp"
+      ],
+      "head_axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "_frameSource": {
+        "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-191004-edd68a.webp?v=3540076430",
+        "kind": "winged",
+        "display_layout": {
+          "kind": "winged",
+          "confidence": 0.85,
+          "head": [
+            0.6385,
+            0.143
+          ],
+          "tail": [
+            0.4697,
+            0.4974
+          ],
+          "wing_roots": [
+            [
+              0.45,
+              0.25
+            ],
+            [
+              0.55,
+              0.28
+            ]
+          ],
+          "thorax": [
+            0.52,
+            0.22,
+            0.06,
+            0.04
+          ],
+          "abdomen": [
+            0.68,
+            0.38,
+            0.08,
+            0.06
+          ],
+          "legs": [],
+          "source": "model+geometry"
+        },
+        "frames": []
+      }
+    },
+    {
+      "id": "20261205-184940-760d5f",
+      "name": "Unidentified Owlet Moth · 001",
+      "owner": "Anonymous",
+      "species": "Unidentified Owlet Moth",
+      "latin": "—",
+      "date": "2026-12-05",
+      "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-184940-760d5f.glb?v=6dce2b004f",
+      "span": "5.2–6.8 cm",
+      "len": "3.9 cm",
+      "mass": "Not weighed",
+      "joints": 0,
+      "animation": {
+        "preset": "idle",
+        "wing": {
+          "present": true,
+          "count": 4,
+          "hz": 12.0,
+          "amp": 0.9
+        },
+        "leg": {
+          "hz": 0.9,
+          "amp": 0.8,
+          "gait": "tripod"
+        },
+        "antenna": {
+          "style": "filiform",
+          "hz": 1.5,
+          "amp": 1.0
+        },
+        "abdomen": {
+          "breath_hz": 0.25
+        },
+        "notes": "Parameters derived from taxonomy / morphology / behaviour rules; overridable before publishing",
+        "scope": "full"
+      },
+      "record": {
+        "name_zh": "Unidentified Owlet Moth",
+        "scientific": null,
+        "classification": [
+          "Animalia",
+          "Arthropoda",
+          "Insecta",
+          "Lepidoptera",
+          "Noctuidae"
+        ],
+        "confidence": 0.65,
+        "needs_review": true,
+        "features": [
+          "Brown forewings",
+          "Orange-and-black pattern at the hindwing base",
+          "Slender antennae",
+          "Wings folded in a triangle over the back at rest"
+        ],
+        "wingspan_cm": [
+          5.2,
+          6.8
+        ],
+        "body_length_cm": [
+          2.1,
+          2.8
+        ],
+        "colors": [
+          "Brown",
+          "Orange",
+          "Black",
+          "Grey-white"
+        ],
+        "patterns": [
+          "Orange-and-black patch at the hindwing base",
+          "Tiny spots scattered over the forewings",
+          "Slightly serrate wing margins"
+        ],
+        "structures": [
+          "Forewings",
+          "Hindwings",
+          "Head",
+          "Thorax",
+          "Abdomen",
+          "Filiform antennae",
+          "Three pairs of legs"
+        ],
+        "special_features": "To be verified",
+        "activity": "Adults are nocturnal",
+        "diet": "Adults may take nectar or not feed at all; larvae feed on leaves",
+        "lifecycle": [
+          "Egg",
+          "Larva",
+          "Pupa",
+          "Adult"
+        ],
+        "reproduction": "Sexual; females release pheromones to attract males",
+        "behaviors": [
+          "Attracted to light",
+          "Rests motionless at night"
+        ],
+        "lifespan": "Usually several days to a week",
+        "habitat_types": [
+          "Forest edge",
+          "Park green space",
+          "Shrubland"
+        ],
+        "seasonality": "To be verified",
+        "habitat_relation": "Larvae are probably herbivorous; adults are attracted to light and common near artificial sources",
+        "notes": "Lacking clear wing venation and genital characters, this is provisionally an unidentified owlet moth. The orange-and-black hindwing pattern may be aposematic or mimetic; confirmation needs comparison with reference plates.",
+        "encounter": {
+          "encounter_id": "ENCOUNTER-010",
+          "date": "2026.12.05",
+          "time": "18:49:38",
+          "place": "Chaoshan Scenic Area, Hangzhou",
+          "coords": "30.42°N, 120.20°E",
+          "method": "night survey, light trap",
+          "light_source": "UV LED",
+          "wavelength_nm": 365,
+          "illuminance_lx": 120,
+          "ambient_light": "street lamps, building lighting",
+          "temperature_c": 13,
+          "humidity_rh": 78,
+          "wind_ms": 1.8,
+          "rain_mm": 0,
+          "cloud": "cloudy",
+          "moon_phase": "waxing gibbous",
+          "vegetation": "evergreen trees, shrubs",
+          "habitat": "urban park forest edge"
+        }
+      },
+      "display_layout": {
+        "kind": "winged",
+        "confidence": 0.85,
+        "head": [
+          0.58,
+          0.42
+        ],
+        "tail": [
+          0.62,
+          0.68
+        ],
+        "wing_roots": [
+          [
+            0.56,
+            0.45
+          ],
+          [
+            0.6,
+            0.46
+          ]
+        ],
+        "thorax": [
+          0.59,
+          0.48,
+          0.06,
+          0.04
+        ],
+        "abdomen": [
+          0.61,
+          0.58,
+          0.05,
+          0.08
+        ],
+        "legs": []
+      },
+      "pos": {
+        "x": -0.223,
+        "y": -0.158,
+        "z": 0.648
+      },
+      "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-184940-760d5f.webp?v=2a94c4f8a4",
+      "kind": "winged",
+      "frames": [
+        "site-frames/13353075a5141cb7/00.webp",
+        "site-frames/13353075a5141cb7/01.webp",
+        "site-frames/13353075a5141cb7/02.webp",
+        "site-frames/13353075a5141cb7/03.webp",
+        "site-frames/13353075a5141cb7/04.webp",
+        "site-frames/13353075a5141cb7/05.webp",
+        "site-frames/13353075a5141cb7/06.webp",
+        "site-frames/13353075a5141cb7/07.webp",
+        "site-frames/13353075a5141cb7/08.webp",
+        "site-frames/13353075a5141cb7/09.webp",
+        "site-frames/13353075a5141cb7/10.webp",
+        "site-frames/13353075a5141cb7/11.webp"
+      ],
+      "head_axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "_frameSource": {
+        "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-184940-760d5f.webp?v=2a94c4f8a4",
+        "kind": "winged",
+        "display_layout": {
+          "kind": "winged",
+          "confidence": 0.85,
+          "head": [
+            0.58,
+            0.42
+          ],
+          "tail": [
+            0.62,
+            0.68
+          ],
+          "wing_roots": [
+            [
+              0.56,
+              0.45
+            ],
+            [
+              0.6,
+              0.46
+            ]
+          ],
+          "thorax": [
+            0.59,
+            0.48,
+            0.06,
+            0.04
+          ],
+          "abdomen": [
+            0.61,
+            0.58,
+            0.05,
+            0.08
+          ],
+          "legs": []
+        },
+        "frames": []
+      }
+    },
+    {
+      "id": "20261205-182404-6e82a8",
+      "name": "Dor Beetle · 001",
+      "owner": "Anonymous",
+      "species": "Dor Beetle",
+      "latin": "Geotrupes stercorarius",
+      "date": "2026-12-05",
+      "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-182404-6e82a8.glb?v=5b38627cb0",
+      "span": "1.8–2.5 cm",
+      "len": "1.8–2.5 cm",
+      "mass": "Not weighed",
+      "joints": 0,
+      "animation": {
+        "preset": "idle",
+        "wing": {
+          "present": true,
+          "count": 2,
+          "hz": 18.0,
+          "amp": 0.9
+        },
+        "leg": {
+          "hz": 1.3,
+          "amp": 0.8,
+          "gait": "tripod"
+        },
+        "antenna": {
+          "style": "filiform",
+          "hz": 1.5,
+          "amp": 1.0
+        },
+        "abdomen": {
+          "breath_hz": 0.25
+        },
+        "notes": "Parameters derived from taxonomy / morphology / behaviour rules; overridable before publishing",
+        "scope": "full"
+      },
+      "record": {
+        "name_zh": "Dor Beetle",
+        "scientific": "Geotrupes stercorarius",
+        "classification": [
+          "Animalia",
+          "Arthropoda",
+          "Insecta",
+          "Coleoptera",
+          "Scarabaeidae",
+          "Geotrupes"
+        ],
+        "confidence": 0.85,
+        "needs_review": false,
+        "features": [
+          "Black elytra",
+          "Finely punctate surface",
+          "Toothed projections on the foretibia"
+        ],
+        "wingspan_cm": [],
+        "body_length_cm": [
+          1.8,
+          2.5
+        ],
+        "colors": [
+          "Black",
+          "Deep blue metallic sheen"
+        ],
+        "patterns": [
+          "Longitudinal striae on the elytra"
+        ],
+        "structures": [
+          "Elytra",
+          "Head",
+          "Thorax",
+          "Abdomen",
+          "Antennae",
+          "Three pairs of legs"
+        ],
+        "special_features": "Foretibial teeth more developed in males",
+        "activity": "Adults are nocturnal and attracted to light",
+        "diet": "Adults feed on humus or dung; larvae feed on humus-rich soil or dung",
+        "lifecycle": [
+          "Egg",
+          "Larva",
+          "Pupa",
+          "Adult"
+        ],
+        "reproduction": "Females lay eggs in humus-rich soil; larval development is long",
+        "behaviors": [
+          "Digging behaviour",
+          "Attracted to light",
+          "Nocturnal"
+        ],
+        "lifespan": "Weeks to months",
+        "habitat_types": [
+          "Grassland",
+          "Forest edge",
+          "Pasture",
+          "Urban park"
+        ],
+        "seasonality": "One generation per year in temperate regions; adults appear mostly in spring and summer",
+        "habitat_relation": "Larvae break down organic matter; adults are attracted to light",
+        "notes": "A common dung beetle that plays an important role in soil organic-matter cycling. Its forelegs are specialised for digging, and it is often drawn to lights at night.",
+        "encounter": {
+          "encounter_id": "ENCOUNTER-014",
+          "date": "2026.12.05",
+          "time": "18:24:03",
+          "place": "Chaoshan Scenic Area, Hangzhou",
+          "coords": "30.42°N, 120.20°E",
+          "method": "night survey, light trap",
+          "light_source": "UV LED",
+          "wavelength_nm": 365,
+          "illuminance_lx": 120,
+          "ambient_light": "street lamps, building lighting",
+          "temperature_c": 13,
+          "humidity_rh": 78,
+          "wind_ms": 1.8,
+          "rain_mm": 0,
+          "cloud": "cloudy",
+          "moon_phase": "waxing gibbous",
+          "vegetation": "evergreen trees, shrubs",
+          "habitat": "urban park forest edge"
+        }
+      },
+      "display_layout": {
+        "kind": "ground",
+        "confidence": 0.95,
+        "head": [
+          0.5,
+          0.15
+        ],
+        "tail": [
+          0.5,
+          0.75
+        ],
+        "wing_roots": null,
+        "thorax": [
+          0.5,
+          0.35,
+          0.25,
+          0.15
+        ],
+        "abdomen": [
+          0.5,
+          0.55,
+          0.28,
+          0.2
+        ],
+        "legs": [
+          {
+            "side": "left",
+            "confidence": 0.9,
+            "hip": [
+              0.388,
+              0.2467
+            ],
+            "knee": [
+              0.3702,
+              0.2646
+            ],
+            "foot": [
+              0.3539,
+              0.2808
+            ],
+            "index": 1
+          },
+          {
+            "side": "left",
+            "confidence": 0.9,
+            "hip": [
+              0.3303,
+              0.2987
+            ],
+            "knee": [
+              0.3144,
+              0.187
+            ],
+            "foot": [
+              0.2778,
+              0.1228
+            ],
+            "index": 2
+          },
+          {
+            "side": "left",
+            "confidence": 0.9,
+            "hip": [
+              0.3045,
+              0.4196
+            ],
+            "knee": [
+              0.2484,
+              0.4499
+            ],
+            "foot": [
+              0.1166,
+              0.4511
+            ],
+            "index": 3
+          },
+          {
+            "side": "right",
+            "confidence": 0.9,
+            "hip": [
+              0.6884,
+              0.4206
+            ],
+            "knee": [
+              0.7979,
+              0.4204
+            ],
+            "foot": [
+              0.8957,
+              0.406
+            ],
+            "index": 1
+          },
+          {
+            "side": "right",
+            "confidence": 0.9,
+            "hip": [
+              0.6986,
+              0.6517
+            ],
+            "knee": [
+              0.7178,
+              0.7762
+            ],
+            "foot": [
+              0.78,
+              0.9012
+            ],
+            "index": 2
+          },
+          {
+            "side": "right",
+            "confidence": 0.9,
+            "hip": [
+              0.6143,
+              0.7334
+            ],
+            "knee": [
+              0.6344,
+              0.7139
+            ],
+            "foot": [
+              0.6522,
+              0.6955
+            ],
+            "index": 3
+          }
+        ],
+        "source": "model+geometry"
+      },
+      "pos": {
+        "x": 0.726,
+        "y": 0.26,
+        "z": -0.36
+      },
+      "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-182404-6e82a8.webp?v=abd43174e3",
+      "kind": "ground",
+      "frames": [
+        "site-frames/a027228d6cf52156/00.webp",
+        "site-frames/a027228d6cf52156/01.webp",
+        "site-frames/a027228d6cf52156/02.webp",
+        "site-frames/a027228d6cf52156/03.webp",
+        "site-frames/a027228d6cf52156/04.webp",
+        "site-frames/a027228d6cf52156/05.webp",
+        "site-frames/a027228d6cf52156/06.webp",
+        "site-frames/a027228d6cf52156/07.webp",
+        "site-frames/a027228d6cf52156/08.webp",
+        "site-frames/a027228d6cf52156/09.webp",
+        "site-frames/a027228d6cf52156/10.webp",
+        "site-frames/a027228d6cf52156/11.webp",
+        "site-frames/a027228d6cf52156/12.webp",
+        "site-frames/a027228d6cf52156/13.webp"
+      ],
+      "head_axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "_frameSource": {
+        "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-182404-6e82a8.webp?v=abd43174e3",
+        "kind": "ground",
+        "display_layout": {
+          "kind": "ground",
+          "confidence": 0.95,
+          "head": [
+            0.5,
+            0.15
+          ],
+          "tail": [
+            0.5,
+            0.75
+          ],
+          "wing_roots": null,
+          "thorax": [
+            0.5,
+            0.35,
+            0.25,
+            0.15
+          ],
+          "abdomen": [
+            0.5,
+            0.55,
+            0.28,
+            0.2
+          ],
+          "legs": [
+            {
+              "side": "left",
+              "confidence": 0.9,
+              "hip": [
+                0.388,
+                0.2467
+              ],
+              "knee": [
+                0.3702,
+                0.2646
+              ],
+              "foot": [
+                0.3539,
+                0.2808
+              ],
+              "index": 1
+            },
+            {
+              "side": "left",
+              "confidence": 0.9,
+              "hip": [
+                0.3303,
+                0.2987
+              ],
+              "knee": [
+                0.3144,
+                0.187
+              ],
+              "foot": [
+                0.2778,
+                0.1228
+              ],
+              "index": 2
+            },
+            {
+              "side": "left",
+              "confidence": 0.9,
+              "hip": [
+                0.3045,
+                0.4196
+              ],
+              "knee": [
+                0.2484,
+                0.4499
+              ],
+              "foot": [
+                0.1166,
+                0.4511
+              ],
+              "index": 3
+            },
+            {
+              "side": "right",
+              "confidence": 0.9,
+              "hip": [
+                0.6884,
+                0.4206
+              ],
+              "knee": [
+                0.7979,
+                0.4204
+              ],
+              "foot": [
+                0.8957,
+                0.406
+              ],
+              "index": 1
+            },
+            {
+              "side": "right",
+              "confidence": 0.9,
+              "hip": [
+                0.6986,
+                0.6517
+              ],
+              "knee": [
+                0.7178,
+                0.7762
+              ],
+              "foot": [
+                0.78,
+                0.9012
+              ],
+              "index": 2
+            },
+            {
+              "side": "right",
+              "confidence": 0.9,
+              "hip": [
+                0.6143,
+                0.7334
+              ],
+              "knee": [
+                0.6344,
+                0.7139
+              ],
+              "foot": [
+                0.6522,
+                0.6955
+              ],
+              "index": 3
+            }
+          ],
+          "source": "model+geometry"
+        },
+        "frames": [
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-182404-6e82a8/00.webp?v=c34814c718",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-182404-6e82a8/01.webp?v=91173fe685",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-182404-6e82a8/02.webp?v=ea65985c6d",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-182404-6e82a8/03.webp?v=3ed726d28e",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-182404-6e82a8/04.webp?v=6e4b779904",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-182404-6e82a8/05.webp?v=b1fe4ded9c",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-182404-6e82a8/06.webp?v=4e8fd5f9b2",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-182404-6e82a8/07.webp?v=49e8f3af15",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-182404-6e82a8/08.webp?v=5ad1969ee9",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-182404-6e82a8/09.webp?v=d532434f3f",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-182404-6e82a8/10.webp?v=9d07356eb5",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-182404-6e82a8/11.webp?v=bb0cd2fc88",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-182404-6e82a8/12.webp?v=846507ca32",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-182404-6e82a8/13.webp?v=41b4dcb18a"
+        ]
+      }
+    },
+    {
+      "id": "20261205-175803-42456c",
+      "name": "Unidentified Leaf Beetle · 001",
+      "owner": "Anonymous",
+      "species": "Unidentified Leaf Beetle",
+      "latin": "—",
+      "date": "2026-12-05",
+      "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-175803-42456c.glb?v=2aac912ce0",
+      "span": "0.8–1.2 cm",
+      "len": "0.8–1.2 cm",
+      "mass": "Not weighed",
+      "joints": 0,
+      "animation": {
+        "preset": "idle",
+        "wing": {
+          "present": true,
+          "count": 2,
+          "hz": 18.0,
+          "amp": 0.9
+        },
+        "leg": {
+          "hz": 1.3,
+          "amp": 0.8,
+          "gait": "tripod"
+        },
+        "antenna": {
+          "style": "filiform",
+          "hz": 1.5,
+          "amp": 1.0
+        },
+        "abdomen": {
+          "breath_hz": 0.25
+        },
+        "notes": "Parameters derived from taxonomy / morphology / behaviour rules; overridable before publishing",
+        "scope": "full"
+      },
+      "record": {
+        "name_zh": "Unidentified Leaf Beetle",
+        "scientific": null,
+        "classification": [
+          "Animalia",
+          "Arthropoda",
+          "Insecta",
+          "Coleoptera",
+          "Chrysomelidae"
+        ],
+        "confidence": 0.75,
+        "needs_review": true,
+        "features": [
+          "Oval body",
+          "Tawny elytra with fine punctures",
+          "Black antennae and legs"
+        ],
+        "wingspan_cm": [],
+        "body_length_cm": [
+          0.8,
+          1.2
+        ],
+        "colors": [
+          "Tawny",
+          "Black"
+        ],
+        "patterns": [
+          "Fine longitudinal punctures on the elytra"
+        ],
+        "structures": [
+          "Elytra",
+          "Head",
+          "Thorax",
+          "Abdomen",
+          "Filiform antennae",
+          "Three pairs of legs"
+        ],
+        "special_features": "To be verified",
+        "activity": "Adults are mostly diurnal",
+        "diet": "Herbivorous; feeds on leaves",
+        "lifecycle": [
+          "Egg",
+          "Larva",
+          "Pupa",
+          "Adult"
+        ],
+        "reproduction": "Sexual; females lay eggs near the host plant",
+        "behaviors": [
+          "Slow crawler",
+          "Attracted to light"
+        ],
+        "lifespan": "A few weeks",
+        "habitat_types": [
+          "Woodland",
+          "Shrubland",
+          "Urban park vegetation"
+        ],
+        "seasonality": "Active in spring and summer; some species have multiple generations",
+        "habitat_relation": "Both larvae and adults feed on plants; some are agricultural pests",
+        "notes": "A typical leaf-beetle form: the elytra cover the abdomen with no exposed membranous wings. The exact genus and species need closer comparison with specimen details.",
+        "encounter": {
+          "encounter_id": "ENCOUNTER-013",
+          "date": "2026.12.05",
+          "time": "17:58:01",
+          "place": "Chaoshan Scenic Area, Hangzhou",
+          "coords": "30.42°N, 120.20°E",
+          "method": "night survey, light trap",
+          "light_source": "UV LED",
+          "wavelength_nm": 365,
+          "illuminance_lx": 120,
+          "ambient_light": "street lamps, building lighting",
+          "temperature_c": 13,
+          "humidity_rh": 78,
+          "wind_ms": 1.8,
+          "rain_mm": 0,
+          "cloud": "cloudy",
+          "moon_phase": "waxing gibbous",
+          "vegetation": "evergreen trees, shrubs",
+          "habitat": "urban park forest edge"
+        }
+      },
+      "display_layout": {
+        "kind": "ground",
+        "confidence": 0.85,
+        "head": [
+          0.72,
+          0.38
+        ],
+        "tail": [
+          0.28,
+          0.62
+        ],
+        "wing_roots": null,
+        "thorax": [
+          0.55,
+          0.45,
+          0.15,
+          0.1
+        ],
+        "abdomen": [
+          0.45,
+          0.58,
+          0.2,
+          0.12
+        ],
+        "legs": [
+          {
+            "side": "left",
+            "confidence": 0.9,
+            "hip": [
+              0.6299,
+              0.3525
+            ],
+            "knee": [
+              0.6436,
+              0.3656
+            ],
+            "foot": [
+              0.6555,
+              0.3781
+            ],
+            "index": 1
+          },
+          {
+            "side": "left",
+            "confidence": 0.9,
+            "hip": [
+              0.4659,
+              0.2977
+            ],
+            "knee": [
+              0.4857,
+              0.317
+            ],
+            "foot": [
+              0.5032,
+              0.335
+            ],
+            "index": 2
+          },
+          {
+            "side": "left",
+            "confidence": 0.9,
+            "hip": [
+              0.3121,
+              0.3425
+            ],
+            "knee": [
+              0.2704,
+              0.3378
+            ],
+            "foot": [
+              0.1125,
+              0.4093
+            ],
+            "index": 3
+          },
+          {
+            "side": "right",
+            "confidence": 0.9,
+            "hip": [
+              0.653,
+              0.5332
+            ],
+            "knee": [
+              0.6689,
+              0.5173
+            ],
+            "foot": [
+              0.6833,
+              0.5029
+            ],
+            "index": 1
+          },
+          {
+            "side": "right",
+            "confidence": 0.9,
+            "hip": [
+              0.6068,
+              0.5832
+            ],
+            "knee": [
+              0.693,
+              0.5709
+            ],
+            "foot": [
+              0.7705,
+              0.5547
+            ],
+            "index": 2
+          },
+          {
+            "side": "right",
+            "confidence": 0.9,
+            "hip": [
+              0.5417,
+              0.6654
+            ],
+            "knee": [
+              0.5594,
+              0.6477
+            ],
+            "foot": [
+              0.5757,
+              0.6319
+            ],
+            "index": 3
+          }
+        ],
+        "source": "model+geometry"
+      },
+      "pos": {
+        "x": -0.768,
+        "y": -0.149,
+        "z": -0.106
+      },
+      "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-175803-42456c.webp?v=9490639fc7",
+      "kind": "ground",
+      "frames": [
+        "site-frames/db8e81a748a721b3/00.webp",
+        "site-frames/db8e81a748a721b3/01.webp",
+        "site-frames/db8e81a748a721b3/02.webp",
+        "site-frames/db8e81a748a721b3/03.webp",
+        "site-frames/db8e81a748a721b3/04.webp",
+        "site-frames/db8e81a748a721b3/05.webp",
+        "site-frames/db8e81a748a721b3/06.webp",
+        "site-frames/db8e81a748a721b3/07.webp",
+        "site-frames/db8e81a748a721b3/08.webp",
+        "site-frames/db8e81a748a721b3/09.webp",
+        "site-frames/db8e81a748a721b3/10.webp",
+        "site-frames/db8e81a748a721b3/11.webp",
+        "site-frames/db8e81a748a721b3/12.webp",
+        "site-frames/db8e81a748a721b3/13.webp"
+      ],
+      "head_axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "_frameSource": {
+        "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-175803-42456c.webp?v=9490639fc7",
+        "kind": "ground",
+        "display_layout": {
+          "kind": "ground",
+          "confidence": 0.85,
+          "head": [
+            0.72,
+            0.38
+          ],
+          "tail": [
+            0.28,
+            0.62
+          ],
+          "wing_roots": null,
+          "thorax": [
+            0.55,
+            0.45,
+            0.15,
+            0.1
+          ],
+          "abdomen": [
+            0.45,
+            0.58,
+            0.2,
+            0.12
+          ],
+          "legs": [
+            {
+              "side": "left",
+              "confidence": 0.9,
+              "hip": [
+                0.6299,
+                0.3525
+              ],
+              "knee": [
+                0.6436,
+                0.3656
+              ],
+              "foot": [
+                0.6555,
+                0.3781
+              ],
+              "index": 1
+            },
+            {
+              "side": "left",
+              "confidence": 0.9,
+              "hip": [
+                0.4659,
+                0.2977
+              ],
+              "knee": [
+                0.4857,
+                0.317
+              ],
+              "foot": [
+                0.5032,
+                0.335
+              ],
+              "index": 2
+            },
+            {
+              "side": "left",
+              "confidence": 0.9,
+              "hip": [
+                0.3121,
+                0.3425
+              ],
+              "knee": [
+                0.2704,
+                0.3378
+              ],
+              "foot": [
+                0.1125,
+                0.4093
+              ],
+              "index": 3
+            },
+            {
+              "side": "right",
+              "confidence": 0.9,
+              "hip": [
+                0.653,
+                0.5332
+              ],
+              "knee": [
+                0.6689,
+                0.5173
+              ],
+              "foot": [
+                0.6833,
+                0.5029
+              ],
+              "index": 1
+            },
+            {
+              "side": "right",
+              "confidence": 0.9,
+              "hip": [
+                0.6068,
+                0.5832
+              ],
+              "knee": [
+                0.693,
+                0.5709
+              ],
+              "foot": [
+                0.7705,
+                0.5547
+              ],
+              "index": 2
+            },
+            {
+              "side": "right",
+              "confidence": 0.9,
+              "hip": [
+                0.5417,
+                0.6654
+              ],
+              "knee": [
+                0.5594,
+                0.6477
+              ],
+              "foot": [
+                0.5757,
+                0.6319
+              ],
+              "index": 3
+            }
+          ],
+          "source": "model+geometry"
+        },
+        "frames": [
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-175803-42456c/00.webp?v=787406529c",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-175803-42456c/01.webp?v=2fe67d30d8",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-175803-42456c/02.webp?v=cebebb2dea",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-175803-42456c/03.webp?v=eb3e2a8ca7",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-175803-42456c/04.webp?v=5550a462d0",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-175803-42456c/05.webp?v=cede4ed35c",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-175803-42456c/06.webp?v=ab901cc931",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-175803-42456c/07.webp?v=c34bbca51b",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-175803-42456c/08.webp?v=109f470371",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-175803-42456c/09.webp?v=532804d819",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-175803-42456c/10.webp?v=df25fcdd16",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-175803-42456c/11.webp?v=eb7f4afc78",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-175803-42456c/12.webp?v=8c873de355",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-175803-42456c/13.webp?v=354cfc4cc1"
+        ]
+      }
+    },
+    {
+      "id": "20261205-174249-a7cd2b",
+      "name": "White-starred Hawkmoth · 002",
+      "owner": "Anonymous",
+      "species": "White-starred Hawkmoth",
+      "latin": "Dolbina inexacta",
+      "date": "2026-12-05",
+      "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-174249-a7cd2b.glb?v=d566eaa4c2",
+      "span": "8–10 cm",
+      "len": "7.5 cm",
+      "mass": "Not weighed",
+      "joints": 0,
+      "animation": {
+        "preset": "idle",
+        "wing": {
+          "present": true,
+          "count": 4,
+          "hz": 12.0,
+          "amp": 0.9
+        },
+        "leg": {
+          "hz": 0.9,
+          "amp": 0.8,
+          "gait": "tripod"
+        },
+        "antenna": {
+          "style": "feathery",
+          "hz": 1.5,
+          "amp": 1.0
+        },
+        "abdomen": {
+          "breath_hz": 0.25
+        },
+        "notes": "Parameters derived from taxonomy / morphology / behaviour rules; overridable before publishing",
+        "scope": "full"
+      },
+      "record": {
+        "name_zh": "White-starred Hawkmoth",
+        "scientific": "Dolbina inexacta",
+        "classification": [
+          "Animalia",
+          "Arthropoda",
+          "Insecta",
+          "Lepidoptera",
+          "Sphingidae",
+          "White-starred Hawkmoth genus"
+        ],
+        "confidence": 0.85,
+        "needs_review": false,
+        "features": [
+          "Dark brown ground colour",
+          "White dots on the forewings",
+          "Wavy pattern along the hindwing margin",
+          "Stout body",
+          "Feathery antennae"
+        ],
+        "wingspan_cm": [
+          8.0,
+          10.0
+        ],
+        "body_length_cm": [
+          4.0,
+          5.0
+        ],
+        "colors": [
+          "Dark brown",
+          "Grey-white",
+          "Black markings"
+        ],
+        "patterns": [
+          "White spots scattered over the forewings",
+          "Wavy pale band along the hindwing margin",
+          "Symmetrical white patches on the thorax"
+        ],
+        "structures": [
+          "Forewings",
+          "Hindwings",
+          "Head",
+          "Thorax",
+          "Abdomen",
+          "Feathery antennae",
+          "Three pairs of legs"
+        ],
+        "special_features": "Male antennae are usually bushier than the female's",
+        "activity": "Adults are active mainly from dusk into the night",
+        "diet": "Adults take nectar; larvae feed on Oleaceae leaves",
+        "lifecycle": [
+          "Egg",
+          "Larva",
+          "Pupa",
+          "Adult"
+        ],
+        "reproduction": "Sexual; females lay eggs on the underside of host leaves",
+        "behaviors": [
+          "Attracted to light",
+          "Fast flier",
+          "Hovers to feed on nectar"
+        ],
+        "lifespan": "Usually about a week",
+        "habitat_types": [
+          "Urban park",
+          "Forest edge",
+          "Shrubland",
+          "Garden courtyard"
+        ],
+        "seasonality": "Two to three generations per year, overwintering as pupae",
+        "habitat_relation": "Larvae feed exclusively on Oleaceae; adults are strongly attracted to light",
+        "notes": "The white-starred hawkmoth is a large sphingid common in cities. Its wing pattern is cryptic, it flies frequently at night, and its larvae are among garden pests.",
+        "encounter": {
+          "encounter_id": "ENCOUNTER-012",
+          "date": "2026.12.05",
+          "time": "17:42:48",
+          "place": "Chaoshan Scenic Area, Hangzhou",
+          "coords": "30.42°N, 120.20°E",
+          "method": "night survey, light trap",
+          "light_source": "UV LED",
+          "wavelength_nm": 365,
+          "illuminance_lx": 120,
+          "ambient_light": "street lamps, building lighting",
+          "temperature_c": 13,
+          "humidity_rh": 78,
+          "wind_ms": 1.8,
+          "rain_mm": 0,
+          "cloud": "cloudy",
+          "moon_phase": "waxing gibbous",
+          "vegetation": "evergreen trees, shrubs",
+          "habitat": "urban park forest edge"
+        }
+      },
+      "display_layout": {
+        "kind": "winged",
+        "confidence": 0.95,
+        "head": [
+          0.45,
+          0.25
+        ],
+        "tail": [
+          0.52,
+          0.75
+        ],
+        "wing_roots": [
+          [
+            0.32,
+            0.45
+          ],
+          [
+            0.68,
+            0.45
+          ]
+        ],
+        "thorax": [
+          0.5,
+          0.4,
+          0.15,
+          0.1
+        ],
+        "abdomen": [
+          0.5,
+          0.65,
+          0.1,
+          0.2
+        ],
+        "legs": []
+      },
+      "pos": {
+        "x": 0.726,
+        "y": 0.26,
+        "z": -0.36
+      },
+      "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-174249-a7cd2b.webp?v=5c61acb490",
+      "kind": "winged",
+      "frames": [
+        "site-frames/7b71da99b6ac992d/00.webp",
+        "site-frames/7b71da99b6ac992d/01.webp",
+        "site-frames/7b71da99b6ac992d/02.webp",
+        "site-frames/7b71da99b6ac992d/03.webp",
+        "site-frames/7b71da99b6ac992d/04.webp",
+        "site-frames/7b71da99b6ac992d/05.webp",
+        "site-frames/7b71da99b6ac992d/06.webp",
+        "site-frames/7b71da99b6ac992d/07.webp",
+        "site-frames/7b71da99b6ac992d/08.webp",
+        "site-frames/7b71da99b6ac992d/09.webp",
+        "site-frames/7b71da99b6ac992d/10.webp",
+        "site-frames/7b71da99b6ac992d/11.webp"
+      ],
+      "head_axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "_frameSource": {
+        "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261205-174249-a7cd2b.webp?v=5c61acb490",
+        "kind": "winged",
+        "display_layout": {
+          "kind": "winged",
+          "confidence": 0.95,
+          "head": [
+            0.45,
+            0.25
+          ],
+          "tail": [
+            0.52,
+            0.75
+          ],
+          "wing_roots": [
+            [
+              0.32,
+              0.45
+            ],
+            [
+              0.68,
+              0.45
+            ]
+          ],
+          "thorax": [
+            0.5,
+            0.4,
+            0.15,
+            0.1
+          ],
+          "abdomen": [
+            0.5,
+            0.65,
+            0.1,
+            0.2
+          ],
+          "legs": []
+        },
+        "frames": [
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-174249-a7cd2b/00.webp?v=ea05c3c1ca",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-174249-a7cd2b/01.webp?v=4b64f37b40",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-174249-a7cd2b/02.webp?v=96ac3c4c62",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-174249-a7cd2b/03.webp?v=e6760447e0",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-174249-a7cd2b/04.webp?v=0c068e566d",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-174249-a7cd2b/05.webp?v=eb8765356b",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-174249-a7cd2b/06.webp?v=26a058c0c9",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-174249-a7cd2b/07.webp?v=4a9c635b1f",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-174249-a7cd2b/08.webp?v=7a3ed01283",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-174249-a7cd2b/09.webp?v=4716eeecbe",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-174249-a7cd2b/10.webp?v=31be33e84a",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261205-174249-a7cd2b/11.webp?v=a0890e4cfb"
+        ]
+      }
+    },
+    {
+      "id": "20261130-001603-e8da7d",
+      "name": "Carpet Beetle · 001",
+      "owner": "Anonymous",
+      "species": "Carpet Beetle",
+      "latin": "Dermestes maculatus",
+      "date": "2026-11-30",
+      "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261130-001603-e8da7d.glb?v=c79007abf8",
+      "span": "1–1.4 cm",
+      "len": "1–1.4 cm",
+      "mass": "Not weighed",
+      "joints": 0,
+      "animation": {
+        "preset": "idle",
+        "wing": {
+          "present": true,
+          "count": 2,
+          "hz": 18.0,
+          "amp": 0.9
+        },
+        "leg": {
+          "hz": 1.3,
+          "amp": 0.8,
+          "gait": "tripod"
+        },
+        "antenna": {
+          "style": "filiform",
+          "hz": 1.5,
+          "amp": 1.0
+        },
+        "abdomen": {
+          "breath_hz": 0.25
+        },
+        "notes": "Parameters derived from taxonomy / morphology / behaviour rules; overridable before publishing",
+        "scope": "full"
+      },
+      "record": {
+        "name_zh": "Carpet Beetle",
+        "scientific": "Dermestes maculatus",
+        "classification": [
+          "Animalia",
+          "Arthropoda",
+          "Insecta",
+          "Coleoptera",
+          "Dermestidae",
+          "Dermestes"
+        ],
+        "confidence": 0.85,
+        "needs_review": false,
+        "features": [
+          "Oval body",
+          "Black and tawny banded",
+          "Black spots on the elytra"
+        ],
+        "wingspan_cm": [],
+        "body_length_cm": [
+          1.0,
+          1.4
+        ],
+        "colors": [
+          "Black",
+          "Tawny"
+        ],
+        "patterns": [
+          "Tawny mid-elytral band with black spots",
+          "Black front and rear"
+        ],
+        "structures": [
+          "Head",
+          "Thorax",
+          "Abdomen",
+          "Elytra",
+          "Six legs",
+          "Antennae"
+        ],
+        "special_features": "To be verified",
+        "activity": "Adults and larvae are both active; common in dry organic environments",
+        "diet": "Adults feed on dry animal matter, hides and specimens; larvae feed on similar material and grain",
+        "lifecycle": [
+          "Egg",
+          "Larva",
+          "Pupa",
+          "Adult"
+        ],
+        "reproduction": "Sexual; females lay eggs near the food source",
+        "behaviors": [
+          "Weakly attracted to light",
+          "Prefers dry environments"
+        ],
+        "lifespan": "Weeks to months, depending on conditions",
+        "habitat_types": [
+          "Warehouse",
+          "Museum",
+          "Dry organic-matter deposits",
+          "Natural-history specimen room"
+        ],
+        "seasonality": "Can occur year-round, more active in warm seasons",
+        "habitat_relation": "Larvae are important stored-product pests that damage hides, specimens and grain",
+        "notes": "Adult carpet beetles are about 1–1.4 cm long with bold black-and-yellow elytral markings. They are common in stored goods and are major pests of specimens and hide products.",
+        "encounter": {
+          "encounter_id": "ENCOUNTER-007",
+          "date": "2026.11.30",
+          "time": "00:09:06",
+          "place": "Chaoshan Scenic Area, Hangzhou",
+          "coords": "30.42°N, 120.20°E",
+          "method": "night survey, light trap",
+          "light_source": "UV LED",
+          "wavelength_nm": 365,
+          "illuminance_lx": 120,
+          "ambient_light": "street lamps, building lighting",
+          "temperature_c": 13,
+          "humidity_rh": 78,
+          "wind_ms": 1.8,
+          "rain_mm": 0,
+          "cloud": "cloudy",
+          "moon_phase": "waxing gibbous",
+          "vegetation": "evergreen trees, shrubs",
+          "habitat": "urban park forest edge"
+        }
+      },
+      "display_layout": {
+        "kind": "ground",
+        "confidence": 0.9,
+        "head": [
+          0.5,
+          0.25
+        ],
+        "tail": [
+          0.5,
+          0.75
+        ],
+        "wing_roots": null,
+        "thorax": [
+          0.5,
+          0.4,
+          0.2,
+          0.15
+        ],
+        "abdomen": [
+          0.5,
+          0.6,
+          0.25,
+          0.2
+        ],
+        "legs": [
+          {
+            "side": "left",
+            "confidence": 0.9,
+            "hip": [
+              0.3808,
+              0.4361
+            ],
+            "knee": [
+              0.353,
+              0.477
+            ],
+            "foot": [
+              0.2772,
+              0.5451
+            ],
+            "index": 1
+          },
+          {
+            "side": "left",
+            "confidence": 0.9,
+            "hip": [
+              0.3545,
+              0.5811
+            ],
+            "knee": [
+              0.3018,
+              0.6577
+            ],
+            "foot": [
+              0.2587,
+              0.7314
+            ],
+            "index": 2
+          },
+          {
+            "side": "right",
+            "confidence": 0.9,
+            "hip": [
+              0.65,
+              0.3305
+            ],
+            "knee": [
+              0.7015,
+              0.2788
+            ],
+            "foot": [
+              0.7528,
+              0.2369
+            ],
+            "index": 1
+          },
+          {
+            "side": "right",
+            "confidence": 0.9,
+            "hip": [
+              0.6578,
+              0.4802
+            ],
+            "knee": [
+              0.6884,
+              0.5691
+            ],
+            "foot": [
+              0.7269,
+              0.6167
+            ],
+            "index": 2
+          },
+          {
+            "side": "right",
+            "confidence": 0.9,
+            "hip": [
+              0.6493,
+              0.6179
+            ],
+            "knee": [
+              0.6815,
+              0.7073
+            ],
+            "foot": [
+              0.7004,
+              0.7919
+            ],
+            "index": 3
+          },
+          {
+            "side": "left",
+            "index": 3,
+            "confidence": 0.6,
+            "hip": [
+              0.5,
+              0.55
+            ],
+            "knee": [
+              0.45,
+              0.65
+            ],
+            "foot": [
+              0.4,
+              0.75
+            ]
+          }
+        ],
+        "source": "model+geometry"
+      },
+      "pos": {
+        "x": 0.408,
+        "y": -0.083,
+        "z": 0.415
+      },
+      "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261130-001603-e8da7d.png?v=f2df84d6e0",
+      "kind": "ground",
+      "frames": [
+        "site-frames/3f3b87b21baf8a65/00.webp",
+        "site-frames/3f3b87b21baf8a65/01.webp",
+        "site-frames/3f3b87b21baf8a65/02.webp",
+        "site-frames/3f3b87b21baf8a65/03.webp",
+        "site-frames/3f3b87b21baf8a65/04.webp",
+        "site-frames/3f3b87b21baf8a65/05.webp",
+        "site-frames/3f3b87b21baf8a65/06.webp",
+        "site-frames/3f3b87b21baf8a65/07.webp",
+        "site-frames/3f3b87b21baf8a65/08.webp",
+        "site-frames/3f3b87b21baf8a65/09.webp",
+        "site-frames/3f3b87b21baf8a65/10.webp",
+        "site-frames/3f3b87b21baf8a65/11.webp",
+        "site-frames/3f3b87b21baf8a65/12.webp",
+        "site-frames/3f3b87b21baf8a65/13.webp"
+      ],
+      "head_axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "_frameSource": {
+        "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261130-001603-e8da7d.png?v=f2df84d6e0",
+        "kind": "ground",
+        "display_layout": {
+          "kind": "ground",
+          "confidence": 0.9,
+          "head": [
+            0.5,
+            0.25
+          ],
+          "tail": [
+            0.5,
+            0.75
+          ],
+          "wing_roots": null,
+          "thorax": [
+            0.5,
+            0.4,
+            0.2,
+            0.15
+          ],
+          "abdomen": [
+            0.5,
+            0.6,
+            0.25,
+            0.2
+          ],
+          "legs": [
+            {
+              "side": "left",
+              "confidence": 0.9,
+              "hip": [
+                0.3808,
+                0.4361
+              ],
+              "knee": [
+                0.353,
+                0.477
+              ],
+              "foot": [
+                0.2772,
+                0.5451
+              ],
+              "index": 1
+            },
+            {
+              "side": "left",
+              "confidence": 0.9,
+              "hip": [
+                0.3545,
+                0.5811
+              ],
+              "knee": [
+                0.3018,
+                0.6577
+              ],
+              "foot": [
+                0.2587,
+                0.7314
+              ],
+              "index": 2
+            },
+            {
+              "side": "right",
+              "confidence": 0.9,
+              "hip": [
+                0.65,
+                0.3305
+              ],
+              "knee": [
+                0.7015,
+                0.2788
+              ],
+              "foot": [
+                0.7528,
+                0.2369
+              ],
+              "index": 1
+            },
+            {
+              "side": "right",
+              "confidence": 0.9,
+              "hip": [
+                0.6578,
+                0.4802
+              ],
+              "knee": [
+                0.6884,
+                0.5691
+              ],
+              "foot": [
+                0.7269,
+                0.6167
+              ],
+              "index": 2
+            },
+            {
+              "side": "right",
+              "confidence": 0.9,
+              "hip": [
+                0.6493,
+                0.6179
+              ],
+              "knee": [
+                0.6815,
+                0.7073
+              ],
+              "foot": [
+                0.7004,
+                0.7919
+              ],
+              "index": 3
+            },
+            {
+              "side": "left",
+              "index": 3,
+              "confidence": 0.6,
+              "hip": [
+                0.5,
+                0.55
+              ],
+              "knee": [
+                0.45,
+                0.65
+              ],
+              "foot": [
+                0.4,
+                0.75
+              ]
+            }
+          ],
+          "source": "model+geometry"
+        },
+        "frames": [
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261130-001603-e8da7d/00.jpg?v=f3e7eef260",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261130-001603-e8da7d/01.jpg?v=20471fcf5d",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261130-001603-e8da7d/02.jpg?v=127efe23a1",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261130-001603-e8da7d/03.jpg?v=ecee604958",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261130-001603-e8da7d/04.jpg?v=c85ff4cd3e",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261130-001603-e8da7d/05.jpg?v=b7ee2a66b2",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261130-001603-e8da7d/06.jpg?v=a963484a73",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261130-001603-e8da7d/07.jpg?v=6a6af6af95",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261130-001603-e8da7d/08.jpg?v=9e4ae187ef",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261130-001603-e8da7d/09.jpg?v=fc8ed007c9",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261130-001603-e8da7d/10.jpg?v=3653f79a11",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261130-001603-e8da7d/11.jpg?v=cb90d27b79",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261130-001603-e8da7d/12.jpg?v=01ad48fa7e",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261130-001603-e8da7d/13.jpg?v=c0f6123aa8"
+        ]
+      }
+    },
+    {
+      "id": "20261129-164743-d7ef50",
+      "name": "Cloud-banded Longhorn Beetle · 001",
+      "owner": "Anonymous",
+      "species": "Cloud-banded Longhorn Beetle",
+      "latin": "Batocera lineolata",
+      "date": "2026-11-29",
+      "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261129-164743-d7ef50.glb?v=15e2d013a1",
+      "span": "3.2–5.1 cm",
+      "len": "3.2–5.1 cm",
+      "mass": "Not weighed",
+      "joints": 0,
+      "animation": {
+        "preset": "idle",
+        "wing": {
+          "present": true,
+          "count": 2,
+          "hz": 18.0,
+          "amp": 0.9
+        },
+        "leg": {
+          "hz": 1.3,
+          "amp": 0.8,
+          "gait": "tripod"
+        },
+        "antenna": {
+          "style": "filiform",
+          "hz": 1.5,
+          "amp": 1.0
+        },
+        "abdomen": {
+          "breath_hz": 0.25
+        },
+        "notes": "Parameters derived from taxonomy / morphology / behaviour rules; overridable before publishing",
+        "scope": "full"
+      },
+      "record": {
+        "name_zh": "Cloud-banded Longhorn Beetle",
+        "scientific": "Batocera lineolata",
+        "classification": [
+          "Animalia",
+          "Arthropoda",
+          "Insecta",
+          "Coleoptera",
+          "Cerambycidae",
+          "Batocera"
+        ],
+        "confidence": 0.85,
+        "needs_review": false,
+        "features": [
+          "Long antennae",
+          "Fine punctures on the elytra",
+          "Brown body with cloud-like markings"
+        ],
+        "wingspan_cm": [],
+        "body_length_cm": [
+          3.2,
+          5.1
+        ],
+        "colors": [
+          "Brown",
+          "Dark brown"
+        ],
+        "patterns": [
+          "Finely punctate elytra",
+          "Slightly metallic surface"
+        ],
+        "structures": [
+          "Elytra",
+          "Head",
+          "Thorax",
+          "Abdomen",
+          "Long antennae",
+          "Three pairs of legs"
+        ],
+        "special_features": "Male antennae are usually longer",
+        "activity": "Adults are mostly diurnal and attracted to light",
+        "diet": "Adults feed on the bark of young twigs; larvae bore into xylem",
+        "lifecycle": [
+          "Egg",
+          "Larva",
+          "Pupa",
+          "Adult"
+        ],
+        "reproduction": "Sexual; females lay eggs in bark crevices",
+        "behaviors": [
+          "Climbs tree trunks",
+          "Attracted to light"
+        ],
+        "lifespan": "About 1–2 months",
+        "habitat_types": [
+          "Broadleaf forest",
+          "Orchard",
+          "Urban green belt"
+        ],
+        "seasonality": "One to two generations per year, overwintering as larvae",
+        "habitat_relation": "Larvae damage poplar, willow, elm and others; adults are often active on tree trunks",
+        "notes": "The cloud-banded longhorn is a serious forest pest; its larvae bore into trunks and weaken or kill trees. Adults are strongly attracted to light and are often found at lamps.",
+        "encounter": {
+          "encounter_id": "ENCOUNTER-015",
+          "date": "2026.11.29",
+          "time": "16:47:42",
+          "place": "Chaoshan Scenic Area, Hangzhou",
+          "coords": "30.42°N, 120.20°E",
+          "method": "night survey, light trap",
+          "light_source": "UV LED",
+          "wavelength_nm": 365,
+          "illuminance_lx": 120,
+          "ambient_light": "street lamps, building lighting",
+          "temperature_c": 13,
+          "humidity_rh": 78,
+          "wind_ms": 1.8,
+          "rain_mm": 0,
+          "cloud": "cloudy",
+          "moon_phase": "waxing gibbous",
+          "vegetation": "evergreen trees, shrubs",
+          "habitat": "urban park forest edge"
+        }
+      },
+      "display_layout": {
+        "kind": "ground",
+        "confidence": 0.95,
+        "head": [
+          0.5,
+          0.38
+        ],
+        "tail": [
+          0.5,
+          0.82
+        ],
+        "wing_roots": null,
+        "thorax": [
+          0.5,
+          0.45,
+          0.15,
+          0.1
+        ],
+        "abdomen": [
+          0.5,
+          0.65,
+          0.12,
+          0.25
+        ],
+        "legs": [
+          {
+            "side": "left",
+            "confidence": 0.9,
+            "hip": [
+              0.4441,
+              0.4356
+            ],
+            "knee": [
+              0.346,
+              0.3698
+            ],
+            "foot": [
+              0.2631,
+              0.3009
+            ],
+            "index": 1
+          },
+          {
+            "side": "left",
+            "confidence": 0.9,
+            "hip": [
+              0.4168,
+              0.5277
+            ],
+            "knee": [
+              0.3205,
+              0.5624
+            ],
+            "foot": [
+              0.2565,
+              0.6035
+            ],
+            "index": 2
+          },
+          {
+            "side": "left",
+            "confidence": 0.9,
+            "hip": [
+              0.4282,
+              0.6578
+            ],
+            "knee": [
+              0.3476,
+              0.7247
+            ],
+            "foot": [
+              0.2798,
+              0.7925
+            ],
+            "index": 3
+          },
+          {
+            "side": "right",
+            "confidence": 0.9,
+            "hip": [
+              0.5891,
+              0.4663
+            ],
+            "knee": [
+              0.6617,
+              0.4336
+            ],
+            "foot": [
+              0.7737,
+              0.3468
+            ],
+            "index": 1
+          },
+          {
+            "side": "right",
+            "confidence": 0.9,
+            "hip": [
+              0.596,
+              0.4976
+            ],
+            "knee": [
+              0.6997,
+              0.5285
+            ],
+            "foot": [
+              0.7913,
+              0.5646
+            ],
+            "index": 2
+          },
+          {
+            "side": "right",
+            "confidence": 0.9,
+            "hip": [
+              0.6136,
+              0.6509
+            ],
+            "knee": [
+              0.688,
+              0.7115
+            ],
+            "foot": [
+              0.7508,
+              0.7732
+            ],
+            "index": 3
+          }
+        ],
+        "source": "model+geometry"
+      },
+      "pos": {
+        "x": 0.049,
+        "y": 0.248,
+        "z": -0.435
+      },
+      "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261129-164743-d7ef50.png?v=1bb82ddfa9",
+      "kind": "ground",
+      "frames": [
+        "site-frames/cbf1d0ff97d42126/00.webp",
+        "site-frames/cbf1d0ff97d42126/01.webp",
+        "site-frames/cbf1d0ff97d42126/02.webp",
+        "site-frames/cbf1d0ff97d42126/03.webp",
+        "site-frames/cbf1d0ff97d42126/04.webp",
+        "site-frames/cbf1d0ff97d42126/05.webp",
+        "site-frames/cbf1d0ff97d42126/06.webp",
+        "site-frames/cbf1d0ff97d42126/07.webp",
+        "site-frames/cbf1d0ff97d42126/08.webp",
+        "site-frames/cbf1d0ff97d42126/09.webp",
+        "site-frames/cbf1d0ff97d42126/10.webp",
+        "site-frames/cbf1d0ff97d42126/11.webp",
+        "site-frames/cbf1d0ff97d42126/12.webp",
+        "site-frames/cbf1d0ff97d42126/13.webp"
+      ],
+      "head_axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "_frameSource": {
+        "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261129-164743-d7ef50.png?v=1bb82ddfa9",
+        "kind": "ground",
+        "display_layout": {
+          "kind": "ground",
+          "confidence": 0.95,
+          "head": [
+            0.5,
+            0.38
+          ],
+          "tail": [
+            0.5,
+            0.82
+          ],
+          "wing_roots": null,
+          "thorax": [
+            0.5,
+            0.45,
+            0.15,
+            0.1
+          ],
+          "abdomen": [
+            0.5,
+            0.65,
+            0.12,
+            0.25
+          ],
+          "legs": [
+            {
+              "side": "left",
+              "confidence": 0.9,
+              "hip": [
+                0.4441,
+                0.4356
+              ],
+              "knee": [
+                0.346,
+                0.3698
+              ],
+              "foot": [
+                0.2631,
+                0.3009
+              ],
+              "index": 1
+            },
+            {
+              "side": "left",
+              "confidence": 0.9,
+              "hip": [
+                0.4168,
+                0.5277
+              ],
+              "knee": [
+                0.3205,
+                0.5624
+              ],
+              "foot": [
+                0.2565,
+                0.6035
+              ],
+              "index": 2
+            },
+            {
+              "side": "left",
+              "confidence": 0.9,
+              "hip": [
+                0.4282,
+                0.6578
+              ],
+              "knee": [
+                0.3476,
+                0.7247
+              ],
+              "foot": [
+                0.2798,
+                0.7925
+              ],
+              "index": 3
+            },
+            {
+              "side": "right",
+              "confidence": 0.9,
+              "hip": [
+                0.5891,
+                0.4663
+              ],
+              "knee": [
+                0.6617,
+                0.4336
+              ],
+              "foot": [
+                0.7737,
+                0.3468
+              ],
+              "index": 1
+            },
+            {
+              "side": "right",
+              "confidence": 0.9,
+              "hip": [
+                0.596,
+                0.4976
+              ],
+              "knee": [
+                0.6997,
+                0.5285
+              ],
+              "foot": [
+                0.7913,
+                0.5646
+              ],
+              "index": 2
+            },
+            {
+              "side": "right",
+              "confidence": 0.9,
+              "hip": [
+                0.6136,
+                0.6509
+              ],
+              "knee": [
+                0.688,
+                0.7115
+              ],
+              "foot": [
+                0.7508,
+                0.7732
+              ],
+              "index": 3
+            }
+          ],
+          "source": "model+geometry"
+        },
+        "frames": [
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-164743-d7ef50/00.jpg?v=3fc39ad70e",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-164743-d7ef50/01.jpg?v=e22712f561",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-164743-d7ef50/02.jpg?v=6edd5f022c",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-164743-d7ef50/03.jpg?v=e646aa11b6",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-164743-d7ef50/04.jpg?v=5c278de4f6",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-164743-d7ef50/05.jpg?v=966c73a676",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-164743-d7ef50/06.jpg?v=f15cfe8288",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-164743-d7ef50/07.jpg?v=980c79b1ad",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-164743-d7ef50/08.jpg?v=efe02f295b",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-164743-d7ef50/09.jpg?v=5440816093",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-164743-d7ef50/10.jpg?v=8c107a2579",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-164743-d7ef50/11.jpg?v=7bd2173969",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-164743-d7ef50/12.jpg?v=6e906836c5",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-164743-d7ef50/13.jpg?v=8035a18ce5"
+        ]
+      }
+    },
+    {
+      "id": "20261129-232455-c68360",
+      "name": "Japanese Beetle · 001",
+      "owner": "Anonymous",
+      "species": "Japanese Beetle",
+      "latin": "Popillia japonica",
+      "date": "2026-11-29",
+      "glb": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261129-232455-c68360.glb?v=5421fbfe4f",
+      "span": "1.2–1.5 cm",
+      "len": "1.2–1.5 cm",
+      "mass": "Not weighed",
+      "joints": 0,
+      "animation": {
+        "preset": "idle",
+        "wing": {
+          "present": true,
+          "count": 2,
+          "hz": 18.0,
+          "amp": 0.9
+        },
+        "leg": {
+          "hz": 1.3,
+          "amp": 0.8,
+          "gait": "tripod"
+        },
+        "antenna": {
+          "style": "filiform",
+          "hz": 1.5,
+          "amp": 1.0
+        },
+        "abdomen": {
+          "breath_hz": 0.25
+        },
+        "notes": "Parameters derived from taxonomy / morphology / behaviour rules; overridable before publishing",
+        "scope": "full"
+      },
+      "record": {
+        "name_zh": "Japanese Beetle",
+        "scientific": "Popillia japonica",
+        "classification": [
+          "Animalia",
+          "Arthropoda",
+          "Insecta",
+          "Coleoptera",
+          "Scarabaeidae",
+          "Anomala"
+        ],
+        "confidence": 0.95,
+        "needs_review": false,
+        "features": [
+          "Metallic green head and pronotum",
+          "Copper-brown elytra with longitudinal punctures",
+          "Lamellate antennae"
+        ],
+        "wingspan_cm": [],
+        "body_length_cm": [
+          1.2,
+          1.5
+        ],
+        "colors": [
+          "Metallic green",
+          "Copper-brown",
+          "Bronze"
+        ],
+        "patterns": [
+          "Dense longitudinal striae on the elytra",
+          "Finely punctate pronotum"
+        ],
+        "structures": [
+          "Head",
+          "Pronotum",
+          "Elytra",
+          "Six legs",
+          "Antennae"
+        ],
+        "special_features": "The lamellate antennal club is more developed in males",
+        "activity": "Adults are active by day and prefer sunny conditions",
+        "diet": "Adults feed on the leaves, flowers and fruit of many plants; larvae feed on roots",
+        "lifecycle": [
+          "Egg",
+          "Larva",
+          "Pupa",
+          "Adult"
+        ],
+        "reproduction": "Females lay eggs in soil; larvae develop and then pupate",
+        "behaviors": [
+          "Weakly attracted to light",
+          "Gregarious feeding",
+          "Moderate flier"
+        ],
+        "lifespan": "About 30–45 days",
+        "habitat_types": [
+          "Lawn",
+          "Flower garden",
+          "Orchard",
+          "Open forest-edge clearing"
+        ],
+        "seasonality": "One generation per year; adults active from May to September",
+        "habitat_relation": "Larvae are soil pests damaging plant roots; adults are polyphagous herbivores",
+        "notes": "The Japanese beetle is a major agricultural pest native to East Asia, now invasive in North America and elsewhere, causing serious damage to many crops and ornamental plants.",
+        "encounter": {
+          "encounter_id": "ENCOUNTER-005",
+          "date": "2026.11.29",
+          "time": "23:24:52",
+          "place": "Chaoshan Scenic Area, Hangzhou",
+          "coords": "30.42°N, 120.20°E",
+          "method": "night survey, light trap",
+          "light_source": "UV LED",
+          "wavelength_nm": 365,
+          "illuminance_lx": 120,
+          "ambient_light": "street lamps, building lighting",
+          "temperature_c": 13,
+          "humidity_rh": 78,
+          "wind_ms": 1.8,
+          "rain_mm": 0,
+          "cloud": "cloudy",
+          "moon_phase": "waxing gibbous",
+          "vegetation": "evergreen trees, shrubs",
+          "habitat": "urban park forest edge"
+        }
+      },
+      "display_layout": {
+        "kind": "ground",
+        "confidence": 0.98,
+        "head": [
+          0.5,
+          0.25
+        ],
+        "tail": [
+          0.5,
+          0.75
+        ],
+        "wing_roots": null,
+        "thorax": [
+          0.5,
+          0.4,
+          0.25,
+          0.15
+        ],
+        "abdomen": [
+          0.5,
+          0.65,
+          0.28,
+          0.18
+        ],
+        "legs": [
+          {
+            "side": "left",
+            "confidence": 0.9,
+            "hip": [
+              0.3757,
+              0.347
+            ],
+            "knee": [
+              0.3606,
+              0.2929
+            ],
+            "foot": [
+              0.2738,
+              0.2145
+            ],
+            "index": 1
+          },
+          {
+            "side": "left",
+            "confidence": 0.9,
+            "hip": [
+              0.3623,
+              0.4181
+            ],
+            "knee": [
+              0.2921,
+              0.4869
+            ],
+            "foot": [
+              0.2286,
+              0.5499
+            ],
+            "index": 2
+          },
+          {
+            "side": "left",
+            "confidence": 0.9,
+            "hip": [
+              0.3334,
+              0.5994
+            ],
+            "knee": [
+              0.3154,
+              0.7334
+            ],
+            "foot": [
+              0.2879,
+              0.8542
+            ],
+            "index": 3
+          },
+          {
+            "side": "right",
+            "confidence": 0.9,
+            "hip": [
+              0.6044,
+              0.3412
+            ],
+            "knee": [
+              0.626,
+              0.2964
+            ],
+            "foot": [
+              0.7125,
+              0.2142
+            ],
+            "index": 1
+          },
+          {
+            "side": "right",
+            "confidence": 0.9,
+            "hip": [
+              0.6218,
+              0.4142
+            ],
+            "knee": [
+              0.6924,
+              0.4853
+            ],
+            "foot": [
+              0.7568,
+              0.5498
+            ],
+            "index": 2
+          },
+          {
+            "side": "right",
+            "confidence": 0.9,
+            "hip": [
+              0.6464,
+              0.6093
+            ],
+            "knee": [
+              0.6727,
+              0.7377
+            ],
+            "foot": [
+              0.6993,
+              0.8564
+            ],
+            "index": 3
+          }
+        ],
+        "source": "model+geometry"
+      },
+      "pos": {
+        "x": 0.408,
+        "y": -0.083,
+        "z": 0.415
+      },
+      "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261129-232455-c68360.png?v=cd2709885f",
+      "kind": "ground",
+      "frames": [
+        "site-frames/3ada099f1cadc66d/00.webp",
+        "site-frames/3ada099f1cadc66d/01.webp",
+        "site-frames/3ada099f1cadc66d/02.webp",
+        "site-frames/3ada099f1cadc66d/03.webp",
+        "site-frames/3ada099f1cadc66d/04.webp",
+        "site-frames/3ada099f1cadc66d/05.webp",
+        "site-frames/3ada099f1cadc66d/06.webp",
+        "site-frames/3ada099f1cadc66d/07.webp",
+        "site-frames/3ada099f1cadc66d/08.webp",
+        "site-frames/3ada099f1cadc66d/09.webp",
+        "site-frames/3ada099f1cadc66d/10.webp",
+        "site-frames/3ada099f1cadc66d/11.webp",
+        "site-frames/3ada099f1cadc66d/12.webp",
+        "site-frames/3ada099f1cadc66d/13.webp"
+      ],
+      "head_axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "_frameSource": {
+        "cutout": "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/models/20261129-232455-c68360.png?v=cd2709885f",
+        "kind": "ground",
+        "display_layout": {
+          "kind": "ground",
+          "confidence": 0.98,
+          "head": [
+            0.5,
+            0.25
+          ],
+          "tail": [
+            0.5,
+            0.75
+          ],
+          "wing_roots": null,
+          "thorax": [
+            0.5,
+            0.4,
+            0.25,
+            0.15
+          ],
+          "abdomen": [
+            0.5,
+            0.65,
+            0.28,
+            0.18
+          ],
+          "legs": [
+            {
+              "side": "left",
+              "confidence": 0.9,
+              "hip": [
+                0.3757,
+                0.347
+              ],
+              "knee": [
+                0.3606,
+                0.2929
+              ],
+              "foot": [
+                0.2738,
+                0.2145
+              ],
+              "index": 1
+            },
+            {
+              "side": "left",
+              "confidence": 0.9,
+              "hip": [
+                0.3623,
+                0.4181
+              ],
+              "knee": [
+                0.2921,
+                0.4869
+              ],
+              "foot": [
+                0.2286,
+                0.5499
+              ],
+              "index": 2
+            },
+            {
+              "side": "left",
+              "confidence": 0.9,
+              "hip": [
+                0.3334,
+                0.5994
+              ],
+              "knee": [
+                0.3154,
+                0.7334
+              ],
+              "foot": [
+                0.2879,
+                0.8542
+              ],
+              "index": 3
+            },
+            {
+              "side": "right",
+              "confidence": 0.9,
+              "hip": [
+                0.6044,
+                0.3412
+              ],
+              "knee": [
+                0.626,
+                0.2964
+              ],
+              "foot": [
+                0.7125,
+                0.2142
+              ],
+              "index": 1
+            },
+            {
+              "side": "right",
+              "confidence": 0.9,
+              "hip": [
+                0.6218,
+                0.4142
+              ],
+              "knee": [
+                0.6924,
+                0.4853
+              ],
+              "foot": [
+                0.7568,
+                0.5498
+              ],
+              "index": 2
+            },
+            {
+              "side": "right",
+              "confidence": 0.9,
+              "hip": [
+                0.6464,
+                0.6093
+              ],
+              "knee": [
+                0.6727,
+                0.7377
+              ],
+              "foot": [
+                0.6993,
+                0.8564
+              ],
+              "index": 3
+            }
+          ],
+          "source": "model+geometry"
+        },
+        "frames": [
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-232455-c68360/00.jpg?v=6fa6e98907",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-232455-c68360/01.jpg?v=f919556bca",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-232455-c68360/02.jpg?v=05c91f956d",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-232455-c68360/03.jpg?v=18f8ffde24",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-232455-c68360/04.jpg?v=e46513bf22",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-232455-c68360/05.jpg?v=b8ec96514b",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-232455-c68360/06.jpg?v=2bb46f0a80",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-232455-c68360/07.jpg?v=bf09851549",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-232455-c68360/08.jpg?v=e77610d325",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-232455-c68360/09.jpg?v=98c36f13b0",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-232455-c68360/10.jpg?v=daca6c865c",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-232455-c68360/11.jpg?v=a590e29ad9",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-232455-c68360/12.jpg?v=a9ee2b6157",
+          "https://life-probe-1333488886.cos.ap-beijing.myqcloud.com/frames/20261129-232455-c68360/13.jpg?v=d11beaf4dd"
+        ]
+      }
+    }
+  ]
+}

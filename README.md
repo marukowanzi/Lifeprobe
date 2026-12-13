@@ -360,3 +360,21 @@ TENCENTCLOUD_SECRET_ID=... TENCENTCLOUD_SECRET_KEY=... \
 
 本机开发同理：把凭证写进 `.env.local`（`source .env.local`）后双击 `start.command`。
 `start.command` 默认真实生成，缺凭证会报错退出；要回放演示用 `LIFE_MODE=replay ./start.command`。
+
+### EdgeOne 图谱更新（2026-12）
+
+现有 EdgeOne 项目 `lifeprobe-cn` 绑定 GitHub `main`。根目录 `edgeone.json` 指定
+`node deploy/build-edgeone.mjs` 构建，并只发布 `dist/edgeone/`。公网 `/` 与 `/gallery.html`
+都是图谱；仓库根目录的 `index.html` 继续用于本地拍照生成流程，不会被改写或上传到公网。
+本地正式发布后通过 iframe 打开公网 `gallery.html?embed=1`；本机 replay 演示可离线预览。
+
+`assets/gallery/` 保存已准备好的透明动画帧及源数据签名，构建不依赖 Python、Chrome 或云凭证。
+云端清单始终优先，仅源图、布局、类型和原动画帧都匹配时使用同源缓存；新发布的标本不会被旧包覆盖。
+缺失或旧 JPG 帧可用 `tools/prepare_gallery.py --stage assets/gallery` 在本机补烘，再提交更新。
+这一步需要 Python requests、Pillow 和 Chrome；本地缓存位于 `dist/gallery/edgeone-cache/`，不进版本库。
+
+验证：`node --test tests/*.test.mjs`，然后 `node deploy/build-edgeone.mjs`。
+提交并推送 `main` 后 EdgeOne 自动部署。页面、代码和清单重新校验缓存，带版本路径的动画帧使用长缓存。
+图谱同屏在途上限为 8；每轮随机左右探索，头部朝向跟随路径；先显示可用第一帧，后台补齐动画。
+
+`deploy/ship.sh` 仍可生成供**直接上传类型项目**使用的完整 ZIP，但当前 GitHub 项目应沿用自动构建部署。

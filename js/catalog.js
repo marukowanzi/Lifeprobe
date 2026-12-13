@@ -23,40 +23,60 @@ const REMOTE_CATALOG = 'https://life-probe-1333488886.cos.ap-beijing.myqcloud.co
  * 读清单并补齐渲染需要的 x/y/z。
  * @returns {Promise<{updated:string, base:string, items:Array}>}
  */
+async function readCatalog(url) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 4000);
+  try {
+    const response = await fetch(url, { cache: 'no-cache', signal: ctrl.signal });
+    if (!response.ok) throw new Error(`${url} → ${response.status}`);
+    const data = await response.json();
+    if (!Array.isArray(data.items)) throw new Error(`${url}: invalid catalog`);
+    return { updated: data.updated || '', base: new URL('.', new URL(url, location.href)).href,
+      items: shape(data.items) };
+  } finally { clearTimeout(timer); }
+}
+
+// 排序对象键后比较源数据：重新发布换了图、骨架布局或动画帧，就不使用旧包里的帧。
+const stable = (value) => JSON.stringify(value, (_, v) =>
+  v && typeof v === 'object' && !Array.isArray(v)
+    ? Object.fromEntries(Object.keys(v).sort().map((key) => [key, v[key]])) : v);
+
+export function mergeBundledFrames(remote, bundled) {
+  if (!bundled) return remote;
+  const local = new Map(bundled.items.map((item) => [item.id, item]));
+  return { ...remote, items: remote.items.map((item) => {
+    const cached = local.get(item.id);
+    const source = cached?._frameSource;
+    if (!source || !cached.frames?.length) return item;
+    const current = { cutout: item.cutout, kind: item.kind || 'ground',
+      display_layout: item.display_layout || {}, frames: item.frames || [] };
+    if (stable(source) !== stable(current)) return item;
+    return { ...item, frames: cached.frames.map((url) => assetUrl(url, bundled.base)) };
+  }) };
+}
+
 export async function loadCatalog() {
   const h = location.hostname;
   const isLocal = !h || h === 'localhost' || h === '127.0.0.1' || h === '0.0.0.0';
-  // 云上清单本身是 max-age=60 + ETag：没改就是 304 空响应，别再加 ?t= 让每次刷新都整份重下
-  const remote = REMOTE_CATALOG;
-  // 公网页：云上优先（发布即生效）；本机开发：本机产物优先（秒开），云上兜底
-  const candidates = isLocal ? [...CANDIDATES, remote] : [remote, ...CANDIDATES];
-  let lastError = null;
-  for (const url of candidates) {
-    // 单个来源最多等 4 秒：云上清单连不上（或本机代理没开）时，
-    // 不该把本地预览卡住，直接掉到下一个候选
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 4000);
-    // no-cache 已经保证每次回源校验（未变更就是 304），不用再拼时间戳
-    const target = url;
-    try {
-      const res = await fetch(target, { cache: 'no-cache', signal: ctrl.signal });
-      clearTimeout(timer);
-      if (!res.ok) {
-        lastError = new Error(`${url} → ${res.status}`);
-        continue;
-      }
-      const data = await res.json();
-      return {
-        updated: data.updated || '',
-        base: url.replace(/\?.*$/, '').replace(/catalog\.json$/, ''),
-        items: shape(data.items)
-      };
-    } catch (e) {
-      clearTimeout(timer);
-      lastError = e;
+  const bundled = (async () => {
+    for (const url of CANDIDATES) {
+      try { return await readCatalog(url); } catch (_) { /* 尝试下一个本地位置 */ }
     }
+    return null;
+  })();
+  if (isLocal) {
+    const local = await bundled;
+    if (local) return local;
   }
-  throw lastError || new Error('catalog.json not found');
+  // 公网清单与包内清单同时取。清单以云端为准，匹配的动画帧走 EdgeOne 同源资源。
+  try {
+    const remote = await readCatalog(REMOTE_CATALOG);
+    return mergeBundledFrames(remote, await bundled);
+  } catch (error) {
+    const local = await bundled;
+    if (local) return local;
+    throw error;
+  }
 }
 
 function shape(raw) {

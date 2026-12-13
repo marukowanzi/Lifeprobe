@@ -44,12 +44,6 @@ const segDist = (px, py, ax, ay, bx, by) => {
   return Math.hypot(px - (ax + dx * t), py - (ay + dy * t));
 };
 
-/** 给单只标本的载入设上限：现场烘焙偶尔会卡很久，不能让整屏陪着等 */
-const withTimeout = (promise, ms) => Promise.race([
-  promise,
-  new Promise((_, reject) => setTimeout(() => reject(new Error(`Load timeout ${ms}ms`)), ms))
-]);
-
 const SPRITE = 512;                 // 颗粒贴图边长（最大放大 2.4 倍也够用）
 const CRAWL_BAND = [0.60, 0.90];    // 爬行区：画面高度的这一带，越靠下越近
 const MIN_ZOOM = 1;
@@ -62,11 +56,9 @@ const HOLE = { x: 0.5, y: 0.135 };   // 树洞：画面归一化坐标，正对�
 const SHUTTLE = {
   duration: 60,          // 一只从露头到钻进洞口的秒数（爬得慢，看清每一段横挪）
   gap: 2,                // 钻进洞后隔多久下一只才露头
-  maxOnScreen: 5         // 同时在途上限：清单里的标本几乎都在爬，底部持续冒新的
+  maxOnScreen: 8         // 同时在途上限；出入场淡入淡出时不强求满屏
 };
 
-/** 同一张抠图只采一次：重进页面、重复发布都复用 */
-const SPRITES = new Map();
 /** 预烘焙帧（tools/bake_frames.py 产出）：命中就不必再采粒子，进页面直接播 */
 const BAKED = new Map();
 
@@ -369,17 +361,42 @@ export async function buildSprite(url, kind, layout, frameCount) {
   return { frames, walking };
 }
 
-function spriteFor(url, kind, layout, frames) {
-  const key = `${kind}|${url}|${JSON.stringify(layout || null)}|${frames ?? ''}`;
-  let p = SPRITES.get(key);
-  if (!p) {
-    p = buildSprite(url, kind, layout, frames).catch((e) => {
-      SPRITES.delete(key);
-      throw e;
-    });
-    SPRITES.set(key, p);
-  }
-  return p;
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const timer = setTimeout(() => finish(new Error(`Image timed out: ${src}`)), 8000);
+    function finish(error) {
+      clearTimeout(timer);
+      img.onload = img.onerror = null;
+      if (error) { img.src = ''; reject(error); }
+      else resolve(img);
+    }
+    img.decoding = 'async';
+    img.onload = () => finish();
+    img.onerror = () => finish(new Error(`Image failed: ${src}`));
+    img.src = src;
+  });
+}
+
+/** 缺帧时只做轻量抠图预览，绝不在访客主线程现场烘焙几十万粒子。 */
+async function previewFor(data) {
+  const img = await loadImage(data.cutout);
+  const { head, tail } = data.display_layout || {};
+  const dx = head && tail ? (tail[0] - head[0]) * img.naturalWidth : 0;
+  const dy = head && tail ? (tail[1] - head[1]) * img.naturalHeight : 0;
+  const angle = Math.hypot(dx, dy) > Math.max(img.naturalWidth, img.naturalHeight) * 0.07
+    ? Math.atan2(dx, dy) : 0;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = SPRITE;
+  const ctx = canvas.getContext('2d');
+  const c = Math.abs(Math.cos(angle)), s = Math.abs(Math.sin(angle));
+  const scale = SPRITE * 0.91 / Math.max(img.naturalWidth * c + img.naturalHeight * s,
+    img.naturalWidth * s + img.naturalHeight * c);
+  ctx.translate(SPRITE / 2, SPRITE / 2);
+  ctx.rotate(angle);
+  ctx.drawImage(img, -img.naturalWidth * scale / 2, -img.naturalHeight * scale / 2,
+    img.naturalWidth * scale, img.naturalHeight * scale);
+  return { frames: [canvas], walking: false };
 }
 
 /**
@@ -396,13 +413,7 @@ function framesFor(urls) {
   const key = urls.join('|');
   let p = BAKED.get(key);
   if (!p) {
-    p = Promise.all(urls.map((src) => new Promise((resolve, reject) => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.onload = () => resolve(img);
-      img.onerror = () => reject(new Error(`Pre-baked frame failed to load: ${src}`));
-      img.src = src;
-    }))).then((frames) => ({ frames, walking: frames.length > 1 }));
+    p = Promise.all(urls.map(loadImage)).then((frames) => ({ frames, walking: frames.length > 1 }));
     p.catch(() => BAKED.delete(key));
     BAKED.set(key, p);
   }
@@ -635,58 +646,53 @@ export class Garden2d {
     this.current = null;
 
     const usable = (list || []).filter((it) => it && (it.cutout || it.glb));
-    // 并发装载（同时最多 3 只），别让一只「没有预烘焙帧」的标本把首屏串行拖死：
-    // 现场采样一只可能十几秒，后面的标本全在排队等它，页面看着就是一直不出来。
-    const queue = usable.map((data, i) => ({ data, i }));
-    const prepared = new Array(usable.length);
-    const worker = async () => {
-      while (queue.length) {
-        const { data, i } = queue.shift();
-        const kind = data.kind === 'winged' ? 'winged' : 'ground';
-        let sprite = null;
-        const baked = Array.isArray(data.frames) && data.frames.length ? data.frames : null;
-        try {
-          // 预烘焙帧优先：只是取位图，不做粒子采样与像素累加，首屏几乎立刻出图
-          if (baked) sprite = await framesFor(baked);
-          else if (data.cutout) {
-            // 没预烘焙帧的标本现场采样很慢：最多等 2.5s，超时先不出场，
-            // 别为它一只把整张图的 ready 拖到十几秒（live 发布后就卡在这）
-            sprite = await withTimeout(
-              spriteFor(data.cutout, kind, data.display_layout, walkFramesFor(data)), 2500);
-          }
-        } catch (e) {
-          console.warn('[garden] specimen frame failed to load:', data.name, e);
+    const generation = this._loadGeneration = (this._loadGeneration || 0) + 1;
+    this.items = usable.map((data, i) => this._makeItem(data,
+      data.kind === 'winged' ? 'winged' : 'ground', null, i, usable.length));
+
+    // 先处理此刻在途的标本，其他的随后在后台补齐；一只的第一帧就能让页面 ready。
+    const queue = this.items.slice().sort((a, b) =>
+      Number(this._onStage(b)) - Number(this._onStage(a)) || this._stageScore(a) - this._stageScore(b));
+    let ready;
+    const firstVisible = new Promise((resolve) => { ready = resolve; });
+    const reveal = (it, sprite) => {
+      if (generation !== this._loadGeneration) return;
+      it.sprite = sprite;
+      if (this._onStage(it)) {
+        if (!this.current) {
+          this.current = it;
+          this._paintRing();
+          this.onFocus?.(it.data);
         }
-        // 预烘焙帧缺失或损坏时退回现场烘焙：慢，但不至于让标本空着
-        if (!sprite && baked && data.cutout) {
-          try {
-            sprite = await withTimeout(
-              spriteFor(data.cutout, kind, data.display_layout, walkFramesFor(data)), 8000);
-          } catch (e) {
-            console.warn('[garden] fallback live bake failed:', data.name, e);
-          }
-        }
-        prepared[i] = (!sprite && !data.glb) ? null : { data, kind, sprite };
+        ready();
       }
     };
-    await Promise.all(Array.from({ length: Math.min(3, queue.length) }, worker));
-    for (let i = 0; i < prepared.length; i++) {
-      const p = prepared[i];
-      if (p) this.items.push(this._makeItem(p.data, p.kind, p.sprite, i, usable.length));
-    }
-
-    // 进来先随机点亮一只：只挑此刻在画面里的
-    if (this.items.length) {
-      const pool = this.items.filter((it) => (this.shuttle ? this._onStage(it)
-        : it.kind === 'ground' || it.p > 0.02));
-      const pick = pool.length ? pool : this.items;
-      // 传送带下挑「路程过半」的那只：刚露头和快进洞的都太小，点开看不清
-      this.current = this.shuttle
-        ? pick.reduce((best, it) => (this._stageScore(it) < this._stageScore(best) ? it : best), pick[0])
-        : pick[Math.floor(Math.random() * pick.length)];
-      this._paintRing();
-      this.onFocus && this.onFocus(this.current.data);
-    }
+    const worker = async () => {
+      while (queue.length && generation === this._loadGeneration) {
+        const it = queue.shift();
+        const data = it.data;
+        const baked = Array.isArray(data.frames) && data.frames.length
+          && !data.frames.some((url) => /\.jpe?g(\?|$)/i.test(url)) ? data.frames : null;
+        if (baked) {
+          try {
+            const first = await loadImage(baked[0]);
+            reveal(it, { frames: [first], walking: false });
+            // 第一帧先显示；后续任何帧失败仍保留它，不把整只虫子清空。
+            reveal(it, await framesFor(baked));
+          } catch (error) {
+            console.warn('[garden] baked frames unavailable:', data.name, error);
+          }
+        }
+        if (!it.sprite && data.cutout) {
+          try { reveal(it, await previewFor(data)); }
+          catch (error) { console.warn('[garden] preview unavailable:', data.name, error); }
+        }
+      }
+    };
+    this.loading = Promise.all(Array.from({ length: Math.min(3, queue.length) }, worker));
+    // 失败或空清单也能结束 ready；不会让外层 iframe 永远卡在等待画面。
+    this.loading.then(ready, ready);
+    await firstVisible;
   }
 
   _makeItem(data, kind, sprite, i, total) {
@@ -757,8 +763,8 @@ export class Garden2d {
         period: cycle * count / onScreen,
         duration: SHUTTLE.duration,
         x0: 0.26 + hash(i + 71) * 0.48,
-        amp: 0.055 + hash(i + 83) * 0.045,   // 横向折返幅度：每只不一样
-        zigs: 3 + Math.floor(hash(i + 107) * 3),   // 一路左右折几次：3～5 段
+        route: null,       // 每轮生成独立路线，窗口缩放不重新随机
+        lap: null,
         phase: hash(i + 97) * TAU,
         at: SHUTTLE.duration * (0.22 + hash(i + 101) * 0.5),
         rate: 0.9 + hash(i + 113) * 0.5
@@ -1040,20 +1046,34 @@ export class Garden2d {
     }
 
     const v = clamp01(local / s.duration);
-    // 轻微起伏：像「爬两下、顿一下」，但导数始终为正，不会倒退
-    const vv = clamp01(v + Math.sin(v * Math.PI * 2 + s.phase) * 0.015);
-    // 速度别集中在中段：线性占四成，两端仍留一点缓入缓出，看着是匀速爬
-    const rise = 0.4 * vv + 0.6 * (vv * vv * (3 - 2 * vv));
-    // 横向折返：按这只自己的段数左右横爬，段与段之间方向交替（真的会拐弯），
-    // 越接近洞口横向幅度越小，最后收进洞口
-    const segPos = v * s.zigs;
-    const seg = Math.min(s.zigs - 1, Math.floor(segPos));
-    const f = segPos - seg;
-    const tri = 1 - 4 * Math.abs(f - 0.5);   // 段内 -1 → +1 → -1，来回折一次
-    const dir = seg % 2 ? -1 : 1;
-    const lateral = tri * dir * s.amp * (1 - rise);
-    const x = (s.x0 + (HOLE.x - s.x0) * rise + lateral) * this.w;
+    const lap = Math.floor((t - s.delay) / s.period);
+    if (!s.route || s.lap !== lap) {
+      s.lap = lap;
+      const steps = 5 + Math.floor(Math.random() * 3);
+      const startX = 0.28 + Math.random() * 0.44;
+      const side = Math.random() < 0.5 ? -1 : 1;
+      s.route = [{ t: 0, x: startX }];
+      for (let j = 1; j < steps; j++) {
+        const u = (j + (Math.random() - 0.5) * 0.35) / steps;
+        const center = startX + (HOLE.x - startX) * u;
+        const offset = side * (j % 2 ? 1 : -1)
+          * (0.09 + Math.random() * 0.09) * Math.pow(1 - u, 0.6);
+        s.route.push({ t: u, x: clamp(center + offset, 0.20, 0.80) });
+      }
+      s.route.push({ t: 1, x: HOLE.x });
+    }
+    const route = s.route;
+    let segment = 0;
+    while (segment < route.length - 2 && v > route[segment + 1].t) segment++;
+    const a = route[segment], b = route[segment + 1];
+    const u = clamp01((v - a.t) / (b.t - a.t));
+    const ease = u * u * (3 - 2 * u);
+    const rise = 0.65 * v + 0.35 * v * v * (3 - 2 * v);
+    const x = (a.x + (b.x - a.x) * ease) * this.w;
     const y = (1.02 + (HOLE.y - 1.02) * rise) * this.h;
+    // 精灵图烘焙时已把头朝上；用实际屏幕上的切线决定朝向，横竖屏都不侧滑。
+    const dx = (b.x - a.x) * 6 * u * (1 - u) / (b.t - a.t) * this.w;
+    const dy = (HOLE.y - 1.02) * (0.65 + 2.1 * v * (1 - v)) * this.h;
 
     // 近大远小：底边最大，到洞口只剩一点光
     const near = 1 - 0.80 * smooth(0, 1, rise);
@@ -1063,8 +1083,7 @@ export class Garden2d {
 
     return {
       x, y, size, alpha, p: v,
-      // 身体朝横向移动的方向歪：横着爬才像虫，不像升降机
-      roll: frozen ? 0 : Math.sign(dir * (0.5 - f)) * 0.12,
+      roll: Math.atan2(dx, -dy),
       // 爬行步频随进程稳定推进；会飞的继续按扇翅频率走
       phase: frozen ? 0
         : it.kind === 'ground' ? v * 16 : (t * it.flapRate + it.phase) / TAU,
@@ -1110,9 +1129,10 @@ export class Garden2d {
       it.py = pos.y * v.s + v.y;
       it.size = pos.size * v.s;
       it.p = pos.p;
-      it.visible = pos.on;
+      // 尚未加载的抠图不抢焦点；只有无抠图的历史档案继续使用小光点占位。
+      it.visible = pos.on && (!!it.sprite || !it.data.cutout);
       it.k = clamp(0.55, 1.85, it.size / 66);
-      if (pos.on) {
+      if (it.visible) {
         if (it.kind === 'ground') this._paintGround(it, pos);
         else this._paintWinged(it, pos);
       }
