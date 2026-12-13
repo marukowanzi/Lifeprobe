@@ -8,12 +8,12 @@
  * nginx / 对象存储 / CDN 即可，不需要 Python 也不需要 .venv。
  */
 // ?v= 同 gallery.html：部署在同一域名下时，靠查询串换掉浏览器的旧缓存
-import { Garden2d } from './garden-2d.js?v=20261213b';
+import { Garden2d } from './garden-2d.js?v=20261213c';
 // specimen.js 里拖着 three.js（1.2 MB）+ GLTFLoader：只在真打开模型时才 import，
 // 别让首屏的白屏时间陪它一起下载
 import { mountModelScreen, fillModelScreen, ensureForest, bindModelRotation } from './model-screen.js';
 import { isWinged } from './species.js';
-import { loadCatalog, assetUrl } from './catalog.js?v=20261213b';
+import { loadCatalog, assetUrl } from './catalog.js?v=20261213c';
 import { EcologyBackground } from './ecology-bg.js';
 
 const $ = (s) => document.querySelector(s);

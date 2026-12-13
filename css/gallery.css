@@ -491,7 +491,7 @@ body.gallery .specimen-tag span { display: block; }
 body.gallery .specimen-tag.cur::after {
   content: "";
   position: absolute;
-  left: 50%; top: 100%;
+  left: clamp(16px, calc(50% + var(--tag-arrow-offset, 0px)), calc(100% - 16px)); top: 100%;
   margin-top: 2px;
   transform: translateX(-50%);
   width: 0; height: 0;
@@ -499,6 +499,14 @@ body.gallery .specimen-tag.cur::after {
   border-right: 1.9cqw solid transparent;
   border-top: 2.4cqw solid rgba(243, 240, 220, 0.95);
   filter: drop-shadow(0 0 6px rgba(243, 240, 220, 0.5));
+}
+@media (orientation: portrait), (max-width: 899px) {
+  body.gallery .specimen-tag {
+    box-sizing: border-box;
+    max-width: calc(100% - 24px);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 @media (orientation: landscape) and (min-width: 900px) {
   body.gallery #garden-labels .specimen-tag {

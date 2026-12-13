@@ -1276,14 +1276,29 @@ export class Garden2d {
   }
 
   /** 铭牌：只有当前选中的那只挂 */
+  _positionTag(it) {
+    let x = it.px, y = it.py;
+    if (this.w < 900 || this.h >= this.w) {
+      const key = `${this.w}:${this.h}:${it.node.textContent}`;
+      if (it._tagMetrics?.key !== key) {
+        it._tagMetrics = { key, w: it.node.offsetWidth, h: it.node.offsetHeight };
+      }
+      const { w, h } = it._tagMetrics;
+      x = clamp(x, w / 2 + 12, this.w - w / 2 - 12);
+      y = Math.max(y, h + Math.round(33 * (it.k || 1) + 6) + 12);
+    }
+    it.node.style.setProperty('--tag-x', `${x}px`);
+    it.node.style.setProperty('--tag-y', `${y}px`);
+    it.node.style.setProperty('--tag-arrow-offset', `${it.px - x}px`);
+  }
+
   _paintTags() {
     this.items.forEach((it) => {
       const cur = this.current === it;
       it.node.classList.toggle('on', cur && it.visible);
       it.node.classList.toggle('cur', cur);
       if (cur && it.visible) {
-        it.node.style.setProperty('--tag-x', `${it.px}px`);
-        it.node.style.setProperty('--tag-y', `${it.py}px`);
+        this._positionTag(it);
       }
     });
     this.extras.forEach((t) => {
@@ -1291,8 +1306,7 @@ export class Garden2d {
       t.node.classList.toggle('on', cur && t.visible);
       t.node.classList.toggle('cur', cur);
       if (cur) {
-        t.node.style.setProperty('--tag-x', `${t.px}px`);
-        t.node.style.setProperty('--tag-y', `${t.py}px`);
+        this._positionTag(t);
       }
     });
   }

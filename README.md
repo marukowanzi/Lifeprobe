@@ -375,6 +375,7 @@ TENCENTCLOUD_SECRET_ID=... TENCENTCLOUD_SECRET_KEY=... \
 
 验证：`node --test tests/*.test.mjs`，然后 `node deploy/build-edgeone.mjs`。
 提交并推送 `main` 后 EdgeOne 自动部署。页面、代码和清单重新校验缓存，带版本路径的动画帧使用长缓存。
+图谱以 640 × 1080 竖屏为主要验收尺寸，名称卡片限制在画面内。
 图谱同屏在途上限为 8；约三分钟一程，底边分区随机出场，途中包含横向探索段，按弧长平稳移动。头部朝向跟随路径；先显示可用第一帧，后台补齐动画。
 `assets/gallery/pose-overrides.json` 保存经原图核对的头尾定位修正，仅匹配同一源图时应用。可用 `--only <id...>` 只重烘指定条目。
 
