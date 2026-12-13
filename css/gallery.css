@@ -61,6 +61,10 @@ body.gallery [data-screen="garden"] .garden-bg {
   pointer-events: none;
 }
 
+/* 环境说明在下，虫子、选中环和名称卡片在上；详情按钮仍使用更高的层级。 */
+body.gallery #cv-garden { z-index: 5; }
+body.gallery #garden-labels { z-index: 6; }
+
 /* 横屏不再旋转整块画布：cover 裁切由画布内部按底图比例算（ecology-bg.js 的 _view），
    一旋转反而会和容器尺寸对不上，左右露出两条边 */
 @media (orientation: landscape) {
